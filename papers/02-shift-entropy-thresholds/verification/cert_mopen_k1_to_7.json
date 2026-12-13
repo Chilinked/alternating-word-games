@@ -1,0 +1,1171 @@
+{
+  "matrix": [
+    [
+      1,
+      1,
+      1,
+      0
+    ],
+    [
+      1,
+      1,
+      0,
+      1
+    ],
+    [
+      1,
+      0,
+      1,
+      0
+    ],
+    [
+      0,
+      1,
+      0,
+      0
+    ]
+  ],
+  "integral_unavoidable_sets": {
+    "1": [
+      "0",
+      "1",
+      "2"
+    ],
+    "2": [
+      "00",
+      "10",
+      "11",
+      "20",
+      "22",
+      "31"
+    ],
+    "3": [
+      "000",
+      "010",
+      "020",
+      "110",
+      "111",
+      "131",
+      "220",
+      "222"
+    ],
+    "4": [
+      "0000",
+      "0100",
+      "0101",
+      "0131",
+      "0200",
+      "0201",
+      "0220",
+      "1011",
+      "1100",
+      "1111",
+      "1131",
+      "2020",
+      "2220",
+      "2222",
+      "3131"
+    ],
+    "5": [
+      "00000",
+      "00100",
+      "00102",
+      "00110",
+      "01010",
+      "01110",
+      "01310",
+      "01311",
+      "02002",
+      "10110",
+      "11110",
+      "11111",
+      "11310",
+      "11311",
+      "13131",
+      "20000",
+      "20002",
+      "20100",
+      "20102",
+      "20110",
+      "20202",
+      "22002",
+      "22022",
+      "22222"
+    ],
+    "6": [
+      "000000",
+      "000200",
+      "002200",
+      "002201",
+      "002202",
+      "010000",
+      "010001",
+      "010010",
+      "010020",
+      "010200",
+      "010220",
+      "011010",
+      "011011",
+      "011101",
+      "011310",
+      "013100",
+      "013101",
+      "013102",
+      "020200",
+      "020202",
+      "020220",
+      "022200",
+      "022201",
+      "022202",
+      "022220",
+      "100020",
+      "101010",
+      "102010",
+      "102020",
+      "110000",
+      "110001",
+      "110010",
+      "110011",
+      "110013",
+      "110020",
+      "110200",
+      "110201",
+      "110220",
+      "111101",
+      "111111",
+      "111310",
+      "111311",
+      "131101",
+      "131110",
+      "131131",
+      "131310",
+      "200200",
+      "220220",
+      "222220",
+      "222222",
+      "313111",
+      "313131"
+    ]
+  },
+  "k7_dual_cycle_packing": {
+    "denominator": 96,
+    "cycles": [
+      {
+        "weight_num": 96,
+        "cycle": "0"
+      },
+      {
+        "weight_num": 13,
+        "cycle": "000001"
+      },
+      {
+        "weight_num": 23,
+        "cycle": "00022200"
+      },
+      {
+        "weight_num": 96,
+        "cycle": "001"
+      },
+      {
+        "weight_num": 19,
+        "cycle": "001011000"
+      },
+      {
+        "weight_num": 12,
+        "cycle": "001101000"
+      },
+      {
+        "weight_num": 2,
+        "cycle": "002001000"
+      },
+      {
+        "weight_num": 96,
+        "cycle": "002"
+      },
+      {
+        "weight_num": 32,
+        "cycle": "0100"
+      },
+      {
+        "weight_num": 96,
+        "cycle": "01"
+      },
+      {
+        "weight_num": 88,
+        "cycle": "011"
+      },
+      {
+        "weight_num": 40,
+        "cycle": "0200"
+      },
+      {
+        "weight_num": 8,
+        "cycle": "0201"
+      },
+      {
+        "weight_num": 2,
+        "cycle": "0201110000"
+      },
+      {
+        "weight_num": 96,
+        "cycle": "02"
+      },
+      {
+        "weight_num": 96,
+        "cycle": "022"
+      },
+      {
+        "weight_num": 51,
+        "cycle": "10000"
+      },
+      {
+        "weight_num": 30,
+        "cycle": "00001100"
+      },
+      {
+        "weight_num": 6,
+        "cycle": "00002001"
+      },
+      {
+        "weight_num": 88,
+        "cycle": "0002010"
+      },
+      {
+        "weight_num": 32,
+        "cycle": "0010020000"
+      },
+      {
+        "weight_num": 7,
+        "cycle": "0011010000"
+      },
+      {
+        "weight_num": 88,
+        "cycle": "0100020"
+      },
+      {
+        "weight_num": 8,
+        "cycle": "01101100000"
+      },
+      {
+        "weight_num": 2,
+        "cycle": "01110200000"
+      },
+      {
+        "weight_num": 64,
+        "cycle": "0200010"
+      },
+      {
+        "weight_num": 2,
+        "cycle": "000011"
+      },
+      {
+        "weight_num": 96,
+        "cycle": "0000131"
+      },
+      {
+        "weight_num": 90,
+        "cycle": "0001020"
+      },
+      {
+        "weight_num": 12,
+        "cycle": "0001110"
+      },
+      {
+        "weight_num": 7,
+        "cycle": "000201"
+      },
+      {
+        "weight_num": 80,
+        "cycle": "0022010"
+      },
+      {
+        "weight_num": 64,
+        "cycle": "010001"
+      },
+      {
+        "weight_num": 45,
+        "cycle": "010111000"
+      },
+      {
+        "weight_num": 37,
+        "cycle": "0110111000"
+      },
+      {
+        "weight_num": 45,
+        "cycle": "011101000"
+      },
+      {
+        "weight_num": 1,
+        "cycle": "02020100"
+      },
+      {
+        "weight_num": 5,
+        "cycle": "000102"
+      },
+      {
+        "weight_num": 45,
+        "cycle": "00011"
+      },
+      {
+        "weight_num": 19,
+        "cycle": "00100110"
+      },
+      {
+        "weight_num": 32,
+        "cycle": "00101"
+      },
+      {
+        "weight_num": 32,
+        "cycle": "0010110"
+      },
+      {
+        "weight_num": 32,
+        "cycle": "0011010"
+      },
+      {
+        "weight_num": 51,
+        "cycle": "0011110"
+      },
+      {
+        "weight_num": 96,
+        "cycle": "0013110"
+      },
+      {
+        "weight_num": 13,
+        "cycle": "0020220000"
+      },
+      {
+        "weight_num": 30,
+        "cycle": "0022020000"
+      },
+      {
+        "weight_num": 1,
+        "cycle": "01020200"
+      },
+      {
+        "weight_num": 19,
+        "cycle": "01100100"
+      },
+      {
+        "weight_num": 13,
+        "cycle": "02220200000"
+      },
+      {
+        "weight_num": 56,
+        "cycle": "00002"
+      },
+      {
+        "weight_num": 66,
+        "cycle": "000022"
+      },
+      {
+        "weight_num": 96,
+        "cycle": "0001131"
+      },
+      {
+        "weight_num": 40,
+        "cycle": "0002020"
+      },
+      {
+        "weight_num": 15,
+        "cycle": "0002220"
+      },
+      {
+        "weight_num": 7,
+        "cycle": "00101011"
+      },
+      {
+        "weight_num": 38,
+        "cycle": "001011"
+      },
+      {
+        "weight_num": 77,
+        "cycle": "0011"
+      },
+      {
+        "weight_num": 38,
+        "cycle": "001101"
+      },
+      {
+        "weight_num": 78,
+        "cycle": "0011020"
+      },
+      {
+        "weight_num": 58,
+        "cycle": "00111"
+      },
+      {
+        "weight_num": 19,
+        "cycle": "001111"
+      },
+      {
+        "weight_num": 88,
+        "cycle": "0020110"
+      },
+      {
+        "weight_num": 15,
+        "cycle": "00222200"
+      },
+      {
+        "weight_num": 7,
+        "cycle": "01001011"
+      },
+      {
+        "weight_num": 7,
+        "cycle": "01010011"
+      },
+      {
+        "weight_num": 12,
+        "cycle": "0101110"
+      },
+      {
+        "weight_num": 38,
+        "cycle": "0111010"
+      },
+      {
+        "weight_num": 26,
+        "cycle": "01111001"
+      },
+      {
+        "weight_num": 13,
+        "cycle": "011111001"
+      },
+      {
+        "weight_num": 64,
+        "cycle": "0131010"
+      },
+      {
+        "weight_num": 26,
+        "cycle": "000111001"
+      },
+      {
+        "weight_num": 82,
+        "cycle": "0010220"
+      },
+      {
+        "weight_num": 25,
+        "cycle": "0022020"
+      },
+      {
+        "weight_num": 93,
+        "cycle": "0101020"
+      },
+      {
+        "weight_num": 88,
+        "cycle": "0102010"
+      },
+      {
+        "weight_num": 85,
+        "cycle": "01101"
+      },
+      {
+        "weight_num": 14,
+        "cycle": "01102200010"
+      },
+      {
+        "weight_num": 11,
+        "cycle": "011101"
+      },
+      {
+        "weight_num": 19,
+        "cycle": "01111100100"
+      },
+      {
+        "weight_num": 2,
+        "cycle": "013102001"
+      },
+      {
+        "weight_num": 96,
+        "cycle": "0131101"
+      },
+      {
+        "weight_num": 96,
+        "cycle": "0200110"
+      },
+      {
+        "weight_num": 93,
+        "cycle": "0201010"
+      },
+      {
+        "weight_num": 96,
+        "cycle": "0220010"
+      },
+      {
+        "weight_num": 11,
+        "cycle": "000000111011"
+      },
+      {
+        "weight_num": 26,
+        "cycle": "001010111011000"
+      },
+      {
+        "weight_num": 26,
+        "cycle": "0101000001111"
+      },
+      {
+        "weight_num": 8,
+        "cycle": "0110111"
+      },
+      {
+        "weight_num": 64,
+        "cycle": "0131110"
+      },
+      {
+        "weight_num": 94,
+        "cycle": "0201110"
+      },
+      {
+        "weight_num": 30,
+        "cycle": "0002022"
+      },
+      {
+        "weight_num": 30,
+        "cycle": "00022"
+      },
+      {
+        "weight_num": 1,
+        "cycle": "00102"
+      },
+      {
+        "weight_num": 17,
+        "cycle": "0022220"
+      },
+      {
+        "weight_num": 57,
+        "cycle": "01001010111101"
+      },
+      {
+        "weight_num": 8,
+        "cycle": "01001102"
+      },
+      {
+        "weight_num": 88,
+        "cycle": "0101102"
+      },
+      {
+        "weight_num": 8,
+        "cycle": "01020110"
+      },
+      {
+        "weight_num": 95,
+        "cycle": "0102020"
+      },
+      {
+        "weight_num": 94,
+        "cycle": "0111020"
+      },
+      {
+        "weight_num": 8,
+        "cycle": "02201001"
+      },
+      {
+        "weight_num": 41,
+        "cycle": "022022200"
+      },
+      {
+        "weight_num": 8,
+        "cycle": "02222200"
+      },
+      {
+        "weight_num": 32,
+        "cycle": "00110131"
+      },
+      {
+        "weight_num": 24,
+        "cycle": "0011022"
+      },
+      {
+        "weight_num": 64,
+        "cycle": "0011131"
+      },
+      {
+        "weight_num": 56,
+        "cycle": "00202"
+      },
+      {
+        "weight_num": 3,
+        "cycle": "010202201"
+      },
+      {
+        "weight_num": 19,
+        "cycle": "0111"
+      },
+      {
+        "weight_num": 13,
+        "cycle": "01111"
+      },
+      {
+        "weight_num": 64,
+        "cycle": "011111"
+      },
+      {
+        "weight_num": 64,
+        "cycle": "0131011"
+      },
+      {
+        "weight_num": 96,
+        "cycle": "0131111"
+      },
+      {
+        "weight_num": 95,
+        "cycle": "0201002"
+      },
+      {
+        "weight_num": 88,
+        "cycle": "0201020"
+      },
+      {
+        "weight_num": 96,
+        "cycle": "0220"
+      },
+      {
+        "weight_num": 88,
+        "cycle": "0220101"
+      },
+      {
+        "weight_num": 96,
+        "cycle": "0222010"
+      },
+      {
+        "weight_num": 42,
+        "cycle": "0222020"
+      },
+      {
+        "weight_num": 1,
+        "cycle": "00020110102"
+      },
+      {
+        "weight_num": 84,
+        "cycle": "0020131"
+      },
+      {
+        "weight_num": 96,
+        "cycle": "0101131"
+      },
+      {
+        "weight_num": 88,
+        "cycle": "0102011"
+      },
+      {
+        "weight_num": 96,
+        "cycle": "0113111"
+      },
+      {
+        "weight_num": 96,
+        "cycle": "0201111"
+      },
+      {
+        "weight_num": 3,
+        "cycle": "00201102"
+      },
+      {
+        "weight_num": 8,
+        "cycle": "01020022"
+      },
+      {
+        "weight_num": 96,
+        "cycle": "0113110"
+      },
+      {
+        "weight_num": 12,
+        "cycle": "01310220"
+      },
+      {
+        "weight_num": 26,
+        "cycle": "0200020220"
+      },
+      {
+        "weight_num": 8,
+        "cycle": "02013101"
+      },
+      {
+        "weight_num": 80,
+        "cycle": "0202011"
+      },
+      {
+        "weight_num": 64,
+        "cycle": "0220111"
+      },
+      {
+        "weight_num": 88,
+        "cycle": "0220201"
+      },
+      {
+        "weight_num": 28,
+        "cycle": "000222002"
+      },
+      {
+        "weight_num": 32,
+        "cycle": "0131"
+      },
+      {
+        "weight_num": 6,
+        "cycle": "0131022"
+      },
+      {
+        "weight_num": 88,
+        "cycle": "0131102"
+      },
+      {
+        "weight_num": 55,
+        "cycle": "0202220"
+      },
+      {
+        "weight_num": 96,
+        "cycle": "0102222"
+      },
+      {
+        "weight_num": 96,
+        "cycle": "0111311"
+      },
+      {
+        "weight_num": 13,
+        "cycle": "020110222"
+      },
+      {
+        "weight_num": 56,
+        "cycle": "02202"
+      },
+      {
+        "weight_num": 88,
+        "cycle": "1020113"
+      },
+      {
+        "weight_num": 96,
+        "cycle": "1"
+      },
+      {
+        "weight_num": 3,
+        "cycle": "13110220"
+      },
+      {
+        "weight_num": 96,
+        "cycle": "13"
+      },
+      {
+        "weight_num": 13,
+        "cycle": "00222"
+      },
+      {
+        "weight_num": 32,
+        "cycle": "00222222"
+      },
+      {
+        "weight_num": 96,
+        "cycle": "1011113"
+      },
+      {
+        "weight_num": 96,
+        "cycle": "2"
+      },
+      {
+        "weight_num": 85,
+        "cycle": "1013131"
+      },
+      {
+        "weight_num": 96,
+        "cycle": "1111113"
+      },
+      {
+        "weight_num": 96,
+        "cycle": "311"
+      },
+      {
+        "weight_num": 5,
+        "cycle": "131310100"
+      },
+      {
+        "weight_num": 11,
+        "cycle": "100101313"
+      },
+      {
+        "weight_num": 64,
+        "cycle": "3100131"
+      },
+      {
+        "weight_num": 40,
+        "cycle": "00220202"
+      },
+      {
+        "weight_num": 96,
+        "cycle": "3111131"
+      },
+      {
+        "weight_num": 19,
+        "cycle": "10011011111"
+      },
+      {
+        "weight_num": 96,
+        "cycle": "22022"
+      },
+      {
+        "weight_num": 88,
+        "cycle": "0102022"
+      },
+      {
+        "weight_num": 30,
+        "cycle": "0022011"
+      },
+      {
+        "weight_num": 8,
+        "cycle": "0131110202"
+      },
+      {
+        "weight_num": 3,
+        "cycle": "0110202201"
+      },
+      {
+        "weight_num": 84,
+        "cycle": "0013102"
+      },
+      {
+        "weight_num": 8,
+        "cycle": "10131020"
+      },
+      {
+        "weight_num": 34,
+        "cycle": "00220222011"
+      },
+      {
+        "weight_num": 64,
+        "cycle": "1310131"
+      },
+      {
+        "weight_num": 64,
+        "cycle": "0131001"
+      },
+      {
+        "weight_num": 18,
+        "cycle": "00110220020"
+      },
+      {
+        "weight_num": 32,
+        "cycle": "31001311"
+      },
+      {
+        "weight_num": 96,
+        "cycle": "0010222"
+      },
+      {
+        "weight_num": 91,
+        "cycle": "1011313"
+      },
+      {
+        "weight_num": 1,
+        "cycle": "00201"
+      },
+      {
+        "weight_num": 45,
+        "cycle": "100010011111"
+      },
+      {
+        "weight_num": 13,
+        "cycle": "1010011111"
+      },
+      {
+        "weight_num": 19,
+        "cycle": "11001111110"
+      },
+      {
+        "weight_num": 13,
+        "cycle": "201102022"
+      },
+      {
+        "weight_num": 38,
+        "cycle": "0222011"
+      },
+      {
+        "weight_num": 8,
+        "cycle": "0111310202"
+      },
+      {
+        "weight_num": 11,
+        "cycle": "0220222011"
+      },
+      {
+        "weight_num": 8,
+        "cycle": "01022002"
+      },
+      {
+        "weight_num": 8,
+        "cycle": "002201000002"
+      },
+      {
+        "weight_num": 4,
+        "cycle": "0101000002011"
+      },
+      {
+        "weight_num": 32,
+        "cycle": "01100131"
+      },
+      {
+        "weight_num": 32,
+        "cycle": "02201311131"
+      },
+      {
+        "weight_num": 5,
+        "cycle": "0110222022"
+      },
+      {
+        "weight_num": 20,
+        "cycle": "022001311131"
+      },
+      {
+        "weight_num": 2,
+        "cycle": "020013111310220"
+      },
+      {
+        "weight_num": 40,
+        "cycle": "00110222022"
+      },
+      {
+        "weight_num": 10,
+        "cycle": "0013111310222022"
+      },
+      {
+        "weight_num": 1,
+        "cycle": "0200101310222"
+      },
+      {
+        "weight_num": 14,
+        "cycle": "10220020001013"
+      },
+      {
+        "weight_num": 3,
+        "cycle": "201013102220"
+      },
+      {
+        "weight_num": 2,
+        "cycle": "002013101"
+      },
+      {
+        "weight_num": 2,
+        "cycle": "1020001013"
+      },
+      {
+        "weight_num": 28,
+        "cycle": "0020202202"
+      },
+      {
+        "weight_num": 12,
+        "cycle": "00202202"
+      },
+      {
+        "weight_num": 1,
+        "cycle": "002202"
+      },
+      {
+        "weight_num": 2,
+        "cycle": "10000201310"
+      },
+      {
+        "weight_num": 1,
+        "cycle": "0020222013101"
+      },
+      {
+        "weight_num": 3,
+        "cycle": "010102202"
+      },
+      {
+        "weight_num": 3,
+        "cycle": "0201101022"
+      },
+      {
+        "weight_num": 2,
+        "cycle": "010202201011"
+      },
+      {
+        "weight_num": 5,
+        "cycle": "00201131022"
+      },
+      {
+        "weight_num": 3,
+        "cycle": "02201131"
+      },
+      {
+        "weight_num": 8,
+        "cycle": "02020111310222"
+      },
+      {
+        "weight_num": 16,
+        "cycle": "022202011131"
+      },
+      {
+        "weight_num": 43,
+        "cycle": "200022222020"
+      },
+      {
+        "weight_num": 8,
+        "cycle": "10202022201311"
+      },
+      {
+        "weight_num": 16,
+        "cycle": "102022201311"
+      },
+      {
+        "weight_num": 51,
+        "cycle": "220022"
+      },
+      {
+        "weight_num": 15,
+        "cycle": "020220"
+      },
+      {
+        "weight_num": 2,
+        "cycle": "100200220131113"
+      },
+      {
+        "weight_num": 10,
+        "cycle": "0022022201311131"
+      },
+      {
+        "weight_num": 16,
+        "cycle": "00022013101"
+      },
+      {
+        "weight_num": 29,
+        "cycle": "011022"
+      },
+      {
+        "weight_num": 2,
+        "cycle": "001110102"
+      },
+      {
+        "weight_num": 1,
+        "cycle": "01011020002"
+      },
+      {
+        "weight_num": 24,
+        "cycle": "2011001000002002"
+      },
+      {
+        "weight_num": 40,
+        "cycle": "22020222"
+      },
+      {
+        "weight_num": 43,
+        "cycle": "222222000002020"
+      },
+      {
+        "weight_num": 8,
+        "cycle": "01100020022"
+      },
+      {
+        "weight_num": 6,
+        "cycle": "20000102200"
+      },
+      {
+        "weight_num": 2,
+        "cycle": "0020113131"
+      },
+      {
+        "weight_num": 10,
+        "cycle": "1102000100"
+      },
+      {
+        "weight_num": 2,
+        "cycle": "0010131022002000"
+      },
+      {
+        "weight_num": 1,
+        "cycle": "10002011313"
+      },
+      {
+        "weight_num": 3,
+        "cycle": "220131010202"
+      },
+      {
+        "weight_num": 1,
+        "cycle": "00013131102"
+      },
+      {
+        "weight_num": 2,
+        "cycle": "002010111"
+      },
+      {
+        "weight_num": 8,
+        "cycle": "020013131"
+      },
+      {
+        "weight_num": 12,
+        "cycle": "000202022"
+      },
+      {
+        "weight_num": 13,
+        "cycle": "0002222220200"
+      },
+      {
+        "weight_num": 32,
+        "cycle": "00220111011"
+      },
+      {
+        "weight_num": 13,
+        "cycle": "0022220002"
+      },
+      {
+        "weight_num": 2,
+        "cycle": "01131310022"
+      },
+      {
+        "weight_num": 12,
+        "cycle": "01310022"
+      },
+      {
+        "weight_num": 8,
+        "cycle": "02200131311"
+      },
+      {
+        "weight_num": 17,
+        "cycle": "022200020"
+      },
+      {
+        "weight_num": 20,
+        "cycle": "201311131002"
+      },
+      {
+        "weight_num": 8,
+        "cycle": "310020131"
+      },
+      {
+        "weight_num": 58,
+        "cycle": "01310222"
+      },
+      {
+        "weight_num": 17,
+        "cycle": "00000222022"
+      },
+      {
+        "weight_num": 4,
+        "cycle": "0010101102000"
+      },
+      {
+        "weight_num": 5,
+        "cycle": "02020222220"
+      },
+      {
+        "weight_num": 24,
+        "cycle": "200020022202"
+      },
+      {
+        "weight_num": 8,
+        "cycle": "2222220020"
+      },
+      {
+        "weight_num": 32,
+        "cycle": "10220011011"
+      },
+      {
+        "weight_num": 5,
+        "cycle": "00220131102"
+      },
+      {
+        "weight_num": 2,
+        "cycle": "0013131102"
+      },
+      {
+        "weight_num": 2,
+        "cycle": "010220201011"
+      }
+    ]
+  }
+}

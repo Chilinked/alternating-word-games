@@ -1,0 +1,294 @@
+\begin{thebibliography}{38}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Aston and Martin(2005)]{AstonMartin2005}
+John A.~D. Aston and Donald E.~K. Martin.
+\newblock Waiting time distributions of competing patterns in higher-order
+  {Markovian} sequences.
+\newblock \emph{Journal of Applied Probability}, 42\penalty0 (4):\penalty0
+  977--988, 2005.
+\newblock \doi{10.1239/jap/1134587810}.
+
+\bibitem[Avni and Sadhukhan(2026)]{AvniSadhukhan2026}
+Guy Avni and Suman Sadhukhan.
+\newblock Mean-payoff and energy discrete-bidding games.
+\newblock In \emph{34th EACSL Annual Conference on Computer Science Logic (CSL
+  2026)}, volume 363 of \emph{Leibniz International Proceedings in
+  Informatics}, pages 32:1--32:18. Schloss Dagstuhl -- Leibniz-Zentrum f{\"u}r
+  Informatik, 2026.
+\newblock \doi{10.4230/LIPIcs.CSL.2026.32}.
+
+\bibitem[Azuma(1967)]{Azuma1967}
+Kazuoki Azuma.
+\newblock Weighted sums of certain dependent random variables.
+\newblock \emph{T{\^o}hoku Mathematical Journal}, 19\penalty0 (3):\penalty0
+  357--367, 1967.
+\newblock \doi{10.2748/tmj/1178243286}.
+
+\bibitem[Blackwell(1956)]{Blackwell1956}
+David Blackwell.
+\newblock An analog of the minimax theorem for vector payoffs.
+\newblock \emph{Pacific Journal of Mathematics}, 6\penalty0 (1):\penalty0 1--8,
+  1956.
+\newblock \doi{10.2140/pjm.1956.6.1}.
+
+\bibitem[Brodal et~al.(2002)Brodal, Lyngs{\o}, {\O}stlin, and
+  Pedersen]{BrodalEtAl2002}
+Gerth~St{\o}lting Brodal, Rune~B. Lyngs{\o}, Anna {\O}stlin, and Christian
+  N.~S. Pedersen.
+\newblock Solving the string statistics problem in time {$O(n \log n)$}.
+\newblock In \emph{Automata, Languages and Programming (ICALP 2002)}, volume
+  2380 of \emph{Lecture Notes in Computer Science}, pages 728--739. Springer,
+  2002.
+\newblock \doi{10.1007/3-540-45465-9_62}.
+
+\bibitem[Champarnaud et~al.(2004)Champarnaud, Hansel, and
+  Perrin]{ChamparnaudHanselPerrin2004}
+Jean-Marc Champarnaud, Georges Hansel, and Dominique Perrin.
+\newblock Unavoidable sets of constant length.
+\newblock \emph{International Journal of Algebra and Computation}, 14\penalty0
+  (2):\penalty0 241--251, 2004.
+\newblock \doi{10.1142/S0218196704001700}.
+
+\bibitem[Chatterjee et~al.(2010)Chatterjee, Doyen, Henzinger, and
+  Raskin]{ChatterjeeDoyenHenzingerRaskin2010}
+Krishnendu Chatterjee, Laurent Doyen, Thomas~A. Henzinger, and
+  Jean-Fran{\c{c}}ois Raskin.
+\newblock Generalized mean-payoff and energy games.
+\newblock In Kamal Lodaya and Meena Mahajan, editors, \emph{IARCS Annual
+  Conference on Foundations of Software Technology and Theoretical Computer
+  Science (FSTTCS 2010)}, volume~8 of \emph{Leibniz International Proceedings
+  in Informatics}, pages 505--516. Schloss Dagstuhl -- Leibniz-Zentrum f{\"u}r
+  Informatik, 2010.
+\newblock \doi{10.4230/LIPIcs.FSTTCS.2010.505}.
+
+\bibitem[Chatterjee et~al.(2014)Chatterjee, Randour, and
+  Raskin]{ChatterjeeRandourRaskin2014}
+Krishnendu Chatterjee, Mickael Randour, and Jean-Fran{\c{c}}ois Raskin.
+\newblock Strategy synthesis for multi-dimensional quantitative objectives.
+\newblock \emph{Acta Informatica}, 51\penalty0 (3--4):\penalty0 129--163, 2014.
+\newblock \doi{10.1007/s00236-013-0182-6}.
+
+\bibitem[Choudhury(2026)]{Choudhury2026}
+Himaghna~Roy Choudhury.
+\newblock The rotation strategy wins {Penney}'s game for permutations.
+\newblock arXiv:2611.28063, 2026.
+\newblock URL \url{https://arxiv.org/abs/2611.28063}.
+
+\bibitem[Dantam and Mayr(2024)]{DantamMayr2024}
+Mohan Dantam and Richard Mayr.
+\newblock Finite-memory strategies for almost-sure energy-{MeanPayoff}
+  objectives in {MDPs}.
+\newblock In \emph{51st International Colloquium on Automata, Languages, and
+  Programming (ICALP 2024)}, volume 297 of \emph{Leibniz International
+  Proceedings in Informatics}, pages 133:1--133:17. Schloss Dagstuhl --
+  Leibniz-Zentrum f{\"u}r Informatik, 2024.
+\newblock \doi{10.4230/LIPIcs.ICALP.2024.133}.
+
+\bibitem[{de Bruijn}(1946)]{deBruijn1946Cycles}
+N.~G. {de Bruijn}.
+\newblock A combinatorial problem.
+\newblock \emph{Proceedings of the Section of Sciences of the Koninklijke
+  Nederlandse Akademie van Wetenschappen {te} Amsterdam}, 49\penalty0
+  (7):\penalty0 758--764, 1946.
+
+\bibitem[Doob(1953)]{Doob1953}
+Joseph~L. Doob.
+\newblock \emph{Stochastic Processes}.
+\newblock John Wiley \& Sons, New York, 1953.
+\newblock LCCN 52-11857.
+
+\bibitem[Ehrenfeucht and Mycielski(1979)]{EhrenfeuchtMycielski1979}
+Andrzej Ehrenfeucht and Jan Mycielski.
+\newblock Positional strategies for mean payoff games.
+\newblock \emph{International Journal of Game Theory}, 8\penalty0 (2):\penalty0
+  109--113, 1979.
+\newblock \doi{10.1007/BF01768705}.
+
+\bibitem[Elizalde and Lin(2026)]{ElizaldeLin2026}
+Sergi Elizalde and Yixin Lin.
+\newblock {Penney}'s game for permutations.
+\newblock \emph{Discrete Mathematics \& Theoretical Computer Science}, 28:1,
+  2026.
+\newblock \doi{10.46298/dmtcs.16361}.
+\newblock Permutation Patterns 2025 Special Issue.
+
+\bibitem[Fine and Wilf(1965)]{FineWilf1965}
+N.~J. Fine and H.~S. Wilf.
+\newblock Uniqueness theorems for periodic functions.
+\newblock \emph{Proceedings of the American Mathematical Society}, 16\penalty0
+  (1):\penalty0 109--114, 1965.
+\newblock \doi{10.1090/S0002-9939-1965-0174934-9}.
+
+\bibitem[Gabric et~al.(2021)Gabric, Shallit, and Zhong]{gabric2021}
+Daniel Gabric, Jeffrey Shallit, and Xiao~Feng Zhong.
+\newblock Avoidance of split overlaps.
+\newblock \emph{Discrete Mathematics}, 344\penalty0 (2):\penalty0 112176, 2021.
+\newblock \doi{10.1016/j.disc.2020.112176}.
+
+\bibitem[Gale and Stewart(1953)]{GaleStewart1953}
+David Gale and F.~M. Stewart.
+\newblock Infinite games with perfect information.
+\newblock In H.~W. Kuhn and A.~W. Tucker, editors, \emph{Contributions to the
+  Theory of Games, Volume II}, volume~28 of \emph{Annals of Mathematics
+  Studies}, pages 245--266. Princeton University Press, 1953.
+\newblock \doi{10.1515/9781400881970-014}.
+
+\bibitem[Gardner(1974)]{Gardner1974}
+Martin Gardner.
+\newblock Mathematical games: On the paradoxical situations that arise from
+  nontransitive relations.
+\newblock \emph{Scientific American}, 231\penalty0 (4):\penalty0 120--125,
+  1974.
+
+\bibitem[Golomb(1967)]{Golomb1967}
+Solomon~W. Golomb.
+\newblock \emph{Shift Register Sequences}.
+\newblock Holden-Day, San Francisco, 1967.
+\newblock With portions co-authored by Lloyd R. Welch, Richard M. Goldstein,
+  and Alfred W. Hales; LCCN 67-13840.
+
+\bibitem[Grytczuk et~al.(2013)Grytczuk, Kozik, and
+  Micek]{GrytczukKozikMicek2013}
+Jaros{\l}aw Grytczuk, Jakub Kozik, and Piotr Micek.
+\newblock A new approach to nonrepetitive sequences.
+\newblock \emph{Random Structures \& Algorithms}, 42\penalty0 (2):\penalty0
+  214--225, 2013.
+\newblock \doi{10.1002/rsa.20411}.
+
+\bibitem[Guibas and Odlyzko(1981)]{GuibasOdlyzko1981}
+Leonidas~J. Guibas and Andrew~M. Odlyzko.
+\newblock String overlaps, pattern matching, and nontransitive games.
+\newblock \emph{Journal of Combinatorial Theory, Series A}, 30\penalty0
+  (2):\penalty0 183--208, 1981.
+\newblock \doi{10.1016/0097-3165(81)90005-4}.
+
+\bibitem[Hoeffding(1963)]{Hoeffding1963}
+Wassily Hoeffding.
+\newblock Probability inequalities for sums of bounded random variables.
+\newblock \emph{Journal of the American Statistical Association}, 58\penalty0
+  (301):\penalty0 13--30, 1963.
+\newblock \doi{10.1080/01621459.1963.10500830}.
+
+\bibitem[Khovanova and Li(2022)]{KhovanovaLi2022}
+Tanya Khovanova and Sean Li.
+\newblock The {Penney}'s game with group action.
+\newblock \emph{Annals of Combinatorics}, 26:\penalty0 145--170, 2022.
+\newblock \doi{10.1007/s00026-021-00564-1}.
+
+\bibitem[Kuhn(1953)]{Kuhn1953}
+Harold~W. Kuhn.
+\newblock Extensive games and the problem of information.
+\newblock In H.~W. Kuhn and A.~W. Tucker, editors, \emph{Contributions to the
+  Theory of Games, Volume II}, volume~28 of \emph{Annals of Mathematics
+  Studies}, pages 193--216. Princeton University Press, 1953.
+\newblock \doi{10.1515/9781400881970-012}.
+
+\bibitem[Le~Roux et~al.(2018)Le~Roux, Pauly, and
+  Randour]{LeRouxPaulyRandour2018}
+St{\'e}phane Le~Roux, Arno Pauly, and Mickael Randour.
+\newblock Extending finite-memory determinacy by {Boolean} combination of
+  winning conditions.
+\newblock In \emph{38th IARCS Annual Conference on Foundations of Software
+  Technology and Theoretical Computer Science (FSTTCS 2018)}, volume 122 of
+  \emph{Leibniz International Proceedings in Informatics}, pages 38:1--38:20.
+  Schloss Dagstuhl -- Leibniz-Zentrum f{\"u}r Informatik, 2018.
+\newblock \doi{10.4230/LIPIcs.FSTTCS.2018.38}.
+
+\bibitem[Li(1980)]{Li1980}
+Shuo-Yen~Robert Li.
+\newblock A martingale approach to the study of occurrence of sequence patterns
+  in repeated experiments.
+\newblock \emph{The Annals of Probability}, 8\penalty0 (6):\penalty0
+  1171--1176, 1980.
+\newblock \doi{10.1214/aop/1176994578}.
+
+\bibitem[Marcus and T{\"o}rm{\"a}(2020)]{MarcusTorma2020}
+Pierre Marcus and Ilkka T{\"o}rm{\"a}.
+\newblock Descriptional complexity of winning sets of regular languages.
+\newblock In \emph{Descriptional Complexity of Formal Systems (DCFS 2020)},
+  volume 12442 of \emph{Lecture Notes in Computer Science}, pages 130--141.
+  Springer, 2020.
+\newblock \doi{10.1007/978-3-030-62536-8_11}.
+
+\bibitem[Miller(2026)]{Miller2026}
+Joshua~B. Miller.
+\newblock {Penney}'s game odds from no-arbitrage.
+\newblock \emph{Theory and Decision}, 101:\penalty0 103--117, 2026.
+\newblock \doi{10.1007/s11238-026-10123-w}.
+
+\bibitem[Mykkeltveit(1972)]{Mykkeltveit1972}
+Johannes Mykkeltveit.
+\newblock A proof of {Golomb}'s conjecture for the de {Bruijn} graph.
+\newblock \emph{Journal of Combinatorial Theory, Series B}, 13\penalty0
+  (1):\penalty0 40--45, 1972.
+\newblock \doi{10.1016/0095-8956(72)90006-8}.
+
+\bibitem[Pegden(2011)]{Pegden2011}
+Wesley Pegden.
+\newblock Highly nonrepetitive sequences: Winning strategies from the local
+  lemma.
+\newblock \emph{Random Structures \& Algorithms}, 38\penalty0 (1--2):\penalty0
+  140--161, 2011.
+\newblock \doi{10.1002/rsa.20354}.
+
+\bibitem[Penney(1969)]{Penney1969}
+Walter Penney.
+\newblock Problem 95: {Penney-Ante}.
+\newblock \emph{Journal of Recreational Mathematics}, 2\penalty0 (4):\penalty0
+  241, 1969.
+
+\bibitem[Qi(2026{\natexlab{a}})]{Qi2026ConsecutiveBarriers}
+Lin~Kevin Qi.
+\newblock Consecutive-length separations and finite-state strategy barriers in
+  alternating pattern races.
+\newblock Companion preprint (Paper 06, December 2026), 2026{\natexlab{a}}.
+\newblock URL \url{https://github.com/Chilinked/alternating-word-games}.
+
+\bibitem[Qi(2026{\natexlab{b}})]{Qi2026UniformGaps}
+Lin~Kevin Qi.
+\newblock Uniform length-gap bounds and fourth-quadrant thresholds for
+  alternating pattern races.
+\newblock Companion preprint (Paper 07, December 2026), 2026{\natexlab{b}}.
+\newblock URL \url{https://github.com/Chilinked/alternating-word-games}.
+
+\bibitem[Rosenfeld(2024)]{Rosenfeld2024}
+Matthieu Rosenfeld.
+\newblock Ann wins the nonrepetitive game over four letters and the
+  erase-repetition game over six letters.
+\newblock \emph{European Journal of Combinatorics}, 118:\penalty0 103924, 2024.
+\newblock \doi{10.1016/j.ejc.2024.103924}.
+
+\bibitem[Salo and T{\"o}rm{\"a}(2014)]{SaloTorma2014}
+Ville Salo and Ilkka T{\"o}rm{\"a}.
+\newblock Playing with subshifts.
+\newblock \emph{Fundamenta Informaticae}, 132\penalty0 (1):\penalty0 131--152,
+  2014.
+\newblock \doi{10.3233/FI-2014-1037}.
+
+\bibitem[Velner(2014)]{VelnerUndecidable2014}
+Yaron Velner.
+\newblock Robust multidimensional mean-payoff games are undecidable.
+\newblock arXiv:1410.5703v1, 2014.
+\newblock URL \url{https://arxiv.org/abs/1410.5703v1}.
+
+\bibitem[Velner et~al.(2015)Velner, Chatterjee, Doyen, Henzinger, Rabinovich,
+  and Raskin]{VelnerEtAl2015}
+Yaron Velner, Krishnendu Chatterjee, Laurent Doyen, Thomas~A. Henzinger,
+  Alexander Rabinovich, and Jean-Fran{\c{c}}ois Raskin.
+\newblock The complexity of multi-mean-payoff and multi-energy games.
+\newblock \emph{Information and Computation}, 241:\penalty0 177--196, 2015.
+\newblock \doi{10.1016/j.ic.2015.03.001}.
+
+\bibitem[Zwick and Paterson(1996)]{ZwickPaterson1996}
+Uri Zwick and Michael~S. Paterson.
+\newblock The complexity of mean payoff games on graphs.
+\newblock \emph{Theoretical Computer Science}, 158\penalty0 (1--2):\penalty0
+  343--359, 1996.
+\newblock \doi{10.1016/0304-3975(95)00188-3}.
+
+\end{thebibliography}

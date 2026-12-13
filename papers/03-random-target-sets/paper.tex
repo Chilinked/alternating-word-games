@@ -1,0 +1,1323 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=teal!65!black,urlcolor=blue!55!black,pdftitle={Random target sets in alternating word games},pdfauthor={Lin Kevin Qi}]{hyperref}
+
+\numberwithin{equation}{section}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\A}{\mathrm{A}}
+\newcommand{\B}{\mathrm{B}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\suf}{\mathrm{suf}}
+\newcommand{\Ind}[1]{\mathbf{1}_{\{#1\}}}
+
+\setlist[enumerate]{topsep=4pt,itemsep=2pt,parsep=0pt}
+\setlist[itemize]{topsep=4pt,itemsep=2pt,parsep=0pt}
+
+\title{Random target sets in alternating word games}
+\author{Lin Kevin Qi}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We determine the forcing phase transition for the two-player alternating
+word-avoidance game over a $q$-letter alphabet with a disclosed random
+length-$n$ target set, including each word independently with probability
+$p$. For fixed $q \ge 2$ and $n \to \infty$, we prove a sharp threshold at
+a tree-recursion density $p_c(q)$, where the surviving state fraction drops
+discontinuously from a positive limit. For fixed $n$ and $q \to \infty$, we
+establish Poisson, Gumbel, and Gaussian limits at lengths $2$, $3$, and $4$
+(scale $q^{-3/2}/\sqrt{\ln q}$), while for fixed $n \ge 5$ the transition
+lies within $O_n((\ln q)^2/q^2)$ of $p_c(q)$. At length $5$, a projected
+core obeys a Gaussian law of scale $q^{-2}/\sqrt{\ln q}$ shifted
+$\Theta(q^{-2})$ below the length-$4$ center. Finally, we unify both
+regimes as $q + n \to \infty$ ($q \ge 2$, $n \ge 4$), proving uniform sharp
+thresholds, core concentration, and fixed-size transfer.
+\end{abstract}
+
+\medskip
+\noindent\textbf{2020 Mathematics Subject Classification:} Primary 60C05, 05A05; Secondary 68R15, 91A46, 60K35.\\
+\noindent\textbf{Keywords:} alternating word game, random target set, sharp threshold, bootstrap percolation, de Bruijn graph, Gaussian critical window.
+
+\section{The game and its survival criterion}
+
+Let $\Sigma=\{0,\ldots,q-1\}$ be an alphabet of size $q\ge2$, and let
+$n\ge2$. Starting from the empty word, players $\A$ (the \emph{forcer})
+and $\B$ (the \emph{avoider}) take turns appending one letter from
+$\Sigma$. Given a target set $F\subseteq\Sigma^n$ known to both players
+before play begins, $\A$ wins as soon as the shared word contains a
+contiguous factor in $F$, after a move by either player. Player $\B$
+wins by avoiding all factors in $F$ indefinitely. For example, on the
+binary alphabet $\{0,1\}$ at length $n=2$, the single word $F=\{01\}$
+lets $\A$ force a hit: after $\A$ plays $0$, $\B$ either plays $1$ and
+loses at once or plays $0$ and lets $\A$ complete $01$. By contrast,
+$F=\{00\}$ is avoidable because $\B$ can always reply $1$. Since $\A$'s
+winning condition is open in the product topology on $\Sigma^\omega$,
+Gale--Stewart determinacy \cite{GaleStewart1953} ensures that the game
+is determined in pure strategies. Write $\mathcal U_{q,n}$ for the
+family of target sets $F\subseteq\Sigma^n$ for which $\A$ can force a
+hit from either starter.
+
+Alternating word-avoidance games sit at the intersection of
+combinatorics on words, positional games, and bootstrap percolation.
+Nonrepetitive word games were studied by Pegden \cite{Pegden2011},
+Grytczuk, Kozik and Micek \cite{GrytczukKozikMicek2013}, and Rosenfeld
+\cite{Rosenfeld2024}, while Salo and T{\"o}rm{\"a} \cite{SaloTorma2014}
+analyzed which turn orders win for a fixed subshift. Write
+$N_q(k) = \frac{1}{k}\sum_{d \mid k}\varphi(d)q^{k/d} \sim q^k/k$ for
+the number of $q$-letter necklaces of length $k$. In the classical
+one-player problem, Mykkeltveit's theorem \cite{Mykkeltveit1972} shows
+that every unavoidable set of length-$n$ words has size at least
+$N_q(n)$ (and that $N_q(n)$ suffices). In the alternating game, write
+$m_q(n) := \min\{|F| : F \in \mathcal{U}_{q,n}\}$ for the minimum forcing
+size. Player $\A$ can interleave a fixed letter with a minimum
+unavoidable set of length $\lfloor n/2 \rfloor$ to win with at most
+$N_q(\lfloor n/2 \rfloor)$ target words. Conversely, projecting each word
+of $F$ onto its even positions and onto the first $\lfloor n/2 \rfloor$
+odd positions yields at most $2|F|$ words of length $\lfloor n/2 \rfloor$,
+which $\B$ can avoid blindly by Mykkeltveit's theorem whenever
+$2|F| < N_q(\lfloor n/2 \rfloor)$; hence
+$m_q(n) = \Theta_q(q^{\lfloor n/2 \rfloor}/n)$.
+
+On the other extreme, if $\B$ always plays a single fixed letter, the
+shared word contains at most
+$s_q(n) = q^{\lceil n/2 \rceil} + q^{\lfloor n/2 \rfloor} - 1$ distinct
+length-$n$ factors (the words carrying that letter on all even positions
+or on all odd positions). Thus the maximum avoidable target-set size
+$M_q(n) := \max\{|F| : F \subseteq \Sigma^n,\, F \notin \mathcal{U}_{q,n}\}$
+satisfies $M_q(n) \ge q^n - s_q(n)$, yet any \emph{fixed} deterministic
+strategy of $\B$ fails against a random target set once
+$p \gg q^{-\lceil n/2 \rceil}$.
+
+We now sample $F\sim\mathrm{Bin}(\Sigma^n,p)$ by including each word of
+$\Sigma^n$ independently with probability $p$. Write $P(F)$ for the set
+of length-$(n-1)$ prefixes of words in $F$, set
+$E_{\mathrm{good}}=\Sigma^{n-1}\setminus P(F)$, and let $\rho=(1-p)^q$.
+Letters of a word $w=w_1\cdots w_\ell$ are $1$-indexed: $w[i..j]$
+denotes $w_i\cdots w_j$, and $\suf_k(w)$ denotes its length-$k$ suffix
+(empty when $k=0$).
+
+Under the same sampling model, McGoff \cite{McGoff2012} determined the
+entropy of the random subshift avoiding $F$. The alternating game
+imposes a stronger condition, because $\B$ must maintain admissibility
+after every possible move by $\A$. On the binary alphabet, for densities
+$p_c(2)<p<1/2$ (where $p_c(2)\approx 0.0551$), the random subshift still
+has limiting entropy $\ln(2(1-p))>0$ in probability, whereas $\A$ wins
+the game with high probability by Theorem~\ref{thm:random-regime-a}. In
+contrast to the $p\gg q^{-\lceil n/2\rceil}$ failure scale of any fixed
+strategy, \emph{adaptive} play by $\B$ survives all the way up to the
+constant-density threshold $p_c(q)=\Theta_q(1)$ as $n\to\infty$. This
+fixed-alphabet transition exhibits a discontinuous drop in the surviving
+state fraction, mirroring the emergence of random graph cores
+\cite{PittelSpencerWormald1996,JansonLuczak2008}, graph bootstrap
+percolation \cite{BaloghBollobasMorris2012}, explosive lattice cores
+\cite{HartarskyLichev2026}, and Maker--Breaker percolation on randomly
+polluted grids \cite{DvorakMondSouza2026}.
+
+\subsection*{Overview of results}
+We analyze the phase transition of $\{F \in \mathcal{U}_{q,n}\}$ across three sections (illustrated in Figure~\ref{fig:thresholds-regimes}):
+\begin{itemize}
+  \item \emph{Regime~A (fixed $q \ge 2$, $n \to \infty$; Section~\ref{sec:regime-a}).}
+  Theorem~\ref{thm:random-regime-a} establishes the sharp threshold $p_c(q)$ and shows that below $p_c(q)$ the surviving core fraction concentrates exponentially around its tree limit, with a positive left limit at $p_c(q)$. Proposition~\ref{prop:fixed-q-window} bounds the finite-$n$ transition width below by $\Omega_q(q^{-n/2})$ and its supercritical shift above by $O_q(n^{-2})$.
+  \item \emph{Regime~B (fixed $n \ge 2$, $q \to \infty$; Section~\ref{sec:regime-b}).}
+  Theorem~\ref{thm:random-regime-b} derives exact Poisson ($n=2$) and Gumbel ($n=3$) laws and locates the threshold at every fixed $n \ge 4$ to within $O_n(q^{-3/2})$ of $p_c(q)$ via a two-layer uniform coupling. Theorem~\ref{thm:gaussian-four} proves the length-$4$ Gaussian window of scale $q^{-3/2}/\sqrt{\ln q}$, and Corollary~\ref{cor:random-uniform} transfers all limits to uniform fixed-size target sets.
+  \item \emph{Joint $(q,n)$ scaling and $n \ge 5$ window collapse (Section~\ref{sec:joint-windows}).}
+  Theorem~\ref{thm:joint-scaling} unifies Regimes~A and~B across $q \ge 2$ and $n \ge 4$ as $q + n \to \infty$, giving an explicit uniform supercritical shift $O(1/(n^2 q \ln(q+1)))$, uniform core concentration, and uniform fixed-size transfer. Lemma~\ref{lem:pc-pgamma-pstar} and Theorem~\ref{thm:window-collapse} prove an exact length-$5$ Gaussian window of scale $q^{-2}/\sqrt{\ln q}$ for the $E_{\mathrm{good}}$-projected survival core separating lengths $4$ and $5$, and confine the full-game transition at every fixed $n \ge 5$ to $O_n((\ln q)^2/q^2)$ around $p_c(q)$.
+\end{itemize}
+Section~\ref{sec:open} records remaining open questions. We begin by reducing the game to a monotone peeling operator (starter equivalence also follows from \cite[Proposition~3.4]{SaloTorma2014}).
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[
+  >=Stealth,
+  font=\small
+]
+
+% ============================================================
+% Panel (a): Regime A core density theta*(q,p) vs p
+% Scaling: x = 55 * p  (p=0.10 -> x=5.5),  y = 3.8 * theta  (theta=1 -> y=3.8)
+% ============================================================
+\begin{scope}[local bounding box=fig1A]
+  \node[anchor=west, font=\bfseries\small] at (-0.75, 4.65) {(a) Regime~A jump in $\theta^*(q,p)$ (Thm.~\ref{thm:random-regime-a})};
+
+  % Grid & axes
+  \draw[black!10, very thin] (0,0) grid[xstep=1.1, ystep=0.95] (5.5,3.8);
+  \draw[->, thick, black!75] (0,0) -- (5.75,0) node[right, font=\footnotesize] {$p$};
+  \draw[->, thick, black!75] (0,0) -- (0,4.00) node[right, font=\footnotesize] {$\theta^*(q,p)$};
+
+  % X ticks: 0, 0.02, 0.04, 0.06, 0.08, 0.10
+  \foreach \x/\lbl in {0/0, 1.1/0.02, 2.2/0.04, 3.3/0.06, 4.4/0.08, 5.5/0.10} {
+    \draw[black!75] (\x, 0) -- (\x, -0.09) node[below, font=\scriptsize] {$\lbl$};
+  }
+  % Y ticks: 0, 0.25, 0.50, 0.75, 1.00
+  \foreach \y/\lbl in {0/0, 0.95/0.25, 1.90/0.50, 2.85/0.75, 3.80/1.00} {
+    \draw[black!75] (0, \y) -- (-0.09, \y) node[left, font=\scriptsize] {$\lbl$};
+  }
+
+  % Curve q = 2 (teal): pc=0.05506 (x=3.028), thc=64/81=0.79012 (y=3.002)
+  \draw[teal!70!black, very thick] plot[smooth] coordinates {
+    (0.000,3.800) (0.454,3.795) (0.908,3.778) (1.363,3.744) (1.817,3.686)
+    (2.180,3.613) (2.483,3.522) (2.695,3.427) (2.847,3.329) (2.937,3.240)
+    (2.998,3.143) (3.019,3.081) (3.028,3.002)
+  };
+  \draw[teal!70!black, dashed, thick] (3.028,3.002) -- (3.028,0);
+  \foreach \y in {3.002,0} {\draw[teal!70!black,fill=white,thick] (3.028,\y) circle (1.7pt);}
+  \node[anchor=north east, font=\scriptsize, text=teal!70!black] at (2.35, 3.38) {$q=2$};
+  \node[anchor=west, font=\scriptsize, text=teal!70!black, align=left] at (0.22, 1.72)
+    {$p_c(2) \approx 0.0551$\\[1pt] $\theta_c(2) = \frac{64}{81}$};
+  \draw[->, thin, teal!70!black] (2.36, 1.90) -- (2.96, 2.92);
+
+  % Curve q = 3 (blue!70!black): pc=0.07545 (x=4.150), thc=0.79170 (y=3.008)
+  \draw[blue!70!black, very thick] plot[smooth] coordinates {
+    (0.000,3.800) (0.622,3.799) (1.245,3.792) (1.867,3.772) (2.490,3.729)
+    (2.988,3.666) (3.403,3.579) (3.693,3.483) (3.901,3.377) (4.025,3.279)
+    (4.108,3.170) (4.137,3.099) (4.150,3.008)
+  };
+  \draw[blue!70!black, dashed, thick] (4.150,3.008) -- (4.150,0);
+  \foreach \y in {3.008,0} {\draw[blue!70!black,fill=white,thick] (4.150,\y) circle (1.7pt);}
+  \node[font=\scriptsize, text=blue!70!black] at (3.55, 3.10) {$q=3$};
+
+  % Curve q = 6 (purple!75!black): pc=0.08670 (x=4.768), thc=0.80119 (y=3.045)
+  \draw[purple!75!black, very thick] plot[smooth] coordinates {
+    (0.000,3.800) (0.715,3.800) (1.430,3.799) (2.146,3.795) (2.861,3.777)
+    (3.433,3.739) (3.910,3.670) (4.244,3.582) (4.482,3.473) (4.625,3.366)
+    (4.721,3.240) (4.754,3.155) (4.768,3.045)
+  };
+  \draw[purple!75!black, dashed, thick] (4.768,3.045) -- (4.768,0);
+  \foreach \y in {3.045,0} {\draw[purple!75!black,fill=white,thick] (4.768,\y) circle (1.7pt);}
+  \node[anchor=south west, font=\scriptsize, text=purple!75!black] at (4.12, 3.66) {$q=6$};
+
+  % Subcritical & supercritical labels (placed cleanly in unambiguous regions)
+  \node[font=\scriptsize, text=black!75, align=center, scale=0.90] at (1.51, 0.72)
+    {\textbf{For $p<p_c(q)$:}\\[1pt] $\B$ wins w.h.p.\\[1pt] $|S(F)|/q^{n-2}\xrightarrow{p}\theta^*(q,p)$};
+  \node[anchor=west, font=\scriptsize, text=red!70!black, align=left] at (5.58, 1.85)
+    {$p>p_c(q)$:\\[1pt] $\A$ wins\\[1pt] w.h.p.};
+  \draw[->, thin, red!70!black] (5.55, 1.85) -- (5.05, 1.85);
+\end{scope}
+
+% ============================================================
+% Panel (b): Regime A p_c(q) vs Regime B p_*(q) & c*(q)
+% Scaling: x = 2.2*(log10(q)-log10(2)) (q=2->0, q=500->5.275), y = 0.85*(q*p) (qp=4.5->3.825)
+% ============================================================
+\begin{scope}[xshift=8.05cm, local bounding box=fig1B]
+  \node[anchor=west, font=\bfseries\small] at (-0.45, 4.65) {(b) Regime~A vs.\ Regime~B ($q \ge 2$)};
+
+  % Axes
+  \foreach \y in {0.85, 1.70, 2.55, 3.40} {
+    \draw[black!10, very thin] (0,\y) -- (5.5,\y);
+  }
+  \foreach \x in {0.875, 1.538, 2.200, 3.075, 3.738, 5.275} {
+    \draw[black!10, very thin] (\x,0) -- (\x,3.825);
+  }
+  \draw[->, thick, black!75] (0,0) -- (5.65,0) node[right, font=\footnotesize] {$q$ (log)};
+  \draw[->, thick, black!75] (0,0) -- (0,4.00) node[right, font=\footnotesize] {$q\, p_c(q),\; q\, p_*(q)$};
+
+  % X ticks: q = 2, 5, 10, 20, 50, 100, 500
+  \foreach \x/\lbl in {0.000/2, 0.875/5, 1.538/10, 2.200/20, 3.075/50, 3.738/100, 5.275/500} {
+    \draw[black!75] (\x, 0) -- (\x, -0.09) node[below, font=\scriptsize] {$\lbl$};
+  }
+  % Y ticks: qp = 0, 1, 2, 3, 4
+  \foreach \y/\lbl in {0/0, 0.85/1, 1.70/2, 2.55/3, 3.40/4} {
+    \draw[black!75] (0, \y) -- (-0.09, \y) node[left, font=\scriptsize] {$\lbl$};
+  }
+
+  % Curve q * p_*(q) (Regime B, Thm 3.4, dashed teal)
+  \draw[teal!70!black, very thick, dashed] plot[smooth] coordinates {
+    (0.000,0.271) (0.387,0.349) (0.662,0.428) (0.875,0.501) (1.050,0.567)
+    (1.325,0.686) (1.538,0.788) (1.925,0.994) (2.200,1.154) (2.587,1.396)
+    (3.075,1.724) (3.463,1.998) (3.738,2.198) (4.125,2.487) (4.400,2.695)
+    (4.787,2.993) (5.275,3.373)
+  };
+
+  % Curve q * p_c(q) (Regime A, Thm 2.1, solid purple)
+  \draw[purple!75!black, very thick] plot[smooth] coordinates {
+    (0.000,0.094) (0.387,0.192) (0.662,0.284) (0.875,0.367) (1.050,0.442)
+    (1.325,0.574) (1.538,0.686) (1.925,0.910) (2.200,1.082) (2.587,1.339)
+    (3.075,1.683) (3.463,1.967) (3.738,2.173) (4.125,2.468) (4.400,2.680)
+    (4.787,2.981) (5.275,3.365)
+  };
+
+  % Asymptote ln q - ln ln q (dotted black)
+  \draw[black!55, thick, densely dotted] plot[smooth] coordinates {
+    (0.662,0.901) (0.875,0.964) (1.050,1.027) (1.325,1.145) (1.538,1.248)
+    (1.925,1.455) (2.200,1.614) (2.587,1.851) (3.075,2.166) (3.463,2.427)
+    (3.738,2.616) (4.125,2.889) (4.400,3.086) (4.787,3.368) (5.275,3.730)
+  };
+
+  % Legend (placed in bottom-right whitespace, well clear of all three curves)
+  \node[draw=black!25, rounded corners=3pt, fill=white, inner sep=2.2pt, anchor=south east, font=\scriptsize, align=left]
+    at (5.48, 0.09) {%
+      \tikz{\draw[purple!75!black, very thick] (0,0)--(0.28,0);} $q\,p_c(q)$ (Regime~A)\\
+      \tikz{\draw[teal!70!black, very thick, dashed] (0,0)--(0.28,0);} $q\,p_*(q)$ (Regime~B)\\
+      \tikz{\draw[black!55, thick, densely dotted] (0,0)--(0.28,0);} $\ln q - \ln\ln q$};
+\end{scope}
+
+% ============================================================
+% Panel (c): Global Target-Set Size & Regime Landscape Scale Bar
+% ============================================================
+\begin{scope}[yshift=-3.20cm, local bounding box=fig1C]
+  \node[anchor=west, font=\bfseries\small] at (-0.75, 2.28) {(c) Global target-set size scale across $|F| \in [0, q^n]$ ($n \ge 4$)};
+
+  % Horizontal scale axis
+  \draw[->, very thick, black!75] (-0.3, 0.25) -- (13.35, 0.25) node[right, font=\footnotesize] {$|F|$};
+
+  % Regime colored segments along axis
+  \draw[teal!70!black, line width=3.5pt] (0.2, 0.25) -- (1.85, 0.25);
+  \draw[blue!65!black, line width=3.5pt] (1.85, 0.25) -- (4.95, 0.25);
+  \draw[purple!75!black, line width=3.5pt] (4.95, 0.25) -- (8.35, 0.25);
+  \draw[purple!75!black, line width=3.5pt] (8.35, 0.25) -- (11.55, 0.25);
+  \draw[red!70!black, line width=3.5pt] (11.55, 0.25) -- (12.85, 0.25);
+
+  % Key landmark ticks & labels
+  \foreach \x/\col/\toptext/\bottext in {
+    0.2/black!75/{$0$}/{},
+    1.85/teal!70!black/{$m_q(n)$\\$\asymp N_q(\lfloor n/2\rfloor)$}/{Extremal min.\\(deterministic)},
+    4.95/blue!65!black/{$q^n / s_q(n)$\\$\asymp q^{\lfloor n/2\rfloor}$}/{Fixed-$\B$ fails\\(constant reply)},
+    8.35/purple!75!black/{$m_{1/2}(q,n) \sim p_c(q)q^n$\\$\approx p_*(q)q^n$ ($q\to\infty$)}/{Adaptive random\\threshold (Cor.~\ref{cor:random-uniform})},
+    11.55/red!70!black/{$q^n - s_q(n)$\\$\le M_q(n)$}/{Avoidable up to\\(constant reply)},
+    12.85/black!75/{$q^n$}/{}
+  } {
+    \draw[\col, thick] (\x, 0.08) -- (\x, 0.42);
+    \fill[\col] (\x, 0.25) circle (2.2pt);
+    \node[above, font=\scriptsize, text=\col, align=center] at (\x, 0.46) {\toptext};
+    \node[below, font=\scriptsize, text=\col, align=center] at (\x, 0.04) {\bottext};
+  }
+
+  % Window bracket around m_{1/2}(q,n)
+  \draw[purple!75!black, <->, thick] (7.60, 1.46) -- (9.10, 1.46);
+  \node[above, font=\scriptsize, text=purple!75!black] at (8.35, 1.46) {sharp window (Thms.~\ref{thm:gaussian-four}, \ref{thm:window-collapse})};
+\end{scope}
+
+\end{tikzpicture}
+\caption{Threshold regimes for random target sets. (a)~In Regime~A (fixed $q \ge 2$, $n \to \infty$; Theorem~\ref{thm:random-regime-a}), the limiting surviving core density $|S(F)|/q^{n-2} \xrightarrow{p} \theta^*(q,p)$ drops from its left limit $\theta_c(q)>0$ to $0$ across $p_c(q)$ (dashed vertical lines; open circles indicate that criticality itself remains open). At $q=2$, $p_c(2)=1-(27/32)^{1/3}$ and $\theta_c(2)=64/81$. (b)~In Regime~B (fixed $n \ge 4$, $q \to \infty$; Lemma~\ref{lem:regime-b-critical} and Theorem~\ref{thm:random-regime-b}), the curve $p_*(q)$ governed by $c^*(q) = \min_{y>0} y/(1-e^{-y})^q = \ln q + \ln\ln q + 1 + o(1)$ agrees with $p_c(q)$ to $O((\ln q)/q^2)$; Theorem~\ref{thm:gaussian-four} determines the length-$4$ Gaussian window of scale $q^{-3/2}/\sqrt{\ln q}$, while Theorem~\ref{thm:window-collapse} confines the full-game window for every fixed $n \ge 5$ to $O_n((\ln q)^2/q^2)$. (c)~Separation of scales from deterministic extremality $m_q(n)$ and fixed-strategy failure $q^n/s_q(n)$ up to the adaptive random median threshold $m_{1/2}(q,n)$ (Corollary~\ref{cor:random-uniform} and Theorem~\ref{thm:joint-scaling}) and constant-reply avoidable target sets of size $q^n-s_q(n)$.}
+\label{fig:thresholds-regimes}
+\end{figure}
+
+\begin{lemma}\label{lem:game-core}
+For $n\ge2$ define the monotone map $\Phi_F$ on subsets of
+$\Sigma^{n-2}$ by
+\begin{equation}\label{eq:S-fixed-point}
+ \Phi_F(S)=\bigl\{v:\ \forall a\in\Sigma\ \exists b\in\Sigma,\quad
+ vab\notin F,\quad \suf_{n-1}(vab)\in E_{\mathrm{good}},\quad
+ \suf_{n-2}(vab)\in S\bigr\}.
+\end{equation}
+Write $S^{(0)}(F)=\Sigma^{n-2}$, $S^{(t+1)}(F)=\Phi_F(S^{(t)}(F))$
+and $S(F)=\bigcap_t S^{(t)}(F)$ for the greatest fixed point.
+Then $F\in\mathcal U_{q,n}$ exactly when $S(F)$ is empty.
+\end{lemma}
+
+\begin{proof}
+Recording the last $n-1$ letters, or the entire history if shorter,
+and the player to move gives a finite reachability game.
+Backward marking from hit states partitions it into states from
+which $\A$ can force a hit and states from which $\B$ can survive.
+
+If $\B$ survives from one of the two starters, collect the
+length-$(n-2)$ suffixes of reachable histories just before $\A$
+moves, from the time they have at least $n-1$ letters. The
+length-$(n-1)$ suffix is outside $P(F)$, since otherwise $\A$
+wins immediately. For each $\A$ move the reply avoids $F$ and
+returns to a suffix in the collection under the conditions
+of~\eqref{eq:S-fixed-point}. The nonempty collection is therefore
+contained in the greatest fixed point.
+
+If $S(F)$ is nonempty, use~\eqref{eq:S-fixed-point} to choose
+$u\in E_{\mathrm{good}}$ with $\suf_{n-2}(u)\in S(F)$. Treat $u$
+as an initial fictitious history. When $\B$ starts, first write its
+last letter. Before every move of $\A$, the simulated suffix of
+length $n-1$ lies in $E_{\mathrm{good}}$. The reply in
+\eqref{eq:S-fixed-point} avoids $F$ and restores this condition.
+The actual play is a suffix of the simulation and therefore
+avoids $F$ from either starter.
+\end{proof}
+
+For $n=2$ the only candidate state is the empty word. Thus, with
+$D_0=E_{\mathrm{good}}$, the forcer wins exactly when some
+$a\in\Sigma$ satisfies $ab\in F$ for every $b\in D_0$.
+
+\begin{lemma}[Block partition and conditional independence given $E_{\mathrm{good}}$]\label{lem:block-indep}
+Let $F \sim \mathrm{Bin}(\Sigma^n, p)$ ($n \ge 2$) and $\rho := (1 - p)^q$. Partition $\Sigma^n$ into the $q^{n-1}$ disjoint $q$-word blocks $G_u := \{uc : c \in \Sigma\}$ ($u \in \Sigma^{n-1}$). Then:
+\begin{enumerate}
+  \item The indicators $\{\Ind{u \in E_{\mathrm{good}}}\}_{u \in \Sigma^{n-1}}$ are i.i.d.\ $\mathrm{Bernoulli}(\rho)$.
+  \item Conditioned on $E_{\mathrm{good}}$, the blocks $\{F \cap G_u\}_{u \in \Sigma^{n-1}}$ are mutually independent: $F \cap G_u = \emptyset$ if $u \in E_{\mathrm{good}}$, and $F \cap G_u \sim \mathrm{Bin}(G_u, p) \mid \{F \cap G_u \neq \emptyset\}$ if $u \notin E_{\mathrm{good}}$.
+  \item For $p>0$, every $u \in \Sigma^{n-1}$ and nonempty $B \subseteq \Sigma$, $\Pr(\forall b \in B,\, ub \in F \mid E_{\mathrm{good}}) = \Ind{u \notin E_{\mathrm{good}}}\, p^{|B|}/(1 - \rho) \le p^{|B|}/(1 - \rho)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Because $u$ is the $(n-1)$-prefix of every word in $G_u$, the blocks $G_u$ are pairwise disjoint, so $\{F \cap G_u\}$ are mutually independent $\mathrm{Bin}(G_u, p)$ subsets, and $\{u \in E_{\mathrm{good}}\} = \{F \cap G_u = \emptyset\}$ has probability $(1 - p)^q = \rho$. Conditioning on independent block events preserves block independence, and $\{\forall b \in B,\, ub \in F\} \subseteq \{F \cap G_u \neq \emptyset\}$ gives~(3).
+\end{proof}
+
+\section{Regime~A: Fixed alphabet size}\label{sec:regime-a}
+
+For $r \in (0, 1]$, define the two-step alternating-tree survival operator
+\begin{equation}\label{eq:tree-operator}
+  f_r(\theta) \;:=\; \Bigl(1 - (1 - r\theta)^q\Bigr)^q \qquad (\theta \in [0, 1]).
+\end{equation}
+Define $h(u) := u/\bigl(1 - (1 - u)^q\bigr)^q$ for $u \in (0, 1]$, and set
+\begin{equation}\label{eq:rc-pc-def}
+  r_c(q) \;:=\; \min_{u \in (0, 1]} h(u)
+         \;=\; \min_{u \in (0, 1]} \frac{u}{\bigl(1 - (1 - u)^q\bigr)^q}, \qquad
+  p_c(q) \;:=\; 1 - r_c(q)^{1/(q+1)} \;\in\; (0, 1).
+\end{equation}
+For $p \in (0, p_c(q))$, put $r := (1 - p)^{q+1} > r_c(q)$ and let $\theta^*(q, p) \in (0, 1)$ denote the largest fixed point of $f_r$ in $(0, 1]$.
+
+\begin{theorem}[Exact sharp threshold and limiting core density in Regime~A]\label{thm:random-regime-a}
+Fix an integer alphabet size $q \ge 2$ and let $F \sim \mathrm{Bin}(\Sigma^n, p)$.
+\begin{enumerate}
+  \item \emph{(Exact tree critical point and concavity.)} The minimum $r_c(q)$ is attained uniquely at $u_c(q) \in (\frac{1}{q+1}, 1)$ solving $1 - (1 - u)^q = q^2 u(1 - u)^{q-1}$, with $(1 - u_c(q))^q < \frac{1}{q+1}$. At $q = 2$,
+  \begin{align*}
+    u_c(2) &= \frac{2}{3}, \qquad r_c(2) = \frac{27}{32}, \qquad \theta_c(2) := \frac{u_c(2)}{r_c(2)} = \frac{64}{81} \approx 0.79012,\\
+    p_c(2) &= 1 - \left(\frac{27}{32}\right)^{1/3} \approx 0.0550592.
+  \end{align*}
+  For every $p \in (0, p_c(q))$, $f_r$ is strictly concave on $[u_c(q)/r, 1] \supseteq [\theta^*(q,p), 1]$ and $\lambda(q,p) := f_r'(\theta^*(q,p)) \in (0, 1)$.
+  \item \emph{(Supercritical regime: $\A$ wins with high probability.)} For every fixed $p > p_c(q)$, as $n \to \infty$,
+  \[
+    \Pr\bigl(F \in \mathcal{U}_{q,n}\bigr) \;=\; 1 - 2^{-\Omega(n^2)} \;\longrightarrow\; 1.
+  \]
+  \item \emph{(Subcritical regime: $\B$ wins with high probability, with limiting core density $\theta^*(q,p)$.)} For every fixed $p \in (0, p_c(q))$ and every fixed $\eps > 0$, as $n \to \infty$,
+  \[
+    \Pr\Bigl(\bigl|\,|S(F)|/q^{n-2} - \theta^*(q, p)\,\bigr| > \eps\Bigr) \;=\; \exp\bigl(-\Omega_{q, p}(n)\bigr) \;\longrightarrow\; 0,
+  \]
+  and in particular $\Pr(F \notin \mathcal{U}_{q,n}) = 1 - \exp(-\Omega_{q,p}(n)) \to 1$ and $|S(F)|/q^{n-2} \xrightarrow{p} \theta^*(q,p) > 0$.
+  \item \emph{(Large-$q$ asymptotic expansion.)} As $q \to \infty$,
+  \[
+    p_c(q) \;=\; \frac{\ln q - \ln\ln q - \frac{\ln\ln q + 1}{\ln q} + O\!\left(\frac{(\ln\ln q)^2}{(\ln q)^2}\right)}{q}.
+  \]
+\end{enumerate}
+\end{theorem}
+
+We prove Theorem~\ref{thm:random-regime-a} through a self-contained sequence of six structural lemmas: local tree evaluation away from short-period words, strict concavity of $f_r$, unique-node Fine--Wilf tree pruning and path-pruning separation, zero-loss single-pruning contraction, a deterministic witness-DAG decomposition, and LZ77 path/diamond collision exclusion. For $n \ge 4$ and $1 \le t_0 \le \lfloor (n-2)/2 \rfloor$, define the \emph{short-period exclusion set}
+\[
+  V_{\mathrm{bad}}(t_0) \;:=\; \Bigl\{v \in \Sigma^{n-2} : \exists\, 0 \le k_1 < k_2 \le 2t_0 - 1 \text{ with } v[k_1+1 .. n-2-(k_2-k_1)] = v[k_2+1 .. n-2]\Bigr\},
+\]
+put $R^{(0)} := \Sigma^{n-2} \setminus V_{\mathrm{bad}}(t_0)$, $R^{(j+1)} := \Phi_F(R^{(j)}) \cap R^{(0)}$, and $R^{(\infty)} := \bigcap_{j \ge 0} R^{(j)} \subseteq S(F)$. Call a transition $(w, a, b)$ ($w \in \Sigma^{n-2}, a, b \in \Sigma$) \emph{open} if $wab \notin F$ and $\suf_{n-1}(wab) \notin P(F)$.
+
+\begin{lemma}[Exact tree evaluation outside $V_{\mathrm{bad}}(t_0)$ and minimum core size]\label{lem:vbad-core}
+Let $n \ge 4$ and $1 \le t_0 \le \lfloor (n-2)/2 \rfloor$.
+\begin{enumerate}
+  \item $|V_{\mathrm{bad}}(t_0)| \le \binom{2t_0}{2} q^{2t_0-1} \le 2 t_0^2 q^{2t_0-1}$.
+  \item For every $v \in R^{(0)} = \Sigma^{n-2} \setminus V_{\mathrm{bad}}(t_0)$, all $n$-words inspected while evaluating the depth-$t_0$ recursion for $\{v \in S^{(t_0)}(F)\}$, namely $v[2j-1..n-2]z$ ($z \in \Sigma^{2j}$) and $v[2j..n-2]zc$ ($c \in \Sigma$) across $1 \le j \le t_0$, are pairwise distinct elements of $\Sigma^n$. Consequently $\Pr(v \in S^{(t_0)}(F)) = \theta_{t_0}$, where $\theta_0 := 1$ and $\theta_{j+1} := f_r(\theta_j)$ under~\eqref{eq:tree-operator} with $r = (1 - p)^{q+1}$.
+  \item For any target set $F \subseteq \Sigma^n$ ($n \ge 3$), if $S(F) \neq \emptyset$ then $|S(F)| \ge q^{\lfloor (n-2)/2 \rfloor}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Fixing $0 \le k_1 < k_2 \le 2t_0 - 1$ ($d = k_2 - k_1$), period $d$ on $v[k_1+1..n-2]$ determines $v$ uniquely from $v[1..k_2]$ ($\le q^{2t_0-1}$ words); summing over $\binom{2t_0}{2}$ pairs gives~(1).
+
+(2) Every inspected $n$-word has the form $W(k, z) = v[k+1..n-2]z$ with $0 \le k \le 2t_0 - 1$ and $z \in \Sigma^{k+2}$. If $W(k_1, z_1) = W(k_2, z_2)$ for $(k_1, z_1) \neq (k_2, z_2)$ with $k_1 \le k_2$, then $k_1 = k_2$ forces $z_1 = z_2$, whereas $k_1 < k_2$ puts $v \in V_{\mathrm{bad}}(t_0)$, contradiction. Pairwise distinctness makes all indicators in the depth-$t_0$ tree mutually independent; each transition $(w, a, b)$ tests $1 + q$ disjoint words (open probability $r$), so induction gives $\Pr(v \in S^{(j)}(F)) = \theta_j$.
+
+(3) Put $m := \lfloor (n-2)/2 \rfloor$ and pick $v_0 \in S(F)$. For each $\mathbf{a} = (a_1,\dots,a_m) \in \Sigma^m$, inductively choose $b_j \in \Sigma$ keeping $v_j := \suf_{n-2}(v_{j-1} a_j b_j) \in S(F)$. Because $v_m(\mathbf{a})$ records $(a_1,\dots,a_m)$ in positions $n-1-2m, n+1-2m, \dots, n-3$, $\mathbf{a} \mapsto v_m(\mathbf{a})$ is injective and $|S(F)| \ge q^m$.
+\end{proof}
+
+\begin{lemma}[Strict concavity and contraction of $f_r$]\label{lem:fr-concave}
+For every integer $q \ge 2$:
+\begin{enumerate}
+  \item $(1 - u_c(q))^q < \frac{1}{q+1}$.
+  \item For every $p \in (0, p_c(q))$ ($r = (1 - p)^{q+1} > r_c(q)$), the largest fixed point $\theta^* := \theta^*(q,p)$ of $f_r$ in $(0, 1]$ satisfies $u^* := r\theta^* \in (u_c(q), r)$ and $\lambda := f_r'(\theta^*) \in (0, 1)$.
+  \item $f_r'(\theta)$ is strictly decreasing on $[u_c(q)/r, 1] \supseteq [\theta^*, 1]$, so the iterates $\theta_0 = 1$, $\theta_{j+1} = f_r(\theta_j)$ satisfy $\theta_j \downarrow \theta^*$ and $0 < \theta_{j-1} - \theta_j \le \lambda^{j-1}(1 - \theta_1) \le \lambda^{j-1}$ for every $j \ge 1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) With $h$ from~\eqref{eq:rc-pc-def}, put $\phi(u) := 1 - (1-u)^q - q^2 u(1-u)^{q-1}$, so $(\ln h)'(u) = \phi(u)/(u(1-(1-u)^q))$ and $\phi'(u) = q(q-1)(1-u)^{q-2}[(q+1)u - 1]$. Thus $\phi$ has a unique zero $u_c(q) \in (\frac{1}{q+1}, 1)$, with $\phi < 0$ on $(0, u_c(q))$ and $\phi > 0$ on $(u_c(q), 1]$. Define $u_0 \in (0, 1)$ by $(1 - u_0)^q = \frac{1}{q+1}$; then $\phi(u_0) = \frac{q}{q+1}(1 - q((q+1)^{1/q} - 1)) < 0$ because $(1 + \frac{1}{q})^q < e < 3 \le q + 1 \implies (q+1)^{1/q} > 1 + \frac{1}{q}$. Hence $u_0 < u_c(q)$ and $(1 - u_c(q))^q < (1 - u_0)^q = \frac{1}{q+1}$.
+
+(2) Solutions of $f_r(\theta) = \theta$ correspond to $h(u) = r$ ($u = r\theta$). Since $h(u_c(q)) = r_c(q) < r < r/f_r(1) = h(r)$ and $h$ is strictly increasing on $[u_c(q), 1]$, there is a unique solution $u^* \in (u_c(q), r)$, giving $\theta^* = u^*/r$ and $\lambda = f_r'(\theta^*) = \frac{q^2 u^*(1-u^*)^{q-1}}{1-(1-u^*)^q} \in (0, 1)$ (as $\phi(u^*) > 0$).
+
+(3) Write $f_r'(\theta) = q^2 r g(r\theta)$ with $g(u) := (1-u)^{q-1}(1-(1-u)^q)^{q-1}$. Differentiating gives $(\ln g)'(u) = \frac{q-1}{1-u} \cdot \frac{(q+1)(1-u)^q - 1}{1-(1-u)^q} < 0$ on $[u_c(q), 1)$ by~(1). Thus $f_r'$ is strictly decreasing on $[u_c(q)/r, 1] \supseteq [\theta^*, 1]$, and the mean value theorem yields $\theta_{j-1} - \theta_j < \lambda(\theta_{j-2} - \theta_{j-1})$, proving~(3) by induction.
+\end{proof}
+
+For $w \in R^{(0)}$ and $s_0 \ge 1$, let $\mathcal{T}_{s_0+1}(w)$ denote the \emph{pruned depth-$(s_0+1)$ tree} rooted at $w$: every node $u \in R^{(0)}$ at depth $d \le s_0$ expands to its $q^2$ children $\suf_{n-2}(uab)$, while any child in $V_{\mathrm{bad}}(t_0)$ is marked \emph{pruned} and not expanded further.
+
+\begin{lemma}[Unique-node Fine--Wilf tree pruning and path-pruning separation]\label{lem:fw-pruning}
+Let $t_0 \ge 1$ and $s_0 \ge 1$.
+\begin{enumerate}
+  \item \emph{(Unique pruned node in $\mathcal{T}_{s_0+1}(w)$.)} If $n \ge 6t_0 + 2s_0 + 4$, then for every $w \in R^{(0)}$, the entire pruned tree $\mathcal{T}_{s_0+1}(w)$ contains \emph{at most one} pruned node in $V_{\mathrm{bad}}(t_0)$.
+  \item \emph{(Path-pruning separation.)} If $n \ge 8t_0 + 2s_0 + 4$, then along any directed path $x_0 \xrightarrow{a_1,b_1} x_1 \to \cdots \xrightarrow{a_L,b_L} x_L$ in $R^{(0)}$, call $i \in \{0,\dots,L-1\}$ \emph{off-path pruned} if some node in $\mathcal{T}_{s_0+1}(x_i)$ descending along a first step $(a',b') \neq (a_{i+1}, b_{i+1})$ lies in $V_{\mathrm{bad}}(t_0)$. Any two distinct off-path pruned indices $i_1 < i_2$ satisfy $i_2 - i_1 > t_0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Recall the Fine--Wilf periodicity lemma \cite{FineWilf1965}: any word $W$ with periods $d_1, d_2 \ge 1$ and $|W| \ge d_1 + d_2 - \gcd(d_1, d_2)$ has period $\gcd(d_1, d_2)$. For a period $d \ge 1$, put $m(d) := 2$ if $d = 1$ and $m(d) := d$ if $d \ge 2$ ($m(d) \ge 2$, $d \mid m(d)$, and $d \le 2t_0 - 1 \implies m(d) \le 2t_0$).
+
+(1) Suppose $\mathcal{T}_{s_0+1}(w)$ contains two distinct pruned nodes $y_1 \neq y_2 \in V_{\mathrm{bad}}(t_0)$. Neither is an ancestor of the other; let $u \in R^{(0)}$ be their lowest common ancestor, with $y_j$ at relative depth $\delta_j \in [1, s_0+1]$ and distinct first steps $(a_1,b_1) \neq (a_2,b_2)$ from $u$, so $y_j = u[2\delta_j+1..n-2]a_j b_j z_j$ ($j \in \{1, 2\}$). Each $y_j[k_j+1..n-2]$ ($k_j + d_j \le 2t_0 - 1$) has period $d_j$. Since $n - 1 - 2\delta_j - m(d_j) > 2t_0 - 1 \ge k_j + 1$, both $a_j = u[n-1-d_j]$ and $b_j = u[n-m(d_j)]$ pull back inside $u$. Set $\ell_0 := \max(2\delta_1 + k_1, 2\delta_2 + k_2) \le 2t_0 + 2s_0$ and $W := u[\ell_0+1..n-2]$. Then $|W| \ge 4t_0 + 2 > d_1 + d_2 - \gcd(d_1,d_2)$, so $W$ has period $g := \gcd(d_1,d_2)$ and contains all four indices $n-1-d_j, n-m(d_j)$ ($j \in \{1,2\}$), forcing $a_1 = a_2$ and $b_1 = b_2$, contradiction.
+
+(2) Suppose $0 \le i_1 < i_2 \le L - 1$ are both off-path pruned with $\Delta := 2(i_2 - i_1) \in [2, 2t_0]$, and put $S_P := x_{i_1} a_{i_1+1} b_{i_1+1} \cdots a_{i_2} b_{i_2}$. At $x_{i_1}$, an off-path pruned node at relative depth $\delta_1 \in [1, s_0+1]$ with first step $(a',b') \neq (a_{i_1+1}, b_{i_1+1})$ and suffix period $d_1$ from $k_1 + 1$ pulls back $a' = x_{i_1}[n-1-d_1]$, $b' = x_{i_1}[n-m(d_1)]$ (using $m(1) = 2$ so that both pulled-back indices lie inside $x_{i_1}$). At $x_{i_2}$, a pruned node at depth $\delta_2 \in [1, s_0+1]$ with period $d_2$ from $k_2 + 1$ gives period $d_2$ on $S_P[\Delta + 2\delta_2 + k_2 + 1 .. \Delta + n - 2]$; since $\Delta + 2\delta_2 + k_2 + m(d_2) \le 4t_0 + 2s_0 + 2 \le n - 2$, this pulls back $a_{i_1+1} = S_P[n-1] = x_{i_1}[n-1-d_2]$ and $b_{i_1+1} = S_P[n] = x_{i_1}[n-m(d_2)]$. Setting $\ell_0 := \max(2\delta_1+k_1, \Delta+2\delta_2+k_2) \le 4t_0 + 2s_0$ and $W := x_{i_1}[\ell_0+1..n-2]$ ($|W| \ge 4t_0 + 2$ since $n \ge 8t_0 + 2s_0 + 4$), Fine--Wilf gives period $\gcd(d_1,d_2)$ on $W$ and forces $(a',b') = (a_{i_1+1}, b_{i_1+1})$, contradiction.
+\end{proof}
+
+\begin{lemma}[Zero-loss single-pruning contraction]\label{lem:zero-loss-contraction}
+Fix $q \ge 2$ and $p \in (0, p_c(q))$, with $r = (1-p)^{q+1}$, $\theta^* = \theta^*(q,p)$, and $\lambda = f_r'(\theta^*) \in (0, 1)$. Suppose $t_0 \ge s_0 + 1 \ge 2$ and $n \ge 6t_0 + 2s_0 + 4$. Then for every $w \in R^{(0)}$,
+\begin{equation}\label{eq:zero-loss-contraction}
+  \Pr\bigl(w \in R^{(s_0)} \setminus R^{(s_0+1)}\bigr) \;\le\; C_*(q,p)\, \lambda^{s_0},
+  \qquad\text{where } C_*(q,p) \;:=\; \frac{4 q^2 r}{\lambda}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:vbad-core}(2), all transition indicators in $\mathcal{T}_{s_0+1}(w)$ are mutually independent with open probability $r$. Write $\alpha_j(u) := \Pr(u \in R^{(j)})$ and $\Delta_j(u) := \alpha_{j-1}(u) - \alpha_j(u)$. Note that $q^2 r > q \ge 2 > \lambda$ (since $\theta^* = f_r(\theta^*) \le (qr\theta^*)^q$ implies $qr > 1$). By Lemma~\ref{lem:fw-pruning}(1), $\mathcal{T}_{s_0+1}(w)$ has at most one pruned node $y^*$. If none exists, Lemma~\ref{lem:fr-concave}(3) gives $\Delta_{s_0+1}(w) = \theta_{s_0} - \theta_{s_0+1} \le \lambda^{s_0} < C_*\lambda^{s_0}$.
+
+Otherwise, let $w = v_0 \to \cdots \to v_{d-1} \to y^*$ ($1 \le d \le s_0 + 1$) be the unique path to $y^*$; all $q^2 - 1$ other children of each $v_k$ are unpruned and survive $j$ rounds with probability $\theta_j$. Putting
+\[
+  \psi(\theta, y) \;:=\; \bigl(1-(1-r\theta)^q\bigr)^{q-1}\bigl(1-(1-r\theta)^{q-1}(1-ry)\bigr),
+\]
+we have $\alpha_j(v_{d-1}) = \psi(\theta_{j-1}, 0)$ and $\alpha_j(v_k) = \psi(\theta_{j-1}, \alpha_{j-1}(v_{k+1}))$ for $0 \le k \le d - 2$. On $[\theta^*, 1] \times [0, 1]$, direct differentiation and Lemma~\ref{lem:fr-concave}(3) yield $\frac{\partial \psi}{\partial y}(\theta, y) = f_r'(\theta)/q^2 \le \lambda/q^2$ (independent of $y$) and $\frac{\partial \psi}{\partial \theta}(\theta, y) \le (q^2 - 1)r < q^2 r$. By the mean value theorem, $\Delta_1(v_{d-1}) \le 1$, $\Delta_j(v_{d-1}) \le q^2 r \lambda^{j-2}$ for $j \ge 2$, and $\Delta_j(v_k) \le q^2 r \lambda^{j-2} + (\lambda/q^2)\Delta_{j-1}(v_{k+1})$. Unrolling from $k = 0$ ($j = s_0 + 1$) to $k = d - 1$ ($j = s_0 + 2 - d$, where at $d = s_0 + 1$ we use $\Delta_1(v_{s_0}) \le 1 < \frac{q^2 r}{\lambda}$) yields
+\[
+  \Delta_{s_0+1}(w)
+  \;\le\; q^2 r \lambda^{s_0-1}\sum_{k=0}^{d-2} q^{-2k} + \left(\frac{\lambda}{q^2}\right)^{d-1}\Delta_{s_0+2-d}(v_{d-1})
+  \;\le\; \left(\frac{4}{3} + 1\right)\frac{q^2 r}{\lambda}\,\lambda^{s_0}
+  \;<\; C_*(q,p)\,\lambda^{s_0}. \qedhere
+\]
+\end{proof}
+
+To pass from the finite-depth deletion bound of Lemma~\ref{lem:zero-loss-contraction} to the full core $R^{(\infty)}$, we track how late deletions propagate backward through the game graph. Any vertex $v \in R^{(s_0)} \setminus R^{(\infty)}$ that survives $s_0$ rounds yet is eventually deleted must admit a move $a(v)$ by $\A$ whose every open reply leads to a vertex deleted at an earlier round; tracing these forced deletion chains down to the boundary $R^{(s_0)} \setminus R^{(s_0+1)}$ produces a directed acyclic certificate (a \emph{witness DAG}, and generically a tree) explaining why $v$ fails. Because each internal step along a witness path forces a rare local event while each sink incurs the $\lambda^{s_0}$ contraction factor of Lemma~\ref{lem:zero-loss-contraction}, bounding small witness trees and excluding large, deep, or cyclic witnesses will pin $|R^{(\infty)}|$ tightly to $|R^{(s_0)}|$.
+
+Formally, write $B_q^2(n-1)$ for the two-step de Bruijn digraph on vertex set $\Sigma^{n-2}$ with directed edges $w \to \suf_{n-2}(wab)$ indexed by $(a,b) \in \Sigma^2$. Set $\widehat{R}_0 := R^{(s_0)}$, $B_1 := R^{(s_0)} \setminus R^{(s_0+1)}$, and for $w \in \widehat{R}_0$ let $t_R(w) := \min\{j \ge s_0+1 : w \notin R^{(j)}\} \in \{s_0+1,\dots\} \cup \{\infty\}$. Define a \emph{valid witness DAG} for $v \in \widehat{R}_0$ to be a finite directed acyclic subgraph $D = (V(D), E(D))$ of $B_q^2(n-1)$ on $V(D) \subseteq \widehat{R}_0$ in which every vertex is reachable from $v$, with sink set $L(D) := \{w \in V(D) : d^+_D(w) = 0\}$ such that: (1)~$L(D) \subseteq B_1$ and $t_R(x) > t_R(y)$ for every $(x \to y) \in E(D)$; and (2)~for every $w \in V(D) \setminus L(D)$, there exists $a(w) \in \Sigma$ such that the edges of $D$ out of $w$ are precisely the open transitions $(w,a(w),b)$ into $\widehat{R}_0$. More generally, a \emph{partial-root witness DAG} $D'$ for $v \in \widehat{R}_0$ satisfies~(1), enforces~(2) at all non-root non-sinks $w \in V(D') \setminus (\{v\} \cup L(D'))$, and has outgoing edges at $v$ given by the open transitions $(v, a(v), b_j)$ into $\widehat{R}_0$ for some $a(v) \in \Sigma$ and $d_0 \ge 1$ distinct letters $b_1,\dots,b_{d_0} \in \Sigma$. Define its \emph{complexity} $\chi(D') := |L(D')| + |E(D')| - |V(D')| + 1 = 1 + \sum_{w \in V(D')\setminus L(D')}(d^+_{D'}(w) - 1)$ (equal to $|L(D')|$ when $D'$ is a tree) and \emph{height} $\mathrm{ht}(D') := \max\{\text{directed path length in } D'\}$. For integers $M, L_{\max} \ge 1$, put
+\[
+  K_{\le M, \le L_{\max}} := \bigl\{u \in \widehat{R}_0 : u \text{ has a valid witness DAG } D_u \text{ with } \chi(D_u) \le M,\, \mathrm{ht}(D_u) \le L_{\max}\bigr\}.
+\]
+
+\begin{lemma}[Prefix-truncated witness-complexity--height decomposition]\label{lem:witness-dag}
+For every target set $F \subseteq \Sigma^n$:
+\begin{enumerate}
+  \item $K_{\le M, \le L_{\max}} \subseteq \widehat{R}_0 \setminus R^{(\infty)}$, and if equality holds then $\widehat{R}_0 \setminus K_{\le M, \le L_{\max}} = R^{(\infty)} \subseteq S(F)$.
+  \item If $K_{\le M, \le L_{\max}} \subsetneq \widehat{R}_0 \setminus R^{(\infty)}$, then some $v \in \widehat{R}_0 \setminus R^{(\infty)}$ admits a partial-root witness DAG $D'$ of height $\mathrm{ht}(D') \le L_{\max} + 1$ satisfying one of:
+  \begin{itemize}
+    \item[$(\mathcal{E}_1')$] $D'$ is a tree with $M + 1 \le \chi(D') = |L(D')| \le 2M$;
+    \item[$(\mathcal{E}_2')$] $D'$ is a valid witness DAG with $\chi(D') \le M$ and $\mathrm{ht}(D') = L_{\max} + 1$;
+    \item[$(\mathcal{E}_{\mathrm{cyc}}')$] $D'$ contains a vertex of in-degree at least $2$ reached by two simple arms from a common ancestor with distinct first steps and combined branching count strictly inside the two arms at most $2M - 2$.
+  \end{itemize}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Reverse topological induction from $L(D) \subseteq B_1$ shows $t_R(w) < \infty$ on $V(D)$, proving $K_{\le M, \le L_{\max}} \subseteq \widehat{R}_0 \setminus R^{(\infty)}$.
+
+(2) Pick $v \in (\widehat{R}_0 \setminus R^{(\infty)}) \setminus K_{\le M, \le L_{\max}}$ minimizing $t_R(v)$. Since $B_1 \subseteq K_{\le M, \le L_{\max}}$ (trivial $1$-vertex DAGs), $t_R(v) \ge s_0 + 2$, so some $a \in \Sigma$ has all open targets into $\widehat{R}_0$ equal to pairwise distinct $u_1,\dots,u_s \in \widehat{R}_0$ ($1 \le s \le q$) with $t_R(u_j) < t_R(v)$. By minimality of $t_R(v)$, each $u_j$ admits a valid witness DAG $D_j$ with $\chi(D_j) \le M$ and $\mathrm{ht}(D_j) \le L_{\max}$. For $m = 1,\dots,s$, form $D^{(m)}$ by \emph{minimum-height-owner pruned union}: put root $v$ with edges $(v \to u_1),\dots,(v \to u_m)$; for each $w \in \bigcup_{j=1}^m V(D_j)$ (note $v \notin V(D_j)$ as $t_R(v) > t_R(u_j) \ge t_R(w)$), choose $j(w) \in \{j \le m : w \in V(D_j)\}$ minimizing the longest path length $\mathrm{ht}_{D_j}(w)$ from $w$ to $L(D_j)$ and assign $w$ its outgoing edges from $D_{j(w)}$; then restrict to vertices reachable from $v$. Every edge has $t_R(x) > t_R(y)$ and strictly decreases $\mathrm{ht}^*(w) := \mathrm{ht}_{D_{j(w)}}(w)$ below $v$, so each $D^{(m)}$ is a partial-root witness DAG with $\mathrm{ht}(D^{(m)}) \le 1 + \max_j \mathrm{ht}(D_j) \le L_{\max} + 1$, and $D^{(s)}$ is a valid witness DAG for $v$.
+
+If any $D_j$ has an undirected cycle, take $D' = D_j$ (choosing a vertex of in-degree $\ge 2$ and two arms from their last common ancestor gives $\mathcal{E}_{\mathrm{cyc}}'$). Otherwise every $D_j$ is a tree with $|L(D_j)| = \chi(D_j) \le M$. Scan $m = 1,\dots,s$:
+\begin{itemize}
+  \item If $D^{(m)}$ is the first prefix that fails to be a tree, then $D^{(m-1)}$ and $D_m$ are trees with $\chi(D^{(m-1)}) \le M$ (else $m-1$ already triggered $\mathcal{E}_1'$) and $\chi(D_m) \le M$, so $D^{(m)}$ has at most $(\chi(D^{(m-1)}) - 1) + (\chi(D_m) - 1) \le 2M - 2$ non-root branching vertices, yielding $(\mathcal{E}_{\mathrm{cyc}}')$.
+  \item If $D^{(m)}$ is a tree, $D_1,\dots,D_m$ are vertex-disjoint, so $\chi(D^{(m)}) = \sum_{j=1}^m \chi(D_j)$ increases by at most $M$ per step; the first $m$ with $\chi(D^{(m)}) \ge M + 1$ satisfies $M + 1 \le \chi(D^{(m)}) \le 2M$, giving $(\mathcal{E}_1')$.
+  \item If neither occurs through $m = s$, then $D^{(s)}$ is a valid witness tree for $v$ with $\chi(D^{(s)}) \le M$; since $v \notin K_{\le M, \le L_{\max}}$, $\mathrm{ht}(D^{(s)}) = L_{\max} + 1$, giving $(\mathcal{E}_2')$. \qedhere
+\end{itemize}
+\end{proof}
+
+We now set uniform $q$-tracked parameters that serve both fixed-$q$ Regime~A and joint $(q, n)$ scaling in Section~\ref{sec:joint-windows}. Fix any $\tilde{\lambda} \in [1/2, 1)$, put $\lambda_1 := \frac{1+\tilde{\lambda}}{2} \in [3/4, 1)$ and $\gamma := \ln(1/\lambda_1) > 0$, and for any $q \ge 2$ and $n \ge 4$ define
+\[
+  t_0 := \left\lfloor \frac{n}{10} \right\rfloor, \quad
+  c := \min\!\left\{\frac{1}{100},\, \frac{\gamma}{20(4\ln q + \gamma)}\right\}, \quad
+  s_0 := \lfloor c n \rfloor, \quad
+  M := \left\lceil \frac{4\ln q}{c\gamma} \right\rceil,
+\]
+$C_1 := \frac{2\ln q}{\gamma}$, $C_2 := M C_1 + 1$, $L_{\max} := \lfloor C_2 n \rfloor$, and $\Lambda := n - 2s_0 - 3$. Writing $L_q := \ln(q + 2)$, we have $c \asymp_{\tilde{\lambda}} L_q^{-1}$, $s_0 \asymp_{\tilde{\lambda}} n/L_q$, $M \asymp_{\tilde{\lambda}} L_q^2$, $C_1 \asymp_{\tilde{\lambda}} L_q$, and $C_2 \asymp_{\tilde{\lambda}} L_q^3$. Hence for any $p \in (0, p_c(q))$ with $f'_{r(p)}(\theta^*(q,p)) \le \tilde{\lambda}$ and all $n \ge N_*(\tilde{\lambda}) L_q^5$ (with $N_*(\tilde{\lambda})$ sufficiently large depending only on $\tilde{\lambda}$): $8t_0 + 2s_0 + 4 < n$, $2s_0 + 2 < t_0$, $4c\ln q - (\frac{1}{10}-c)\gamma \le -\frac{1}{20}\gamma$, $(M+1)s_0\gamma/2 \ge \frac{3}{2}n\ln q$, and, since $\theta_{s_0} \ge \theta^*$ and $0 \le \theta_{s_0-1} - \theta^* \le \frac{\tilde{\lambda}^{s_0-1}}{1-\tilde{\lambda}}$ (Lemma~\ref{lem:fr-concave}(3)),
+\[
+  q^2 r(1 - r\theta_{s_0})^{q-1}\bigl(1 - (1 - r\theta_{s_0-1})^q\bigr)^{q-1}
+  \;\le\; \tilde{\lambda}\exp\!\left(\frac{2q^2\tilde{\lambda}^{s_0-1}}{1-\tilde{\lambda}}\right)
+  \;\le\; \lambda_1.
+\]
+
+For $x \in R^{(0)}$ and $(a,b) \in \Sigma^2$, define the \emph{depth-$s_0$ light event} $E(x;a,b)$ to hold if and only if: (i)~$(x,a,b)$ is open; (ii)~for every $b' \neq b$, $(x,a,b')$ is closed or $\suf_{n-2}(xab') \notin R^{(s_0)}$; and (iii)~for every $a' \neq a$, some $b'$ makes $(x,a',b')$ open with $\suf_{n-2}(xa'b') \in R^{(s_0-1)}$. At a non-root non-sink of out-degree one, the witness rule gives (i) and (ii), while $x \in R^{(s_0)}$ supplies (iii).
+
+Use deterministic sets of target-set coordinates for all probability bounds. Let $W_{\mathrm{leaf}}(x)$ contain all $n$-words tested in the full depth-$(s_0+1)$ recursion rooted at $x$, including words below a geometrically pruned node; it determines $E_{\mathrm{leaf}}(x):=\{x\in R^{(s_0)}\setminus R^{(s_0+1)}\}$. Let $W(x;a,b) \subseteq W_{\mathrm{leaf}}(x)$ consist of all tests in this tree except those below the selected first step $(a,b)$; it determines $E(x;a,b)$. Each coordinate is $x[k+1..n-2]z$ with $0\le k\le 2s_0+1$ and $|z|=k+2$ (and $z[1..2]\ne(a,b)$ for $W(x;a,b)$ with $k\ge2$). When no off-path branch is pruned, Lemma~\ref{lem:vbad-core}(2) gives
+\[
+ \Pr(E(x;a,b))=r(1-r\theta_{s_0})^{q-1}
+       \bigl(1-(1-r\theta_{s_0-1})^q\bigr)^{q-1}
+       \le \lambda_1/q^2 .
+\]
+
+\begin{lemma}[LZ77 path self-collision and long light path exclusion]\label{lem:lz77-path}
+With the parameters above for $\tilde{\lambda} \in [1/2, 1)$ and $n \ge N_*(\tilde{\lambda}) L_q^5$, identify a simple directed path $P = (x_0 \xrightarrow{a_1,b_1} \cdots \xrightarrow{a_d,b_d} x_d)$ in $R^{(0)}$ ($1 \le d \le L_{\max}+1$) with its string $S_P := x_0 a_1 b_1 \cdots a_d b_d \in \Sigma^{N_S}$ ($N_S := n - 2 + 2d$). Given $F_{\mathrm{br}} \subseteq \{0,\dots,d-1\}$ ($|F_{\mathrm{br}}| \le 2 M$) and the off-path pruned set $F_{\mathrm{pr}}(P)$ ($|F_{\mathrm{pr}}(P)| \le 10 C_2 + 2$ by Lemma~\ref{lem:fw-pruning}(2)), set $\mathcal{A}_{\mathrm{int}}(P) := \{0,\dots,d-1\} \setminus (F_{\mathrm{br}} \cup F_{\mathrm{pr}}(P))$. Call $P$ \emph{light-valid} if $E(x_i;a_{i+1},b_{i+1})$ holds on $\mathcal{A}_{\mathrm{int}}(P)$, and \emph{self-colliding} if $W(x_i;a_{i+1},b_{i+1}) \cap W(x_\ell;a_{\ell+1},b_{\ell+1}) \neq \emptyset$ for some $i < \ell$ in $\mathcal{A}_{\mathrm{int}}(P)$, or $W(x_i;a_{i+1},b_{i+1}) \cap W_{\mathrm{leaf}}(x_d) \neq \emptyset$ for some $i \in \mathcal{A}_{\mathrm{int}}(P)$. Then uniformly over all $q \ge 2$ and $p \in (0, p_c(q))$ with $f'_{r(p)}(\theta^*(q,p)) \le \tilde{\lambda}$:
+\begin{enumerate}
+  \item $\Pr(\mathcal{E}_{\mathrm{self}}) := \Pr(\exists\, 1 \le d \le L_{\max}+1,\, |F_{\mathrm{br}}| \le 2 M,\, \text{simple light-valid self-colliding } P \text{ in } R^{(0)}) = \exp(-\Omega_{\tilde{\lambda}}(n))$.
+  \item $\Pr(\mathcal{E}_B) := \Pr(\exists\, \text{simple light-valid non-self-colliding } P \text{ in } R^{(0)} \text{ of length } L_{\mathrm{seg}} := \lfloor C_1 n \rfloor,\, F_{\mathrm{br}} = \emptyset) = \exp(-\Omega_{\tilde{\lambda}}(n))$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Suppose $0 \le i < \ell \le d$ and $W_1 = S_P[2i+k_1+1..2i+n-2]z_1 \in W(x_i;a_{i+1},b_{i+1})$ equals $W_2 = S_P[2\ell+k_2+1..2\ell+n-2]z_2 \in W(x_\ell;a_{\ell+1},b_{\ell+1})$ (or $W_{\mathrm{leaf}}(x_d)$ if $\ell = d$), with $0 \le k_1,k_2 \le 2s_0+1$. If $2\ell+k_2 = 2i+k_1$, then $k_1 \ge 2$ gives $z_1[1..2] \neq (a_{i+1},b_{i+1})$ while positions $n-1-k_1, n-k_1$ of $W_2$ read $S_P[2i+n-1..2i+n] = (a_{i+1},b_{i+1})$, contradiction. If $2\ell+k_2 < 2i+k_1$, comparing the first $n-2-k_1$ letters puts $x_i \in V_{\mathrm{bad}}(t_0)$, contradiction. Hence $2\ell+k_2 > 2i+k_1$, and if $\ell - i \le t_0 - s_0 - 1$ then $m_2 := 2(\ell-i)+k_2 \le 2t_0 - 1$ again puts $x_i \in V_{\mathrm{bad}}(t_0)$ on the first $n-2-m_2$ letters. Thus $\ell - i \ge t_0 - s_0$, and comparing the first $\Lambda = n - 2s_0 - 3$ letters yields a strictly leftward copy interval $J_\ell := [2\ell+k_2+1,\, 2\ell+k_2+\Lambda] \subseteq [1, N_S]$ with shift $\delta_\ell := (2\ell+k_2) - (2i+k_1) \ge 1$ satisfying $S_P[t] = S_P[t - \delta_\ell]$ for all $t \in J_\ell$.
+
+(1) Fix $d$ and $F_{\mathrm{br}}$ (at most $(L_{\max}+1)^{2M+1} = \exp(O_{\tilde{\lambda}}(L_q^2\ln n))$ choices), and set $R_1 := 2M + 10 C_2 + 2 = O_{\tilde{\lambda}}(L_q^3)$. For each self-colliding string $S_P$, deterministically extract a maximal left-to-right independent subset $I(S_P) \subseteq \mathcal{A}_{\mathrm{int}}(P)$, put $B_{\mathrm{int}}(S_P) := \mathcal{A}_{\mathrm{int}}(P) \setminus I(S_P)$, and add $d$ to $B_{\mathrm{leaf}}(S_P)$ if $W_{\mathrm{leaf}}(x_d)$ collides with $I(S_P)$. Then $B(S_P) := B_{\mathrm{int}}(S_P) \cup B_{\mathrm{leaf}}(S_P) \neq \emptyset$ and $|I(S_P)| \ge t_0 - s_0 - R_1$.
+
+Decompose $U_B := \bigcup_{\ell \in B(S_P)} J_\ell$ into $m_{\mathrm{comp}} \ge 1$ maximal contiguous components $\mathcal{C}_1,\dots,\mathcal{C}_{m_{\mathrm{comp}}}$ with $B_j := \{\ell \in B_{\mathrm{int}}(S_P) : J_\ell \subseteq \mathcal{C}_j\}$. Each component satisfies $|\mathcal{C}_j| \ge 2|B_j| + n - 4s_0 - 6$ (including a sole $J_d$-component of length $\Lambda > n - 4s_0 - 6$), giving $|U_B| \ge 2|B_{\mathrm{int}}(S_P)| + n - 4s_0 - 6$ and $N_S - |U_B| \le 2|I(S_P)| + 2R_1 + 4s_0 + 4$.
+
+Within each $\mathcal{C}_j$, greedily pick the interval $J_\ell$ covering the leftmost uncovered position and extending farthest right. Non-consecutive chosen intervals are disjoint, bounding the cover size by $m \le 2\lfloor N_S/\Lambda \rfloor \le 4(1+2C_2) =: m_{\max} = O_{\tilde{\lambda}}(L_q^3)$. Specifying the cover $\{(a_u, \delta_u)\}_{u=1}^m$ takes at most $\sum_{m=1}^{m_{\max}} N_S^{2m} \le m_{\max} N_S^{2 m_{\max}} = \exp(O_{\tilde{\lambda}}(L_q^3 \ln n))$ choices, fixes $U_B$, and leaves at most $q^{N_S - |U_B|}$ strings $S_P$ reading left to right. On each fixed $S_P$, the $|I(S_P)|$ unpruned light events are mutually independent with joint probability $\le (\lambda_1/q^2)^{|I(S_P)|}$. Since $L_q^3\ln n + L_q^4 \ll n$ for $n \ge N_*(\tilde{\lambda}) L_q^5$,
+\[
+  \Pr(\mathcal{E}_{\mathrm{self}}) \;\le\; \exp\bigl(O_{\tilde{\lambda}}(L_q^3\ln n + L_q^4)\bigr)\, q^{4s_0} \lambda_1^{t_0 - s_0} \;=\; \exp\bigl(-\Omega_{\tilde{\lambda}}(n)\bigr).
+\]
+
+(2) Summing over all $q^{n - 2 + 2L_{\mathrm{seg}}}$ strings with $|\mathcal{A}_{\mathrm{int}}(P)| \ge L_{\mathrm{seg}} - (10 C_2 + 2)$ mutually independent unpruned light events gives $\Pr(\mathcal{E}_B) \le (q^2/\lambda_1)^{10C_2+2} q^{n-2}\lambda_1^{L_{\mathrm{seg}}} = \exp(O_{\tilde{\lambda}}(L_q^4) - n\ln q) = \exp(-\Omega_{\tilde{\lambda}}(n))$.
+\end{proof}
+
+\begin{lemma}[Diverging-path collision and diamond exclusion]\label{lem:diverging-paths}
+With the parameters of Lemma~\ref{lem:lz77-path}, consider two simple paths $P_1, P_2$ in $R^{(0)}$ of lengths $1\le d_1,d_2\le L_{\max}+1$ from a common vertex $w$, with distinct first steps. On each arm $P_\nu$ ($\nu \in \{1,2\}$), retain the indices $1\le m < d_\nu$ after removing off-path pruned indices and a specified set of branching indices, with the two branching sets together having at most $2M$ entries. Require that the retained vertices satisfy their light events and that their light supports are pairwise disjoint within each arm. Writing $u_i$ and $v_j$ for the vertices of the two arms ($u_0=v_0=w$), let $\mathcal E_{\mathrm{div}}$ be the event that such arms exist with $W_{\mathrm{leaf}}(u_{d_1})\cap W_{\mathrm{leaf}}(v_{d_2})\ne\emptyset$. Then $\Pr(\mathcal E_{\mathrm{div}}) = \exp(-\Omega_{\tilde{\lambda}}(n))$ uniformly over all $q \ge 2$ and $p \in (0, p_c(q))$ with $f'_{r(p)}(\theta^*(q,p)) \le \tilde{\lambda}$. In particular, $\mathcal E_{\mathrm{div}}$ includes two such arms meeting at their terminal vertex.
+\end{lemma}
+
+\begin{proof}
+Choose $i,j\ge1$ on the two arms minimizing $i+j$ among pairs with intersecting full supports, and truncate both arms there. Every retained light support strictly before either endpoint lies inside its own full support, so minimality separates those on different arms while the hypothesis separates those on the same arm. The resulting $K\ge i+j-R_2-2$ independent light events ($R_2 := 2M+2(10C_2+2) = O_{\tilde{\lambda}}(L_q^3)$) have joint probability at most $(\lambda_1/q^2)^K$. If $\max(i,j) \le t_0-s_0-1$, their full supports come from distinct first branches of the depth-$t_0$ tree at $w$, contradicting Lemma~\ref{lem:vbad-core}(2); hence $i+j\ge\max(i,j)\ge t_0-s_0$.
+
+Write the arm strings as $S_1=wZ_1$, $S_2=wZ_2$ ($|Z_1|=2i, |Z_2|=2j$), with shared test-word offsets $0\le k_1,k_2\le 2s_0+1$ and $\tau_1=2i+k_1$, $\tau_2=2j+k_2$. Its first $\Lambda=n-2s_0-3$ letters give $S_1[\tau_1+t]=S_2[\tau_2+t]$ for $1\le t\le\Lambda$. If $\tau_1=\tau_2\le n-2$, then $\tau_1\ge 2\max(i,j)\ge 2(t_0-s_0)>2s_0+3$ (so $n-\tau_1\le\Lambda$), whence positions $n-1-\tau_1,n-\tau_1$ in the shared word agree with the first step on each arm ($i,j\ge1$), contradicting distinct first steps. On the concatenated string $w Z_1 Z_2$, each $t$ with $\tau_2+t>n-2$ determines one position in $Z_2$ from $wZ_1$, while each remaining $t$ has $\tau_1 \neq \tau_2$ and determines $\max(\tau_1,\tau_2)+t$ in $wZ_1$ from an earlier position there; reading left to right gives at most $q^{n-2+2i+2j-\Lambda}=q^{2i+2j+2s_0+1}$ choices per offset pair. The lengths, offsets, and combined branching indices take at most $(2L_{\max}+2)^{2M}(L_{\max}+1)^4 = \exp(O_{\tilde{\lambda}}(L_q^2\ln n))$ choices, so summing gives
+\[
+ \Pr(\mathcal E_{\mathrm{div}})
+ \;\le\; \exp\bigl(O_{\tilde{\lambda}}(L_q^2\ln n + L_q^4)\bigr)\, q^{2s_0+1}\lambda_1^{t_0-s_0}
+ \;=\; \exp\bigl(-\Omega_{\tilde{\lambda}}(n)\bigr). \qedhere
+\]
+\end{proof}
+
+\begin{proposition}[Uniform subcritical core concentration for large $n$]\label{prop:subcritical-core}
+For every $\tilde{\lambda} \in [1/2, 1)$ and $\eta > 0$, there exists $N_*(\tilde{\lambda}, \eta) > 0$ such that for every $q \ge 2$, every $p \in (0, p_c(q))$ with $f'_{r(p)}(\theta^*(q,p)) \le \tilde{\lambda}$, and every $n \ge N_*(\tilde{\lambda}, \eta)(\ln(q+2))^5$,
+\[
+  \Pr\Bigl(\bigl|\,|S(F)|/q^{n-2} - \theta^*(q,p)\,\bigr| > \eta\Bigr)
+  \;\le\; \exp\Bigl(-\Omega_{\tilde{\lambda}}\bigl(n/\ln(q+2)\bigr)\Bigr).
+\]
+\end{proposition}
+
+\begin{proof}
+Adopt the parameters of Lemma~\ref{lem:lz77-path} and put $\mathcal{E}_{\mathrm{bad}} := \mathcal{E}_{\mathrm{self}} \cup \mathcal{E}_B \cup \mathcal{E}_{\mathrm{div}}$ ($\Pr(\mathcal{E}_{\mathrm{bad}}) = \exp(-\Omega_{\tilde{\lambda}}(n))$ by Lemmas~\ref{lem:lz77-path}--\ref{lem:diverging-paths}).
+\begin{itemize}
+  \item \emph{Step~1 (Large witnesses).} On $(\mathcal{E}_2')$, a valid witness DAG with $\chi(D') \le M$ has at most $M - 1$ branching vertices; removing their outgoing edges splits a path of length $L_{\max} + 1$ into at most $M$ runs, one of length at least $L_{\mathrm{seg}} = \lfloor C_1 n \rfloor$ (since $C_2 = M C_1 + 1$), forcing $\mathcal{E}_{\mathrm{self}} \cup \mathcal{E}_B$. On $(\mathcal{E}_{\mathrm{cyc}}')$, every strict interior vertex of both arms lies strictly below the common ancestor (never at the partial root $v$) and the two arms contain at most $2M - 2$ interior branching vertices in total; placing index $0$ (the common ancestor) together with the interior branching vertices into $F_{\mathrm{br}}$ gives $|F_{\mathrm{br}}| \le 2M - 1 \le 2M$ on each arm, matching Lemma~\ref{lem:lz77-path}, so outside $\mathcal{E}_{\mathrm{self}}$ each arm's retained light supports are disjoint and $(\mathcal{E}_{\mathrm{cyc}}') \cap \neg\mathcal{E}_{\mathrm{self}} \subseteq \mathcal{E}_{\mathrm{div}}$.
+
+  On $(\mathcal{E}_1') \cap \neg\mathcal{E}_{\mathrm{bad}}$, $D'$ is a partial-root witness tree with $k \in [M+1, 2M]$ leaves, at most $2k - 1$ skeleton arcs (connecting the root, branching vertices, and leaves) of total length $L_{\mathrm{tot}}$, and at most $16^k$ rooted ordered skeletons (by binary Euler-tour encoding of length $\le 4k - 2$). Placing $0$ (the root $v$) and all branching indices into $F_{\mathrm{br}}$ gives $|F_{\mathrm{br}}| \le k \le 2M$ on every root-to-leaf path and retains at least $L_{\mathrm{tot}} - R_{\mathrm{tree}}(k)$ light tests ($R_{\mathrm{tree}}(k) := 2k(10 C_2 + 3)$) plus all $k$ leaf events $E_{\mathrm{leaf}}$. Comparable retained tests overlap only on $\mathcal{E}_{\mathrm{self}}$, and incomparable ones only on $\mathcal{E}_{\mathrm{div}}$ (via the two arms from their last common ancestor), so all retained tests have disjoint supports outside $\mathcal{E}_{\mathrm{bad}}$. By Lemma~\ref{lem:zero-loss-contraction} (see~\eqref{eq:zero-loss-contraction}), each leaf has probability at most $C_*(q,p)\lambda^{s_0} = 4q^2 r \lambda^{s_0-1} \le 4q^2\tilde{\lambda}^{s_0-1} \le 8q^2\lambda_1^{s_0}$ and each retained light test at most $\lambda_1/q^2$. Summing over $k \in [M+1, 2M]$, rooted skeletons, and positive arc lengths gives
+  \[
+    \Pr(\mathcal{E}_1' \cap \neg\mathcal{E}_{\mathrm{bad}})
+    \;\le\; q^{n-2}\sum_{k=M+1}^{2M}\left[16\left(\frac{q^2}{\lambda_1}\right)^{2(10 C_2 + 3)}
+      \left(\frac{\lambda_1}{1-\lambda_1}\right)^2\cdot 8 q^2 \lambda_1^{s_0/2}\right]^k \lambda_1^{k s_0/2}.
+  \]
+  For $N_*(\tilde{\lambda}, \eta)$ sufficiently large, the bracketed base is $\exp(O_{\tilde{\lambda}}(L_q^4) - \frac{\gamma}{2}s_0) \le e^{-1}$, while $(M+1)s_0\gamma/2 \ge \frac{3}{2}n\ln q$ yields $\Pr(\mathcal{E}_1' \cap \neg\mathcal{E}_{\mathrm{bad}}) \le q^{-n/2}$. By Lemma~\ref{lem:witness-dag}, outside $\mathcal{E}_{\mathrm{bad}} \cup \mathcal{E}_1' \cup \mathcal{E}_2' \cup \mathcal{E}_{\mathrm{cyc}}'$, we have $R^{(s_0)} \setminus K_{\le M, \le L_{\max}} = R^{(\infty)} \subseteq S(F) \subseteq S^{(s_0)}(F)$.
+  \item \emph{Step~2 (Small witnesses).} On $\neg\mathcal{E}_{\mathrm{bad}}$, every $u \in K_{\le M, \le L_{\max}}$ admits a valid witness tree $D_u$ with $1 \le |L(D_u)| \le M$ (any undirected cycle in $D_u$ triggers $\mathcal{E}_{\mathrm{cyc}}'$, and $\mathcal{E}_{\mathrm{cyc}}' \cap \neg\mathcal{E}_{\mathrm{self}} \subseteq \mathcal{E}_{\mathrm{div}} \subseteq \mathcal{E}_{\mathrm{bad}}$). Summing the same tree bound over $1 \le k \le M$ (including the $1$-vertex tree $k=1$) bounds $\mathbb{E}[|K_{\le M, \le L_{\max}}|\Ind{\neg\mathcal{E}_{\mathrm{bad}}}] \le 2 e^{-1} q^{n-2}\lambda_1^{s_0/2}$. Retaining the exceptional event $\mathcal{E}_{\mathrm{bad}}$, Markov's inequality gives
+  \begin{align*}
+    \Pr\Bigl(|K_{\le M, \le L_{\max}}| > \tfrac{\eta}{3}q^{n-2}\Bigr)
+    &\;\le\; \Pr(\mathcal{E}_{\mathrm{bad}})
+      + \left(\tfrac{\eta}{3}q^{n-2}\right)^{-1}\mathbb{E}\bigl[|K_{\le M, \le L_{\max}}|\Ind{\neg\mathcal{E}_{\mathrm{bad}}}\bigr] \\
+    &\;\le\; \exp\bigl(-\Omega_{\tilde{\lambda}}(n/L_q)\bigr)
+  \end{align*}
+  for large $N_*(\tilde{\lambda}, \eta)$, since $\Pr(\mathcal{E}_{\mathrm{bad}}) = \exp(-\Omega_{\tilde{\lambda}}(n))$ and $\frac{6e^{-1}}{\eta}\lambda_1^{s_0/2} \le \exp(-\Omega_{\tilde{\lambda}}(n/L_q))$.
+  \item \emph{Step~3 (Concentration of $|R^{(s_0)}|$ and $|S^{(s_0)}(F)|$).} By Lemma~\ref{lem:vbad-core}(1)--(2) and Lemma~\ref{lem:fr-concave}(3), both $\mathbb{E}[|R^{(s_0)}|]/q^{n-2}$ and $\mathbb{E}[|S^{(s_0)}(F)|]/q^{n-2}$ lie within $\frac{\tilde{\lambda}^{s_0}}{1-\tilde{\lambda}} + 4 t_0^2 q^{2s_0+2t_0-(n-2)} < \frac{\eta}{3}$ of $\theta^*(q,p)$. Flipping any single word $w \in \Sigma^n$ in $F$ changes $|R^{(s_0)}|$ and $|S^{(s_0)}(F)|$ by at most $\sum_{k=0}^{2s_0-1} q^k < q^{2s_0}$, so McDiarmid's inequality across the $q^n$ independent coordinates of $F$ bounds each $\frac{\eta}{3}q^{n-2}$ deviation by $2\exp(-\Omega(\eta^2 q^{0.96n - 4})) \le \exp(-\Omega_{\tilde{\lambda}}(n))$.
+\end{itemize}
+Combining Steps~1--3 via a union bound completes the proof.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:random-regime-a}]
+(1) \& (4) Part~(1) is Lemma~\ref{lem:fr-concave} together with the exact $q = 2$ identity $32u - 27(2u-u^2)^2 = u(3u-2)^2(8-3u) \ge 0$ ($u_c(2) = \frac{2}{3}, r_c(2) = \frac{27}{32}, \theta_c(2) = \frac{64}{81}$). For~(4), Lemma~\ref{lem:regime-b-critical}(2)--(3) in Section~\ref{sec:regime-b} (which depends only on~\eqref{eq:rc-pc-def}) gives $|p_c(q) - p_*(q)| = O(\frac{\ln q}{q^2})$ and the expansion of $p_*(q)$ directly (matching $q r_c(q) = \ln q + \ln\ln q + 1 + O(\frac{\ln\ln q}{\ln q})$).
+
+(2) At $p=1$ every word lies in $F$. Fix $p_c(q)<p<1$ ($0<r<r_c(q)$). For all $\theta \in (0,1]$, $f_r(\theta)/\theta = r/h(r\theta) \le r/r_c(q) < 1$, so $\theta_j \downarrow 0$. Since $f_r(\theta) \le (qr\theta)^q$, setting $C := (qr)^{q/(q-1)}$ gives $C\theta_{j+1} \le (C\theta_j)^q$. Pick $t_1$ with $C\theta_{t_1} \le \frac{1}{2}$ and set $t := t_1 + \lceil 2\log_q n \rceil$; then $\theta_t \le C^{-1} 2^{-n^2}$. For large $n$, $|V_{\mathrm{bad}}(t)| < q^{\lfloor (n-2)/2 \rfloor}$ (Lemma~\ref{lem:vbad-core}(1),(3)), so $S^{(t)}(F) \subseteq V_{\mathrm{bad}}(t) \implies S(F) = \emptyset$, i.e., $F \in \mathcal{U}_{q,n}$ by Lemma~\ref{lem:game-core}; a union bound with Lemma~\ref{lem:vbad-core}(2) yields $\Pr(S(F) \neq \emptyset) \le q^{n-2}\theta_t = 2^{-\Omega(n^2)}$.
+
+(3) Fix $p \in (0, p_c(q))$ and $\eps > 0$, and put $\tilde{\lambda} := \max(f'_{r(p)}(\theta^*(q,p)), 1/2) < 1$ (Lemma~\ref{lem:fr-concave}(2)). Proposition~\ref{prop:subcritical-core} at fixed $q$ yields $\Pr(||S(F)|/q^{n-2} - \theta^*(q,p)| > \eps) = \exp(-\Omega_{q,p}(n))$, and setting $\eps = \theta^*(q,p)/2$ gives $\Pr(F \notin \mathcal{U}_{q,n}) = 1 - \exp(-\Omega_{q,p}(n))$.
+\end{proof}
+
+Table~\ref{tab:regime-a-exact} gives numerical values of $p_c(q)$ and $\theta_c(q)=u_c(q)/r_c(q)$. The latter is the limit of the positive fixed point as $p\uparrow p_c(q)$: on its increasing branch, $h(u^*)=r$ implies $u^*\downarrow u_c(q)$ as $r\downarrow r_c(q)$. The theorem gives both one-sided limits of the core density. Its value at $p=p_c(q)$ remains open.
+
+\begin{table}[htbp]
+\centering
+\caption{Numerical approximations to the fixed-alphabet threshold, its tree parameters, and the one-sided limit $\theta_c(q)=u_c(q)/r_c(q)$. Exact binary values appear in parentheses or in Theorem~\ref{thm:random-regime-a}.}
+\label{tab:regime-a-exact}
+\footnotesize
+\setlength{\tabcolsep}{6.0pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{@{} r r r r r r @{}}
+\toprule
+$q$ & $p_c(q)$ & $r_c(q)$ & $u_c(q)$ & $\theta_c(q) = u_c(q)/r_c(q)$ & $q\, p_c(q)$ \\
+\midrule
+$2$ & $0.0550592$ & $0.8437500$ ($27/32$) & $0.6666667$ ($2/3$) & $0.79012$ ($64/81$) & $0.11012$ \\
+$3$ & $0.0754532$ & $0.7306606$ & $0.5784648$ & $0.79170$ & $0.22636$ \\
+$4$ & $0.0834900$ & $0.6466750$ & $0.5139622$ & $0.79478$ & $0.33396$ \\
+$5$ & $0.0863162$ & $0.5818024$ & $0.4643083$ & $0.79805$ & $0.43158$ \\
+$6$ & $0.0866955$ & $0.5300405$ & $0.4246639$ & $0.80119$ & $0.52017$ \\
+$10$ & $0.0807204$ & $0.3962085$ & $0.3215449$ & $0.81155$ & $0.80720$ \\
+$50$ & $0.0395958$ & $0.1273960$ & $0.1080340$ & $0.84802$ & $1.97979$ \\
+$100$ & $0.0255612$ & $0.0731498$ & $0.0630565$ & $0.86202$ & $2.55612$ \\
+$500$ & $0.0079175$ & $0.0186395$ & $0.0165512$ & $0.88796$ & $3.95877$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proposition}[Finite-length bounds at fixed alphabet size]\label{prop:fixed-q-window}
+Fix $q\ge2$, write $p_c=p_c(q)$, and let $p_{\eta,n}$ be the density at
+which the forcing probability equals $\eta\in(0,1)$. There is a constant
+$K_q>0$ such that at $p=p_c+K_q/n^2$ the forcer wins with probability
+$1-2^{-\Omega_q(n^2)}$. For $0<\eta<1/2$, the distance between the two
+quantiles satisfies
+\[
+ \liminf_{n\to\infty}
+ \frac{p_{1-\eta,n}-p_{\eta,n}}{\sqrt{p_c(1-p_c)/q^n}}
+ \ \ge\ 2\Phi_{\mathrm{N}}^{-1}(1-\eta),
+\]
+where $\Phi_{\mathrm{N}}$ is the standard normal distribution function.
+\end{proposition}
+
+\begin{proof}
+For $r(p)=(1-p)^{q+1}$ set $G_p(t)=t-f_{r(p)}(t)$ and
+$t_c=u_c(q)/r_c(q)$. Lemma~\ref{lem:fr-concave} gives
+$G_{p_c}(t_c)=G_{p_c}'(t_c)=0$, $G_{p_c}''(t_c)>0$, $\partial_p G_p(t_c)>0$ at $p_c$, and $G_{p_c}(t)>0$ on $(0,1]\setminus\{t_c\}$. Thus $G_{p_c+\delta}(t)\ge C_q(\delta+(t-t_c)^2)$ near $t_c$ for small $\delta>0$ and some $C_q>0$. Starting at $1$, crossing $|t-t_c|\le\sqrt{\delta}$ takes $O_q(\delta^{-1/2})$ steps and each adjacent band $2^j\sqrt{\delta}\le|t-t_c|\le2^{j+1}\sqrt{\delta}$ takes at most $1+O_q(2^{-j}\delta^{-1/2})$ steps; summing over $j$ and using positive drift elsewhere reaches any fixed small $t>0$ in $O_q(\delta^{-1/2})$ steps.
+
+Take $\delta=K_q/n^2$ large enough that this takes at most $n/8$ steps. Since $f_r(t)\le(qt)^q$, once $q^{q/(q-1)}t\le1/2$, a further $\lceil2\log_q n\rceil$ steps give tree survival $\le 2^{-n^2}$ at total depth $j\le n/5$. By Lemma~\ref{lem:vbad-core}, $|V_{\mathrm{bad}}(j)|<q^{\lfloor(n-2)/2\rfloor}$ for large $n$, so any nonempty core contains a vertex outside $V_{\mathrm{bad}}(j)$; a union bound over $\le q^{n-2}$ vertices yields the first assertion.
+
+For the width lower bound, set $N=q^n$, $p_-=p_{\eta,n}$, $p_+=p_{1-\eta,n}$, and $\Delta=p_+-p_-$, with $p_\pm\to p_c$ by Theorem~\ref{thm:random-regime-a}. Along any subsequence where $\Delta\sqrt{N/[p_c(1-p_c)]}\to \beta<\infty$, the likelihood ratio $(p_+/p_-)^m((1-p_+)/(1-p_-))^{N-m}$ increases with $m=|F|$ and crosses $1$ at $N(p_-+\Delta/2+O(\Delta^2))+O(1)$. The total variation distance is the difference of the two binomial upper tails at this crossing, which converges to $2\Phi_{\mathrm{N}}(\beta/2)-1$ by the central limit theorem; since the forcing event has probability gap $1-2\eta$, we obtain $\beta\ge2\Phi_{\mathrm{N}}^{-1}(1-\eta)$.
+\end{proof}
+
+\section{Regime~B: Fixed target length}\label{sec:regime-b}
+
+To analyze the exact peeling trajectories of both $E_{\mathrm{good}}$-operators on $\Sigma^{n-3}$ and the full operator $\Phi_F$ on $\Sigma^{n-2}$ conditioned on $E_{\mathrm{good}}$, we first establish a general monotone slice uniform-coupling principle.
+
+\begin{lemma}[Coupling for monotone iterations]\label{lem:uniform-coupling}
+Let $V$ be a finite set, let $\{X_v\}_{v \in V}$ be mutually independent random elements in measurable spaces $\{\Omega_v\}_{v \in V}$, and for each $v \in V$ and $S \subseteq V$ let $\mathcal{A}_v(S) \subseteq \Omega_v$ be a measurable event monotone in $S$ ($S' \subseteq S \implies \mathcal{A}_v(S') \subseteq \mathcal{A}_v(S)$) with $p_v(S) := \Pr(X_v \in \mathcal{A}_v(S))$. Define $\Gamma(S) := \{v \in V : X_v \in \mathcal{A}_v(S)\}$ with $S^{(0)} := V$ and $S^{(t+1)} := \Gamma(S^{(t)})$. Independently, let $\{U_v\}_{v \in V}$ be i.i.d.\ $\mathrm{Unif}[0, 1]$, with $\widetilde{S}^{(0)} := V$ and $\widetilde{S}^{(t+1)} := \{v \in \widetilde{S}^{(t)} : U_v \le p_v(\widetilde{S}^{(t)})\}$. Then $(S^{(t)})_{t \ge 0}$ and $(\widetilde{S}^{(t)})_{t \ge 0}$ have the exact same joint distribution.
+\end{lemma}
+
+\begin{proof}
+We prove $(S^{(0)},\dots,S^{(t)}) \stackrel{d}{=} (\widetilde{S}^{(0)},\dots,\widetilde{S}^{(t)})$ by induction on $t \ge 0$. For any nested chain $V = S_0 \supseteq S_1 \supseteq \cdots \supseteq S_t$, induction shows that $\mathcal{H}_t := \{S^{(1)} = S_1,\dots,S^{(t)} = S_t\}$ is the exact product over $v \in V$ of single-coordinate events ($X_v \notin \mathcal{A}_v(S_0)$ on $S_0 \setminus S_1$; $X_v \in \mathcal{A}_v(S_{j-2}) \setminus \mathcal{A}_v(S_{j-1})$ on $S_{j-1} \setminus S_j$; and $X_v \in \mathcal{A}_v(S_{t-1})$ on $S_t$, with $\mathcal{A}_v(S_{-1}) := \Omega_v$), and $\widetilde{\mathcal{H}}_t := \{\widetilde{S}^{(1)} = S_1,\dots,\widetilde{S}^{(t)} = S_t\}$ factors identically on $\{U_v\}$. Whenever $\Pr(\mathcal{H}_t) = \Pr(\widetilde{\mathcal{H}}_t) > 0$, we have $p_v(S_{t-1}) > 0$ for all $v \in S_t$ (setting $p_v(S_{-1}) := 1$). By slice independence, conditioned on $\mathcal{H}_t$ (resp.\ $\widetilde{\mathcal{H}}_t$), the events $\{v \in S^{(t+1)}\}$ (resp.\ $\{v \in \widetilde{S}^{(t+1)}\}$) across $v \in S_t$ are mutually independent with exact probability $p_v(S_t)/p_v(S_{t-1})$, completing the induction.
+\end{proof}
+
+Next, we pin down the exact scalar critical curve governing all fixed lengths $n \ge 4$ and prove that it matches Regime~A's exact tree critical point $p_c(q)$ to $O(\frac{\ln q}{q^2})$.
+
+\begin{lemma}[Exact Regime~B critical curve and matching with $p_c(q)$]\label{lem:regime-b-critical}
+For every integer $q \ge 2$, define $g_q(y) := y/(1 - e^{-y})^q$ ($y > 0$) and
+\begin{equation}\label{eq:cstar-def}
+  c^*(q) \;:=\; \min_{y > 0} \frac{y}{(1 - e^{-y})^q}, \qquad
+  \rho_*(q) \;:=\; 1 - e^{-c^*(q)/q}, \qquad
+  p_*(q) \;:=\; 1 - \rho_*(q)^{1/q} \;\in\; (0, 1).
+\end{equation}
+Then:
+\begin{enumerate}
+  \item The minimum $c^*(q)$ is attained at the unique positive root $y_c(q) > \ln q$ of $e^y = 1 + qy$. Setting $\theta_*(q) := (1 - e^{-y_c(q)})^q \in (0, 1)$, we have $c^*(q)\theta_*(q) = y_c(q)$ and, for every $q \ge 2$,
+  \begin{equation}\label{eq:cstar-two-sided}
+    e^{-1/y_c(q)} \;\le\; \theta_*(q) \;\le\; e^{-q/(1 + q y_c(q))}, \qquad
+    y_c(q)\,e^{q/(1 + q y_c(q))} \;\le\; c^*(q) \;\le\; y_c(q)\,e^{1/y_c(q)}.
+  \end{equation}
+  Moreover, $y_c(q) > \ln q + \ln\ln q$ and $c^*(q) > y_c(q) + 1 > \ln q + \ln\ln q + 1$ for every $q \ge 3$, and $y_c(q) < \ln q + \ln\ln q + \frac{2\ln\ln q}{\ln q}$ for every $q \ge 10$.
+  \item As $q \to \infty$,
+  \begin{align*}
+    c^*(q) &\;=\; \ln q + \ln\ln q + 1 + \frac{\ln\ln q + \tfrac{1}{2}}{\ln q} + O\!\left(\frac{(\ln\ln q)^2}{(\ln q)^2}\right),\\
+    \theta_*(q) &\;=\; 1 - \frac{1}{\ln q} + O\!\left(\frac{\ln\ln q}{(\ln q)^2}\right),\\
+    p_*(q) &\;=\; \frac{\ln q - \ln\ln q - \frac{\ln\ln q + 1}{\ln q} + O\!\left(\frac{(\ln\ln q)^2}{(\ln q)^2}\right)}{q}.
+  \end{align*}
+  \item Comparing with Regime~A's $r_c(q), p_c(q)$ from \eqref{eq:rc-pc-def}, we have $q r_c(q) \le c^*(q)$ for all $q \ge 2$, $c^*(q)(1 - c^*(q)/q) \le q r_c(q)$ for all $q \ge 11$, and $|p_*(q) - p_c(q)| = O(\frac{\ln q}{q^2})$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Here $(\ln g_q)'(y) = (e^y - 1 - qy)/(y(e^y - 1))$, whose numerator $\phi_q(y) := e^y - 1 - qy$ decreases on $[0, \ln q]$ and increases to $+\infty$ on $[\ln q, \infty)$, yielding a unique positive root $y_c(q) > \ln q$. Applying $e^{-x/(1-x)} \le 1 - x \le e^{-x}$ at $x = e^{-y_c} = (1 + q y_c)^{-1}$ yields \eqref{eq:cstar-two-sided}. For $q \ge 3$, $\phi_q(\ln q + \ln\ln q) < 0$ gives $y_c(q) > \ln q + \ln\ln q$, and expanding $e^z > 1 + z + z^2/2$ in \eqref{eq:cstar-two-sided} gives $c^*(q) > y_c(q) + 1$. For $q \ge 10$, $\phi_q(\ln q + \ln\ln q + \frac{2\ln\ln q}{\ln q}) > 0$ gives the upper bound.
+
+(2) Iterating $y_c = \ln q + \ln y_c + O(\frac{1}{q\ln q})$ gives $y_c(q) = \ln q + \ln\ln q + \frac{\ln\ln q}{\ln q} + O(\frac{(\ln\ln q)^2}{(\ln q)^2})$; expanding \eqref{eq:cstar-two-sided} and $\rho_*(q) = 1 - e^{-c^*(q)/q}$ yields the expansions of $c^*(q), \theta_*(q), p_*(q)$.
+
+(3) Substituting $y = -q\ln(1-u)$ gives $q r_c(q) = \min_{y > 0} \frac{q(1-e^{-y/q})}{(1-e^{-y})^q} \le c^*(q)$ (as $q(1-e^{-y/q}) \le y$). Conversely, at $y_A := -q\ln(1-u_c(q))$, $q u_c \le q r_c(q) \le c^*(q) < q/2$ for $q \ge 11$, so $y_A \le 2q u_c \le 2 c^*(q)$ and $1 - e^{-y_A/q} \ge (y_A/q)(1 - y_A/(2q)) \implies q r_c(q) \ge (1 - c^*(q)/q) c^*(q)$. Thus $\ln r_c(q)$ and $\ln\rho_*(q)$ both equal $-\ln q + \ln c^*(q) + O(\frac{\ln q}{q})$, whence $\ln((1-p_c(q))/(1-p_*(q))) = \frac{\ln r_c(q)}{q+1} - \frac{\ln\rho_*(q)}{q} = O(\frac{\ln q}{q^2})$ and $|p_*(q) - p_c(q)| = O(\frac{\ln q}{q^2})$.
+\end{proof}
+
+For $n \ge 4$, define the monotone \emph{$E_{\mathrm{good}}$-projected operator} $\Gamma_1$ on subsets $Y \subseteq \Sigma^{n-3}$ by
+\[
+  \Gamma_1(Y) \;:=\; \bigl\{w \in \Sigma^{n-3} : \forall a \in \Sigma\ \exists b \in \Sigma,\quad wab \in E_{\mathrm{good}},\ \suf_{n-3}(wab) \in Y\bigr\},
+\]
+and let $Y_1(F) \subseteq \Sigma^{n-3}$ denote its greatest fixed point. Projecting every $v \in S(F)$ onto $\suf_{n-3}(v)$ shows $\{\suf_{n-3}(v) : v \in S(F)\} \subseteq Y_1(F)$, so $Y_1(F) = \emptyset \implies S(F) = \emptyset \iff F \in \mathcal{U}_{q,n}$ by Lemma~\ref{lem:game-core}. Partition $\Sigma^{n-2}$ into its $q^{n-3}$ size-$q$ fibers $\widehat{\mathcal{F}}_{u,a} := \{uab : b \in \Sigma\}$ ($u \in \Sigma^{n-4}$, $a \in \Sigma$, where $u$ is empty at $n = 4$), and partition $\Sigma^{n-3}$ into its $N_{\mathrm{fib}} = q^{n-4}$ size-$q$ fibers (the single fiber $\Sigma$ at $n = 4$, and $\mathcal{F}_{u',a} := \{u'ab : b \in \Sigma\}$ for $n \ge 5$). Write $p_1(k) := (1 - (1 - \rho)^k)^q$. Applying Lemma~\ref{lem:uniform-coupling} in two nested layers (first to $\Phi_F$ conditioned on $E_{\mathrm{good}}$, then to a filtered $E_{\mathrm{good}}$-operator on $\Sigma^{n-3}$) yields an exact non-asymptotic survival inequality.
+
+\begin{lemma}[Two-layer conditional uniform coupling and non-asymptotic survival inequality]\label{lem:two-stage-master}
+Let $q \ge 2$, $n \ge 3$, $p \in (0, 1)$, $F \sim \mathrm{Bin}(\Sigma^n, p)$, and $\rho := (1 - p)^q$.
+\begin{enumerate}
+  \item \emph{(Exact conditional uniform coupling for $\Phi_F$.)} For $E_0 \subseteq \Sigma^{n-1}$, $S \subseteq \Sigma^{n-2}$, and $v \in \Sigma^{n-2}$, let $d_{v,a}(S; E_0) := |\{b \in \Sigma : \suf_{n-1}(vab) \in E_0,\, \suf_{n-2}(vab) \in S\}|$ and set $q_v(S; E_0) := 0$ if $\min_a d_{v,a}(S; E_0) = 0$, and
+  \begin{equation}\label{eq:qv-exact}
+    q_v(S; E_0) \;:=\; \prod_{a \in \Sigma}\left(1 - \Ind{va \notin E_0}\,\frac{p^{d_{v,a}(S; E_0)}}{1 - \rho}\right) \qquad\text{if } \min_{a \in \Sigma} d_{v,a}(S; E_0) \ge 1.
+  \end{equation}
+  Let $\widetilde{E}_{\mathrm{good}} \sim \mathrm{Bin}(\Sigma^{n-1}, \rho)$ and independently $\{U_v\}_{v \in \Sigma^{n-2}}$ be i.i.d.\ $\mathrm{Unif}[0,1]$, with $\widetilde{S}^{(0)} := \Sigma^{n-2}$, $\widetilde{S}^{(t+1)} := \{v \in \widetilde{S}^{(t)} : U_v \le q_v(\widetilde{S}^{(t)}; \widetilde{E}_{\mathrm{good}})\}$, and $\widetilde{S}(\infty) := \bigcap_{t \ge 0} \widetilde{S}^{(t)}$. Then $(E_{\mathrm{good}}, (S^{(t)}(F))_{t \ge 0})$ and $(\widetilde{E}_{\mathrm{good}}, (\widetilde{S}^{(t)})_{t \ge 0})$ have the same joint distribution.
+  \item \emph{(Non-asymptotic master survival inequality for $n \ge 4$.)} Suppose $n \ge 4$, let $L, r_0, m^* \ge 0$ be integers with $k^* := q - r_0 - m^* \ge 1$, and let $\tau \in (0, 1)$ satisfy $\frac{Lp + qp^2}{1 - \rho} \le \tau$. Then
+  \begin{equation}\label{eq:master-survival}
+    \Pr\bigl(|S(F)| < q^{n-3} k^*\bigr)
+    \;\le\; q^{n-3}\Pr\bigl(\mathrm{Bin}(q, \tau) > r_0\bigr) \;+\; q^{n-4}\Pr\bigl(\mathrm{Bin}(q, 1 - p^*) > m^*\bigr),
+  \end{equation}
+  where $p^* := \Pr((\forall a \in \Sigma,\, D_a \ge 1) \land (|\{a \in \Sigma : D_a = 1\}| \le L))$ for i.i.d.\ $D_a \sim \mathrm{Bin}(k^*, \rho)$ satisfies $1 - p^* \le (1 - p_1(k^*)) + \Pr(\mathrm{Bin}(q, \pi_1) \ge L + 1)$ with $\pi_1 := k^*\rho(1 - \rho)^{k^*-1}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Conditioned on $E_{\mathrm{good}} = E_0$, Lemma~\ref{lem:block-indep}(2) makes the $q^{n-2}$ vertex slices $X_v := (F \cap G_{va})_{a \in \Sigma}$ mutually independent (as $(v,a) \mapsto va$ bijects onto $\Sigma^{n-1}$). By Lemma~\ref{lem:block-indep}(3), the monotone event $\{v \in \Phi_F(S)\}$ has exact conditional probability $q_v(S; E_0)$. Applying Lemma~\ref{lem:uniform-coupling} conditionally for each $E_0$ and averaging over $E_{\mathrm{good}}$ proves~(1).
+
+(2) Work on the coupled space of~(1) (writing $E_{\mathrm{good}} := \widetilde{E}_{\mathrm{good}}$), and define the $E_{\mathrm{good}}$-independent safe set $R := \{v \in \Sigma^{n-2} : U_v \le 1 - \tau\}$ and event $\mathcal{E}_R := \{\forall u,a,\, |\widehat{\mathcal{F}}_{u,a} \setminus R| \le r_0\}$, so $\Pr(\mathcal{E}_R^c) \le q^{n-3}\Pr(\mathrm{Bin}(q,\tau) > r_0)$. Given $R$ and $E_{\mathrm{good}}$, define the monotone filtered operator $\Gamma_{R,L}$ on $2^{\Sigma^{n-3}}$ by $w \in \Gamma_{R,L}(Y)$ ($u := \suf_{n-4}(w)$) if and only if $d_{w,a}^R(Y) := |\{b \in \Sigma : uab \in R,\, \suf_{n-3}(wab) \in Y,\, wab \in E_{\mathrm{good}}\}|$ satisfies $d_{w,a}^R(Y) \ge 1$ for all $a$ and $|\{a : d_{w,a}^R(Y) = 1\}| \le L$ (monotonicity holds since $Y' \subseteq Y \implies d' \le d$, so $d = 1 \implies d' = 1$ whenever $d' \ge 1$). Set $Y_{R,L}^{(0)} := \Sigma^{n-3}$, $Y_{R,L}^{(t+1)} := \Gamma_{R,L}(Y_{R,L}^{(t)})$, let $Y_{R,L}(\infty) := \bigcap_{t \ge 0} Y_{R,L}^{(t)}$ be its greatest fixed point, and put $\mathcal{E}_Y := \{\forall \mathcal{F},\, |\mathcal{F} \cap Y_{R,L}(\infty)| \ge q - m^*\}$.
+
+On $\mathcal{E}_R \cap \mathcal{E}_Y$, set $S_* := (\Sigma \times Y_{R,L}(\infty)) \cap R$. For every $v = v_1 w \in S_*$, $d_{v,a}(S_*; E_{\mathrm{good}}) = d_{w,a}^R(Y_{R,L}(\infty)) \ge 1$ for all $a$ with at most $L$ equal to $1$, so \eqref{eq:qv-exact} gives $q_v(S_*; E_{\mathrm{good}}) \ge 1 - \frac{Lp + qp^2}{1-\rho} \ge 1 - \tau \ge U_v$; hence $S_* \subseteq \widetilde{S}(\infty)$ and $|\widetilde{S}(\infty)| \ge |S_*| \ge q|Y_{R,L}(\infty)| - |R^c| \ge q^{n-3} k^*$.
+
+Finally, fix any deterministic $R_0 \in \mathcal{E}_R$. Because $E_{\mathrm{good}}$ is independent of $R$, the slices $E_w := (E_{\mathrm{good}}(wab))_{a,b \in \Sigma}$ remain independent $\mathrm{Bernoulli}(\rho)$, so Lemma~\ref{lem:uniform-coupling} couples $(Y_{R_0,L}^{(t)})_{t \ge 0}$ identically to i.i.d.\ $\{W_w\}_{w \in \Sigma^{n-3}} \sim \mathrm{Unif}[0,1]$. Whenever $|\mathcal{F} \cap Y| \ge q - m^*$ on all fibers, each $(w,a)$ has at least $q - r_0 - m^* = k^*$ candidate replies $b$ with $uab \in R_0$ and $\suf_{n-3}(wab) \in Y$, so the survival probability of $w$ is at least $p^*$. Thus $\{|\{w \in \mathcal{F} : W_w > p^*\}| \le m^* \ \forall \mathcal{F}\}$ implies $\mathcal{E}_Y$, giving $\Pr(\mathcal{E}_Y^c \mid R = R_0) \le q^{n-4}\Pr(\mathrm{Bin}(q, 1 - p^*) > m^*)$. Averaging over $R$ proves \eqref{eq:master-survival}, and a union bound gives the stated upper bound on $1 - p^*$.
+\end{proof}
+
+\begin{theorem}[Exact limiting laws and all-log-order sharp thresholds in Regime~B]\label{thm:random-regime-b}
+Let $F \sim \mathrm{Bin}(\Sigma^n, p)$ with fixed $n \ge 2$ and $q \to \infty$, and set $\rho := (1 - p)^q$.
+\begin{enumerate}
+  \item \emph{(Length $n = 2$: exact Poisson window.)} For any fixed $c \in \mathbb{R}$ and $p = (\ln q + c)/q$,
+  \[
+    \lim_{q \to \infty} \Pr\bigl(F \in \mathcal{U}_{q,2}\bigr) \;=\; (1 + e^{-c})\exp(-e^{-c}).
+  \]
+  \item \emph{(Length $n = 3$: exact Gumbel window.)} For any fixed $c \in \mathbb{R}$ and $p = p_q(c)$ defined by $q(1 - p)^q = \ln q + c$,
+  \[
+    \lim_{q \to \infty} \Pr\bigl(F \in \mathcal{U}_{q,3}\bigr) \;=\; 1 - \exp(-e^{-c}).
+  \]
+  \item \emph{(Every fixed length $n \ge 4$: all-log-order sharp threshold and exact third-order law.)} Fix $n \ge 4$, let $c^*(q), \theta_*(q), p_*(q)$ be as in Lemma~\ref{lem:regime-b-critical}, and put $\alpha := -\ln(1 - \rho) = -\ln(1 - (1-p)^q)$ and $C_n := 10\sqrt{n}$. As $q \to \infty$:
+  \begin{itemize}
+    \item \emph{Vanishing-window sharp threshold:}
+    \begin{align*}
+      \alpha q \le c^*(q) - C_n \frac{\ln q}{\sqrt{q}}
+      &\;\Longrightarrow\; \Pr\bigl(F \in \mathcal{U}_{q,n}\bigr) = 1 - O(q^{-3n/2 - 3}) \to 1,\\
+      \alpha q \ge c^*(q) + C_n \frac{\ln q}{\sqrt{q}}
+      &\;\Longrightarrow\;
+      \begin{aligned}[t]
+        \Pr\bigl(F \notin \mathcal{U}_{q,n}\bigr) &\ge \Pr\bigl(|S(F)| \ge \theta_*(q) q^{n-2}\bigr)\\
+        &= 1 - O(q^{-n - 4}) \to 1.
+      \end{aligned}
+    \end{align*}
+    Equivalently, the identical $1 - o(1)$ limits hold for $q(1-p)^q \le c^*(q) - 11\sqrt{n}\frac{\ln q}{\sqrt{q}}$ (resp.\ $\ge c^*(q) + C_n\frac{\ln q}{\sqrt{q}}$), for $p \ge p_*(q) + 20\sqrt{n}\,q^{-3/2}$ (resp.\ $\le p_*(q) - 20\sqrt{n}\,q^{-3/2}$), and for $p \ge p_c(q) + 21\sqrt{n}\,q^{-3/2}$ (resp.\ $\le p_c(q) - 21\sqrt{n}\,q^{-3/2}$).
+    \item \emph{Exact third-order threshold with exponential tails:} For every fixed $\eps > 0$,
+    \begin{align*}
+      q(1 - p)^q \le \ln q + \ln\ln q + 1 - \eps
+      &\Rightarrow
+      \Pr(F \in \mathcal{U}_{q,n}) = 1 - O\bigl(q^{n-3}e^{-\Omega(q^{1/3})}\bigr),\\
+      q(1 - p)^q \ge \ln q + \ln\ln q + 1 + \eps
+      &\Rightarrow
+      \Pr(|S(F)| \ge \theta_*(q) q^{n-2}) = 1 - O\bigl(q^{n-3}e^{-\Omega_\eps(q/\ln q)}\bigr).
+    \end{align*}
+  \end{itemize}
+  Hence the median threshold $p_{1/2}(q, n)$ of $F \sim \mathrm{Bin}(\Sigma^n, p)$ satisfies $p_{1/2}(q, n) = p_*(q) + O_n(q^{-3/2})$ (equivalently $p_c(q) + O_n(q^{-3/2})$), matching Regime~A's exact tree threshold $p_c(q)$ to all logarithmic orders.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) At $p = (\ln q + c)/q$, $|D_0| \sim \mathrm{Bin}(q, \rho)$ with $q\rho = e^{-c}(1 + O((\ln q)^2/q))$, so $|D_0| \xrightarrow{d} \mathrm{Poisson}(\mu)$ ($\mu := e^{-c}$). Conditioned on $D_0 = S$ ($|S| = k$): for $k = 0$, $F \in \mathcal{U}_{q,2}$ holds deterministically; for $k = 1$ ($S = \{b^*\}$), Lemma~\ref{lem:block-indep}(2) gives $\Pr(ab^* \notin F \mid a \notin D_0) \le 1 - p$, so $\Pr(F \notin \mathcal{U}_{q,2} \mid |D_0| = 1) \le (1-p)^{q-1} = O(q^{-1})$; for $k \ge 2$, Lemma~\ref{lem:block-indep}(3) and a union bound over $a \notin S$ give $\Pr(F \in \mathcal{U}_{q,2} \mid |D_0| = k) \le q p^2 / (1 - \rho) = O((\ln q)^2/q)$. Summing gives $(1 + \mu)e^{-\mu} + o(1)$.
+
+(2) Put $N^+(a) := \{b \in \Sigma : ab \in E_{\mathrm{good}}\}$ and $d(a) := |N^+(a)| \stackrel{\mathrm{i.i.d.}}{\sim} \mathrm{Bin}(q, \rho)$. On $\mathcal{E}_0 := \{\exists a : d(a) = 0\}$, $S^{(1)}(F) = \emptyset$, so $\Pr(F \in \mathcal{U}_{q,3}) \ge \Pr(\mathcal{E}_0) = 1 - (1 - (1-\rho)^q)^q \to 1 - \exp(-e^{-c})$. Conversely, define $K := \{v \in \Sigma : \exists a \text{ with } d(a) \ge 1 \text{ and } \forall b \in N^+(a),\, vab \in F\}$ (so $S^{(1)}(F) = \Sigma \setminus K$ on $\neg\mathcal{E}_0$), and define the bad events $E_1 := \{\exists a : 1 \le d(a) \le 3,\, N^+(a) \cap K \neq \emptyset\}$, $E_2 := \{\exists a : d(a) \ge 4,\, |N^+(a) \cap K| \ge 2\}$, and $E_3 := \{\exists v,a : \exists \text{ distinct } b_1,b_2,b_3 \in N^+(a) \text{ with } vab_i \in F\}$. If $\neg\mathcal{E}_0 \land \{|K| < q\} \land \neg E_1 \land \neg E_2 \land \neg E_3$ holds, then for every $v \in \Sigma \setminus K$ and every $a \in \Sigma$, either $d(a) \le 3$ (so $N^+(a) \subseteq \Sigma \setminus K$, and $\neg(v \in K)$ leaves some $b \in N^+(a)$ with $vab \notin F$) or $d(a) \ge 4$ (so $|N^+(a) \setminus K| \ge 3$, and $\neg E_3$ leaves some $b \in N^+(a) \setminus K$ with $vab \notin F$); hence $S^{(1)}(F) = \Sigma \setminus K$ is a nonempty fixed point of $\Phi_F$.
+
+To bound the bad events, note that at $q\rho = \ln q + c$, $p \sim (\ln q)/q$, so setting $Y_a := \Ind{d(a) \ge 1} p^{d(a)}$ gives
+\[
+  \mathbb{E}[Y_a] \;=\; \sum_{d=1}^q \binom{q}{d} \rho^d (1-\rho)^{q-d} p^d \;=\; (1 - \rho + \rho p)^q - (1 - \rho)^q \;=\; O\!\left(\frac{(\ln q)^2}{q^2}\right)
+\]
+and likewise $\mathbb{E}[Y_a^2] = O((\ln q)^3/q^3)$. Conditioned on $E_{\mathrm{good}}$, Lemma~\ref{lem:block-indep}(2)--(3) makes the events $\{v \in K\}$ mutually independent across $v \in \Sigma$ with $\Pr(v \in K \mid E_{\mathrm{good}}) \le (1-\rho)^{-1}\sum_{a' \in \Sigma} Y_{a'}$.
+
+Write $S_{-a} := \sum_{a' \neq a} Y_{a'}$, which is independent of row $a$ of $E_{\mathrm{good}}$. First, averaging $\Pr(v \in K \mid E_{\mathrm{good}})$ over $E_{\mathrm{good}}$ gives $\Pr(v \in K) = O((\ln q)^2/q)$ for each fixed $v \in \Sigma$; summing over all $q$ vertices gives $\mathbb{E}[|K|] = O((\ln q)^2)$, so Markov's inequality yields $\Pr(|K| = q) \le \mathbb{E}[|K|]/q = O((\ln q)^2/q)$ (no independence across $v$ is needed). Second, a union bound over $a, b \in \Sigma$ (splitting the witness index $a'$ of $b \in K$ into $a' = a$ and $a' \neq a$) yields $\Pr(E_1) \le q^2 (1-\rho)^{-1} \Pr(ab \in E_{\mathrm{good}},\, d(a) \le 3) \cdot (\mathbb{E}[S_{-a}] + p) = O((\ln q)^5/q)$, while on $\{a b_1, a b_2 \in E_{\mathrm{good}},\, d(a) \ge 4\}$ we have $Y_a = p^{d(a)} \le p^4$, giving $\Pr(E_2) \le q \binom{q}{2} \rho^2 (1-\rho)^{-2} \mathbb{E}[(S_{-a} + p^4)^2] = O((\ln q)^6/q)$. Third, a union bound over $v, a$ and triples $\{b_1, b_2, b_3\}$ gives $\Pr(E_3) \le q^2 \binom{q}{3} \rho^3 p^3 / (1-\rho) = O((\ln q)^6/q)$. Combining these bounds shows $\Pr(F \in \mathcal{U}_{q,3} \land \neg\mathcal{E}_0) \to 0$.
+
+(3) Recall the elementary binomial Chernoff bounds for $X \sim \mathrm{Bin}(q, \pi)$ ($\mu := q\pi > 0$): $\Pr(X \le m) \le \exp(-(\mu-m)^2/(2\mu))$ ($0 \le m \le \mu$) and $\Pr(X \ge m) \le \exp(-(m-\mu)^2/(2\mu + \frac{2}{3}(m-\mu))) \le \exp(-(m-\mu)^2/(2m))$ ($m \ge \mu$).
+
+\emph{Upper threshold ($\alpha q = c^*(q) - \delta$, $\delta \in [C_n \frac{\ln q}{\sqrt{q}}, 1]$):} Recall the $E_{\mathrm{good}}$-projected operator $\Gamma_1$ and its greatest fixed point $Y_1(F) \subseteq \Sigma^{n-3}$, which satisfies $Y_1(F) = \emptyset \implies F \in \mathcal{U}_{q,n}$. Applying Lemma~\ref{lem:uniform-coupling} to $\Gamma_1$ with $V_w := 1 - U_w$ and $f(m) := 1 - p_1(q-m) = 1 - (1 - e^{-\alpha(q-m)})^q$, if $|\{w \in \mathcal{F} : V_w < f(m)\}| > m$ for every fiber $\mathcal{F}$ and $0 \le m \le q - 1$, induction gives $\widetilde{Y}_1^{(q)} = \emptyset$, so $\Pr(F \notin \mathcal{U}_{q,n}) \le q^{n-4}\sum_{m=0}^{q-1} \Pr(\mathrm{Bin}(q, f(m)) \le m)$. For every $0 \le m \le q - 1$, putting $y := \alpha(q - m) > 0$, \eqref{eq:cstar-def} gives $p_1(q-m) = (1-e^{-y})^q \le y/c^*(q) = (1 - \delta/c^*(q))(1 - m/q)$, yielding the exact global drift
+\[
+  \mu_m \;:=\; q f(m) \;\ge\; m + \frac{\delta}{c^*(q)}(q - m) \qquad (0 \le m \le q - 1).
+\]
+Across three ranges for large $q$:
+\begin{itemize}
+  \item $0 \le m \le 3q/\ln q$: $\Delta_0 := \frac{\delta q}{2c^*(q)}$ gives $\mu_m \ge m + \Delta_0$ and $m + \Delta_0 < \frac{4q}{\ln q}$, so Chernoff yields $\Pr(\mathrm{Bin}(q,f(m)) \le m) \le \exp(-\frac{\Delta_0^2}{2(m+\Delta_0)}) \le \exp(-\frac{\delta^2 q}{40\ln q})$ (as $c^*(q)^2 \le \frac{5}{4}(\ln q)^2$).
+  \item $3q/\ln q < m \le q/2$ ($m = xq/\ln q$): $y \le c^*(q) - x \le y_c(q) + 1.1 - x$ gives $q e^{-y} \ge \frac{e^{x-1.1}}{1.1\ln q} =: z$ and $f(m) \ge 1 - e^{-z} \ge 1.2 m/q$ throughout $x \ge 3$, so Chernoff yields $\le \exp(-m/60) \le \exp(-q/(20\ln q))$.
+  \item $q/2 < m \le q - 1$ ($k := q - m$): $\alpha k \le \frac{2}{3}\ln q \implies p_1(k) \le \exp(-q^{1/3})$, so $\Pr(\mathrm{Bin}(q, p_1(k)) \ge k) \le \binom{q}{k} p_1(k)^k \le q e^{-q^{1/3}}$.
+\end{itemize}
+Summing over $0 \le m \le q - 1$ gives
+\begin{equation}\label{eq:regime-b-upper}
+  \Pr\bigl(F \notin \mathcal{U}_{q,n}\bigr)
+  \;\le\; q^{n-3}\!\left(\exp\!\left(-\frac{\delta^2 q}{40\ln q}\right)
+    + \exp\!\left(-\frac{q}{20\ln q}\right) + q e^{-q^{1/3}}\right),
+\end{equation}
+yielding $O(q^{-3n/2-3})$ at $\delta = C_n\frac{\ln q}{\sqrt{q}}$ and $O(q^{n-3}\exp(-\Omega(q^{1/3})))$ for fixed $\delta = \eps > 0$.
+
+\emph{Lower threshold ($\alpha q = c^*(q) + \delta$, $\delta \in [C_n \frac{\ln q}{\sqrt{q}}, 1]$):} Set $k^* := \lceil \theta_*(q) q \rceil$, $m_{\mathrm{tot}} := q - k^*$, $L := \lceil 2\ln q \rceil$, $\tau := \frac{\delta}{20\ln q}$, $r_0 := \lfloor 2q\tau \rfloor$, and $m^* := m_{\mathrm{tot}} - r_0$. For large $q$, $m^* \in (0, q/\ln q)$, $\rho \in (\frac{\ln q}{q}, \frac{2\ln q}{q})$, and $p < \frac{\ln q}{q}$, giving $\frac{Lp + qp^2}{1-\rho} \le \frac{7(\ln q)^2}{q} \le \tau < 1$. Because $\alpha k^* \ge y_c(q) + \delta\theta_*(q)$, applying the mean value theorem to $z \mapsto (1-z)^q$ on $[e^{-\alpha k^*}, e^{-y_c(q)}]$ gives $p_1(k^*) - \theta_*(q) \ge \frac{\theta_*(q)}{y_c(q)+1/q}(1 - e^{-\delta\theta_*(q)}) \ge \frac{\delta}{3\ln q}$ for large $q$, whence $m_{\mathrm{tot}} - q(1-p_1(k^*)) > \frac{\delta q}{3\ln q} - 1$.
+
+Meanwhile, $\nu_1 := q\pi_1 = \frac{k^*\rho}{1-\rho}q(1-\rho)^{k^*} \le 2$ gives $\Pr(\mathrm{Bin}(q,\pi_1) \ge L+1) \le \frac{\nu_1^{L+1}}{(L+1)!} \le (\frac{2e}{L+1})^{L+1} < q^{-2}$. Thus $\mu^* := q(1 - p^*)$ satisfies $m^* - \mu^* \ge \frac{7}{30}\frac{\delta q}{\ln q} - 1 - \frac{1}{q} \ge \frac{\delta q}{5\ln q}$. Applying Lemma~\ref{lem:two-stage-master}(2) and Chernoff to both terms yields
+\begin{equation}\label{eq:regime-b-lower}
+  \Pr\bigl(|S(F)| < \theta_*(q) q^{n-2}\bigr) \;\le\; q^{n-3}\exp\!\left(-\frac{3\delta q}{160\ln q}\right) + q^{n-4}\exp\!\left(-\frac{\delta^2 q}{50\ln q}\right),
+\end{equation}
+giving $O(q^{-n-4})$ at $\delta = C_n\frac{\ln q}{\sqrt{q}}$ and $O(q^{n-3}\exp(-\Omega_\eps(q/\ln q)))$ for fixed $\delta = \eps > 0$.
+
+Notice that the derivation of~\eqref{eq:regime-b-upper} uses no lower bound on $\delta$ and no dependence on $n$: it holds uniformly for all $n \ge 4$ and all $\delta \in (0, 1]$ once $q \ge q_{\mathrm{abs}}$ for an absolute constant $q_{\mathrm{abs}}$. Likewise, \eqref{eq:regime-b-lower} holds uniformly for all $n \ge 4$ and any fixed $\delta \in (0, 1]$ once $q \ge q(\delta)$ (independent of $n$).
+
+\emph{Conversions:} $-\ln(1-\rho) \ge \rho$ and $\alpha q - q\rho \le q\rho^2 \le \frac{4(\ln q)^2}{q}$ convert $\alpha q \leftrightarrow q\rho$ (and Lemma~\ref{lem:regime-b-critical}(1)--(2) gives the fixed-$\eps$ third-order statements). Putting $\alpha_q(p) := -q\ln(1-(1-p)^q)$, we have $-\alpha_q'(p) \ge q^2\rho \ge \frac{1}{2}q\ln q$ whenever $\alpha_q(p) \ge c^*(q) - 1$; the mean value theorem converts $p \leftrightarrow \alpha q$ with $20\sqrt{n}\,q^{-3/2}$, and Lemma~\ref{lem:regime-b-critical}(3) ($|p_*(q)-p_c(q)| = O(\frac{\ln q}{q^2})$) transfers to $p_c(q) \pm 21\sqrt{n}\,q^{-3/2}$.
+\end{proof}
+
+At word length four the projected state is a single letter. This permits a scalar description of the last stage of deletion. Gaussian transition probabilities also occur at the emergence of random graph cores \cite{JansonLuczak2008}.
+
+\begin{theorem}[Gaussian critical window at length four]\label{thm:gaussian-four}
+Let $n=4$ and $q\to\infty$. Write $y=y_c(q)$, $\theta=\theta_*(q)$
+and $c_*=c^*(q)$, and let $\Phi_{\mathrm{N}}$ be the standard normal
+distribution function. Define
+\[
+ s_q=\sqrt{q\theta(1-\theta)},\qquad
+ b_q=\frac{c_*s_q}{q\theta},\qquad
+ w_q=\frac{(1-p_*(q))(1-\rho_*(q))}{q^2\rho_*(q)}\,b_q
+       \sim\frac{1}{q^{3/2}\sqrt{\ln q}} .
+\]
+For every fixed $z\in\mathbb R$, if $p=p_*(q)+z w_q+o(w_q)$, then
+\[
+ \Pr(F\in\mathcal U_{q,4})\longrightarrow\Phi_{\mathrm{N}}(z),\qquad
+ \Pr\bigl(|S(F)|\ge q\lceil q\theta\rceil\bigr)
+       \longrightarrow 1-\Phi_{\mathrm{N}}(z).
+\]
+In particular, the limiting forcing probability at $p_*(q)$ is $1/2$.
+\end{theorem}
+
+\begin{proof}
+Put $H(u)=(1-e^{-u})^q$ and $c=-q\ln(1-(1-p)^q)$. At the minimum
+of $u/H(u)$ we have $H(y)=\theta$, $H'(y)=1/c_*$ and
+$H(u)\le u/c_*$ for all $u\ge0$. Lemma~\ref{lem:regime-b-critical}
+gives $y\sim c_*\sim\ln q$, $1-\theta\sim1/y$ and $b_q\sim\sqrt{y/q}$.
+We work at $c=c_*+x b_q$ for fixed $x\in\mathbb R$.
+
+For an upper bound on survival, project a nonempty core onto its last
+letter; this projection lies inside the greatest fixed point $Y_1(F) \subseteq \Sigma$ of $\Gamma_1$.
+For any prescribed set of $k$ replies the probability of retaining
+$w \in \Sigma$ under $\Gamma_1$ is $H(ck/q)$, because the $q$ rows of $q$ tests at $w$ are independent.
+Different $w$ have disjoint rows. By Lemma~\ref{lem:uniform-coupling},
+the projected iteration has the law obtained from $q$ independent
+uniform variables on $[0,1]$. With $M(u)$ their number at most $u$,
+the iteration has a nonempty limit exactly when
+\[
+ M(H(ck/q))\ge k \quad\text{for some }1\le k\le q .
+\]
+Indeed, if $k$ satisfies the inequality, every iterate starting from
+$q$ has size at least $k$; conversely, its positive final size is a fixed
+point of the scalar iteration.
+
+We localize this crossing near $k/q=\theta$. Any crossing with
+$k/q\le 1/2$ forces $M(H(c/2))\ge 1$, which has probability at most
+$qH(c/2)=o(1)$ by a union bound over the $q$ uniform variables. Set $D(t)=t-H(c_*t)$.
+Then $D(\theta)=D'(\theta)=0$. The derivative
+$H'(u)=qe^{-u}(1-e^{-u})^{q-1}$ increases up to $\ln q$ and
+decreases thereafter. Moreover
+\[
+ H''(u)=H'(u)\frac{qe^{-u}-1}{1-e^{-u}}.
+\]
+Since $e^y=1+qy$, we have $D''(t)\asymp y$ when
+$|t-\theta|\le y^{-3}$. At the two ends of this interval
+$D(t)\ge C y^{-5}$ for some absolute $C>0$ and all large $q$.
+Unimodality of $H'$ implies $D$ has no other interior local minimum
+on $[1/2,1]$, and $D$ increases to the right of $\theta$.
+Since $D(1/2)\to1/2$, the same lower bound holds outside the interval
+in $[1/2,1]$. Here $|H(ct)-H(c_*t)|\le|c-c_*|=o(y^{-5})$,
+using $H'\le1$. Hoeffding's inequality over the $q$ possible sizes
+bounds the probability of any crossing in this region by
+$q\exp(-\Omega(qy^{-10}))=o(1)$.
+
+On $|t-\theta|\le y^{-3}$ we have $|H(ct)-\theta|=O(y^{-3})$
+by $H'(u)=O(1/y)$ near $y$. Each increment $M(H(ct))-M(\theta)$
+is a signed binomial count for an interval of this length.
+Bernstein's inequality and a union bound over $t=k/q$ give, uniformly
+on this interval,
+\[
+ M(H(ct))-qH(ct)=M(\theta)-q\theta+o_{\Pr}(s_q).
+\]
+Indeed the probability of an error greater than $\eps s_q$ is at most
+$2q\exp(-\Omega_\eps(y^2))$. The global bound $H(ct)\le ct/c_*$
+gives $q(H(ct)-t)\le x s_q t/\theta=x s_q+o(s_q)$ throughout
+the interval. Since $(M(\theta)-q\theta)/s_q$ converges to a standard
+normal variable, the limiting upper bound on survival is $\Phi_{\mathrm{N}}(x)$.
+
+For the matching lower bound on the original game's core, apply
+Lemma~\ref{lem:two-stage-master} with $k^*=\lceil q\theta\rceil$,
+$L=\lceil2\ln q\rceil$, $\tau=(Lp+qp^2)/(1-\rho)$,
+$r_0=\lceil 2q\tau+3\ln q\rceil$ and $m^*=q-k^*-r_0$.
+Here $p\sim(\ln q)/q$, $r_0=O((\ln q)^2)=o(s_q)$, and
+$q\Pr(\mathrm{Bin}(q,\tau)>r_0)=o(1)$ by Chernoff's inequality
+since $q\tau\asymp(\ln q)^2$. At this $k^*$ the mean number of rows
+with exactly one available reply is
+$q k^*\rho(1-\rho)^{k^*-1}=1+o(1)$, since
+$c k^*/q=y+O(b_q+c_*/q)$ and $e^y=1+qy$.
+The chance that this count exceeds $L$ is at most $2^{L+1}/(L+1)!=o(q^{-2})$.
+Thus the filtered row probability $p^*$ in the lemma satisfies
+$0\le H(ck^*/q)-p^*=o(q^{-2})$. Taylor expansion at $y$, using
+$H'(y)=1/c_*$ and $H''=O(1/y)$ near $y$, gives
+\[
+ qH(ck^*/q)=q\theta+x s_q+O(1).
+\]
+The binomial count of failed rows has mean $q(1-p^*)$ and standard
+deviation $(1+o(1))s_q$. Its cutoff $m^*$ is
+$x s_q+o(s_q)$ above its mean. The binomial central limit theorem
+in~\eqref{eq:master-survival}, with its single projected fiber at $n=4$,
+gives $\liminf\Pr(|S(F)|\ge qk^*)\ge\Phi_{\mathrm{N}}(x)$. This event
+implies survival, so both probabilities have the same limit.
+
+Finally $dc/dp=-q^2\rho/((1-p)(1-\rho))$, whose ratio to its value at
+$p_*$ tends to one for $|p-p_*|=O(w_q)$ because $q w_q=o(1)$.
+Thus $p=p_*+z w_q+o(w_q)$ gives $c=c_*-z b_q+o(b_q)$.
+Monotonicity and continuity of $\Phi_{\mathrm{N}}$ give the stated limits.
+\end{proof}
+
+\begin{corollary}[Transfer to uniform fixed-size target sets]\label{cor:random-uniform}
+Let $F_m \sim \mathrm{Unif}\bigl(\binom{\Sigma^n}{m}\bigr)$.
+\begin{enumerate}
+  \item \emph{(Regime~A, fixed $q \ge 2, n \to \infty$):} For every fixed $\eps > 0$, $\Pr(F_m \in \mathcal{U}_{q,n}) \to 1$ for $m \ge (p_c(q) + \eps)q^n$ and $\Pr(F_m \notin \mathcal{U}_{q,n}) \to 1$ for $m \le (p_c(q) - \eps)q^n$; moreover, for $m = \lfloor p q^n \rfloor$ with fixed $p \in (0, p_c(q))$, $|S(F_m)|/q^{n-2} \xrightarrow{p} \theta^*(q, p)$.
+  \item \emph{(Regime~B, fixed $n \ge 2, q \to \infty$):} $\Pr(F_m \in \mathcal{U}_{q,2}) \to (1 + e^{-c})e^{-e^{-c}}$ for $m = \lfloor q(\ln q + c) \rfloor$; $\Pr(F_m \in \mathcal{U}_{q,3}) \to 1 - \exp(-e^{-c})$ for $m = \lfloor q^3 p_q(c) \rfloor$; and for every fixed $n \ge 4$,
+  \begin{align*}
+    m \ge q^n p_*(q) + 25\sqrt{n}\,q^{n-3/2} &\;\Longrightarrow\; \Pr\bigl(F_m \in \mathcal{U}_{q,n}\bigr) \;\longrightarrow\; 1,\\
+    m \le q^n p_*(q) - 25\sqrt{n}\,q^{n-3/2} &\;\Longrightarrow\; \Pr\bigl(|S(F_m)| \ge \theta_*(q) q^{n-2}\bigr) \;\longrightarrow\; 1.
+  \end{align*}
+  At $n=4$ and $m=\lfloor q^4(p_*+z w_q)\rfloor$, the limiting forcing probability is $\Phi_{\mathrm{N}}(z)$ by Theorem~\ref{thm:gaussian-four}. At all fixed lengths $n\ge4$, the median threshold $m_{1/2}(q,n)$ of $F_m$ satisfies $m_{1/2}(q, n) = q^n p_*(q) + O_n(q^{n-3/2}) = q^n p_c(q) + O_n(q^{n-3/2})$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+Coupling $F_m$ and $F_p \sim \mathrm{Bin}(\Sigma^n, p)$ via a uniform permutation of $\Sigma^n$ and monotonicity of any increasing event $\mathcal{E}$ (including $\mathcal{U}_{q,n}$ and $\{|S(F)| < \theta q^{n-2}\}$) gives $\Pr(F_{p_-} \in \mathcal{E}) - \Pr(\mathrm{Bin}(q^n, p_-) > m) \le \Pr(F_m \in \mathcal{E}) \le \Pr(F_{p_+} \in \mathcal{E}) + \Pr(\mathrm{Bin}(q^n, p_+) < m)$. Applying Chebyshev's inequality with $p_\pm = p \pm \delta$ (using continuity of $\theta^*(q,\cdot)$ on $(0, p_c(q))$ in Regime~A), $p_\pm = (\ln q + c \pm q^{-1/4})/q$ ($n = 2$), $p_\pm = p_q(c \mp q^{-1/4})$ ($n = 3$), and, for $n \ge 4$, $p_- = p_*(q) + 20\sqrt{n}\,q^{-3/2}$ in the upper-tail regime and $p_+ = p_*(q) - 20\sqrt{n}\,q^{-3/2}$ in the lower-tail regime (each with Chebyshev error at most $\frac{q^n \ln q/q}{25n\,q^{2n-3}} = O(\frac{\ln q}{q^{n-2}}) \to 0$) transfers the stated bounds. For the length-four law, apply the same sandwich at $p_\pm=p_*+(z\pm\eps)w_q$. The binomial standard deviation of $|F|$ is $O(q^{3/2}\sqrt{\ln q})=o(q^4 w_q)$. Letting $\eps\downarrow0$ in Theorem~\ref{thm:gaussian-four} gives the limit.
+\end{proof}
+
+\section{Joint \texorpdfstring{$(q,n)$}{(q,n)} scaling and window collapse at fixed \texorpdfstring{$n \ge 5$}{n >= 5}}\label{sec:joint-windows}
+
+Sections~\ref{sec:regime-a} and~\ref{sec:regime-b} analyzed the two coordinate axes separately: Regime~A fixes $q \ge 2$ and lets $n \to \infty$ via local tree recursions and witness-DAG exclusions, whereas Regime~B fixes $n \ge 2$ and lets $q \to \infty$ via conditional uniform couplings on fibers. Although their critical curves satisfy $p_*(q) = p_c(q) + O((\ln q)/q^2)$, these separate limits leave open both joint growth of $(q, n)$ and the finer behavior of the transition window at fixed $n \ge 5$. In this section we close both gaps. First, we combine uniform $q$-tracked tree contraction (Lemma~\ref{lem:uniform-tree-q}) with Proposition~\ref{prop:subcritical-core} and the $n$-uniform Regime~B bounds~\eqref{eq:regime-b-upper}--\eqref{eq:regime-b-lower} to unify Regimes~A and~B across the entire quarter-plane $(q, n) \in \mathbb{Z}_{\ge 2} \times \mathbb{Z}_{\ge 4}$ as $q + n \to \infty$ (Theorem~\ref{thm:joint-scaling}). Second, we resolve the $O((\ln q)/q^2)$ gap between $p_c(q)$ and $p_*(q)$ (Lemma~\ref{lem:pc-pgamma-pstar}) and sharpen the $O_n(q^{-3/2})$ Regime~B window of Theorem~\ref{thm:random-regime-b} to $O_n((\ln q)^2/q^2)$ at every fixed $n \ge 5$, separated from length $4$ by an exact length-$5$ projected Gaussian law (Theorem~\ref{thm:window-collapse}). Throughout this section, write $r(p) := (1 - p)^{q+1}$ and $\rho := (1 - p)^q$.
+
+\subsection{Uniform tree contraction and bottleneck crossing}
+
+Recall from Section~\ref{sec:regime-a} the tree operator~\eqref{eq:tree-operator},
+$f_r(\theta) = (1 - (1 - r\theta)^q)^q$,
+together with $h(u) = u / (1 - (1 - u)^q)^q$, $r_c(q) = \min_{u \in (0, 1]} h(u) = h(u_c(q))$,
+$\theta_c(q) = u_c(q)/r_c(q)$, and $p_c(q) = 1 - r_c(q)^{1/(q+1)}$.
+For $u \in (0, 1)$, define
+\[
+  \lambda_q(u) \;:=\; \frac{q^2 u (1 - u)^{q-1}}{1 - (1 - u)^q},
+\]
+so that $f'_r(\theta^*) = \lambda_q(r\theta^*)$ at any fixed point
+$\theta^* = f_r(\theta^*)$ and $\lambda_q(u_c(q)) = 1$.
+
+\begin{lemma}[Uniform subcritical contraction and bottleneck crossing]\label{lem:uniform-tree-q}\leavevmode
+\begin{enumerate}
+  \item For every integer $q \ge 2$, $\lambda_q(u)$ is strictly decreasing on $(0, 1)$. Moreover, for every fixed $\eps > 0$, there exists $\bar{\lambda}(\eps) \in (0, 1)$ (independent of $q$) such that for every $q \ge 2$ and every $p \in (0, p_c(q))$ with $q r(p) \ge q r_c(q) + \eps$,
+  \[
+    \lambda(q, p) \;=\; f'_{r(p)}\bigl(\theta^*(q, p)\bigr) \;\le\; \bar{\lambda}(\eps) \;<\; 1.
+  \]
+  \item There exist absolute constants $\kappa_0, \kappa_1, \kappa_2 > 0$ such that for every integer $q \ge 2$, every $\delta \in (0, 1]$, every $r \in (0, r_c(q) - \delta/q]$, and every $n \ge 4$, the tree iterates $\theta_0 = 1$, $\theta_{j+1} = f_r(\theta_j)$ satisfy
+  \[
+    \theta_{j_1 + j_2} \;\le\; 2^{-q^2 n^2}
+  \]
+  within $j_1 \le \kappa_0 \delta^{-1/2} + \kappa_1 \ln\ln(q + 3)$ steps to reach $\theta_{j_1} \le 1/2$ and $j_2 \le \kappa_2 + \lceil 2\log_q n \rceil$ additional steps.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Differentiating $\ln \lambda_q(u) = \ln(q^2 u) + (q - 1)\ln(1 - u) - \ln(1 - (1 - u)^q)$ gives
+\[
+  (\ln \lambda_q)'(u)
+  \;=\; \frac{1}{u} - \frac{q - 1}{1 - u} - \frac{q(1 - u)^{q-1}}{1 - (1 - u)^q}
+  \;=\; \frac{1 - q u - (1 - u)^q}{u(1 - u)(1 - (1 - u)^q)} \;<\; 0
+\]
+for every $u \in (0, 1)$, by strict convexity of $u \mapsto (1 - u)^q$ for $q \ge 2$.
+
+Fix $\eps > 0$. By Lemma~\ref{lem:regime-b-critical}(2)--(3), there is an absolute constant $q_1 \ge 20$ such that for all $q \ge q_1$: $q u_c(q) \in [\ln q, \frac{3}{2}\ln q]$, $q r_c(q) \le 2\ln q$, $(1 - u_c(q))^{q-2} \le \frac{2}{q\ln q}$, and $1 - (1 - u_c(q))^q \ge \frac{1}{2}$. Put $\eta := \min(\frac{1}{2}, \frac{\sqrt{\eps}}{4}) > 0$. On $[u_c(q), u_c(q) + \eta/q]$, the function $\phi(u) := 1 - (1 - u)^q - q^2 u(1 - u)^{q-1}$ satisfies $\phi(u_c) = 0$ and $(q + 1)u - 1 \le q u_c(q) + \eta < 2\ln q$, so
+\[
+  \phi'(u) \;=\; q(q - 1)(1 - u)^{q-2}\bigl[(q + 1)u - 1\bigr]
+  \;\le\; q^2 \cdot \frac{2}{q\ln q} \cdot 2\ln q \;=\; 4q,
+\]
+whence $\phi(u) \le 4q(u - u_c)$ and $(\ln h)'(u) = \frac{\phi(u)}{u(1 - (1 - u)^q)} \le \frac{8 q^2}{\ln q}(u - u_c)$. Integrating over $[u_c, u_c + \eta/q]$ yields $\ln(h(u_c + \eta/q)/r_c(q)) \le \frac{4\eta^2}{\ln q} \le \frac{1}{2}$; using $e^x - 1 \le 2x$ on $[0, 1/2]$ gives
+\[
+  q h(u_c + \eta/q) - q r_c(q)
+  \;\le\; q r_c(q)\cdot\frac{8\eta^2}{\ln q} \;\le\; 16\eta^2 \;\le\; \eps.
+\]
+Hence $q r \ge q r_c(q) + \eps$ forces $h(u^*) = r \ge h(u_c + \eta/q)$, and by strict increase of $h$ on $[u_c, 1]$, $u^* \ge u_c + \eta/q$. Since $\lambda_q$ decreases strictly and $\lambda_q(u_c) = 1$,
+\begin{align*}
+  \lambda_q(u^*)
+  \;\le\; \frac{\lambda_q(u_c + \eta/q)}{\lambda_q(u_c)}
+  &\;=\; \left(1 + \frac{\eta}{q u_c}\right)\left(1 - \frac{\eta}{q(1 - u_c)}\right)^{q-1}
+        \frac{1 - (1 - u_c)^q}{1 - (1 - u_c - \eta/q)^q} \\
+  &\;\le\; \left(1 + \frac{\eta}{\ln q}\right) e^{-\frac{q-1}{q}\eta}.
+\end{align*}
+For $q \ge q_1 \ge 20$, $\ln 20 > 2.99$ gives $\frac{1}{\ln q} < \frac{100}{299}$ and $\frac{q-1}{q} \ge \frac{19}{20}$, so $\lambda_q(u^*) \le \exp((\frac{100}{299} - \frac{19}{20})\eta) < e^{-\eta/2} < 1$. For each finitely many $2 \le q < q_1$, Lemma~\ref{lem:fr-concave}(2) gives $\lambda(q, p) \le \lambda_q(u^*(q, r_c(q) + \eps/q)) < 1$ whenever $r_c(q) + \eps/q < 1$ (and no $p > 0$ exists otherwise). Taking $\bar{\lambda}(\eps)$ to be the maximum of $e^{-\eta/2}$ and these finitely many values proves~(1).
+
+(2) By monotonicity of $f_r$ in $r$, assume $r = r_c(q) - \delta/q$ ($\delta \in (0, 1]$). For the finitely many $2 \le q < q_0$ (for any fixed $q_0$), the proof of Proposition~\ref{prop:fixed-q-window} reaches $\theta_{j_1} \le 1/2$ in $O_q(\delta^{-1/2})$ steps, reaches $C\theta_j \le 1/2$ where $C := q^{q/(q-1)} \ge 4 > 1$ (since $f_r(\theta) \le (q\theta)^q$ gives $C\theta_{m+1} \le (C\theta_m)^q$) in $O_q(1)$ steps, and reaches $\theta_{j+t} \le C^{-1}2^{-q^t} \le 2^{-q^2 n^2}$ in $t = 2 + \lceil 2\log_q n \rceil$ more steps.
+
+Now fix an absolute constant $q_0 \ge 50$ large enough that for all $q \ge q_0$: $q u_c(q) \in [\ln q, \ln q + \ln\ln q + 2]$, $q r_c(q) \in [\ln q, \frac{3}{2}\ln q]$, $1 - \theta_c(q) \le \frac{2}{q r_c(q)}$, $(1 - u_c(q))^q \le \frac{2}{q\ln q}$, $\frac{4 e^3}{\ln q} \le \frac{1}{2}$, $e^{-q^{1/5}}(2\ln q)^2 \le \frac{1}{2}$, and $q r_c(q) - 1 \ge \frac{1}{2} q r_c(q)$. Put $a := \frac{1}{2 q r_c(q)}$ and $G_r(t) := t - f_r(t)$.
+\begin{itemize}
+  \item \emph{Step~1 (Crossing $[\theta_c - a, 1]$ in $O(\delta^{-1/2})$ steps):} For $t \in [\theta_c - a, 1]$ and $s \in [r, r_c]$, we have $q s t \in [q u_c - 2, q u_c + 2]$, whence $(1 - s t)^{q-1} \in [e^{-3}(1 - u_c)^{q-1}, e^3(1 - u_c)^{q-1}]$, $(q + 1)(1 - s t)^q \le \frac{4 e^3}{\ln q} \le \frac{1}{2}$, $(1 - (1 - s t)^q)^{q-1} \ge \frac{1}{2}$, and $s/r_c \ge \frac{1}{2}$. Comparing $f'_s(t) = q^2 s(1 - st)^{q-1}(1 - (1 - st)^q)^{q-1}$ to $f'_{r_c}(\theta_c) = 1$ gives $f'_s(t) \ge \frac{1}{4 e^3}$ uniformly. Consequently,
+  \[
+    f_{r_c}(t) - f_r(t) \;=\; \int_r^{r_c} \frac{t}{s} f'_s(t)\,ds \;\ge\; \frac{\delta}{8 e^3 q r_c},
+  \]
+  and by Lemma~\ref{lem:fr-concave}(3),
+  \[
+    G''_{r_c}(t) \;=\; -f''_{r_c}(t)
+    \;=\; f'_{r_c}(t)\cdot r_c\cdot\frac{q - 1}{1 - r_c t}\cdot\frac{1 - (q + 1)(1 - r_c t)^q}{1 - (1 - r_c t)^q}
+    \;\ge\; \frac{q r_c}{16 e^3}.
+  \]
+  Since $G_{r_c}(\theta_c) = G'_{r_c}(\theta_c) = 0$, Taylor's theorem gives $G_r(t) \ge c_0(\frac{\delta}{q r_c} + q r_c(t - \theta_c)^2)$ with $c_0 := \frac{1}{32 e^3}$. Putting $b := \frac{\sqrt{\delta}}{q r_c}$, crossing $|t - \theta_c| \le b$ takes at most $1 + \frac{2}{c_0\sqrt{\delta}}$ steps, and each dyadic band $2^m b \le |t - \theta_c| \le 2^{m+1} b$ ($0 \le m \le \lceil\log_2(2/\sqrt{\delta})\rceil$) takes at most $1 + \frac{2^{-m}}{c_0\sqrt{\delta}}$ steps, totaling at most $\kappa_0 \delta^{-1/2}$ steps to enter $t \le \theta_c - a$.
+  \item \emph{Step~2 (Exiting from $\theta_c - a$ to $1/2$ in $O(\ln\ln(q+3))$ steps):} Let $u_0 \in (0, u_c)$ satisfy $(1 - u_0)^q = \frac{1}{q+1}$, so $f_{r_c}(u_0/r_c) = (1 - \frac{1}{q+1})^q \le \frac{4}{9} < \frac{1}{2}$ and $\theta_c - u_0/r_c \le \frac{\ln\ln q + 3}{q r_c}$. By the proof of Lemma~\ref{lem:fr-concave}(3), $f'_{r_c}$ is strictly decreasing on $[u_0/r_c, 1]$, so on $[u_0/r_c, \theta_c - a]$,
+  \[
+    f'_{r_c}(t) \;\ge\; f'_{r_c}(\theta_c - a) \;=\; 1 + \int_{\theta_c - a}^{\theta_c}\bigl(-f''_{r_c}(s)\bigr)\,ds \;\ge\; 1 + 4 c_1,
+    \qquad c_1 := \frac{1}{128 e^3}.
+  \]
+  Since $\theta_c - f_{r_c}(\theta_c - a) = a + G_{r_c}(\theta_c - a) \ge (1 + 2 c_1)a$, writing $x := \theta_c - t \ge a$ yields
+  \begin{align*}
+    \theta_c - f_r(t)
+    &\;\ge\; \int_t^{\theta_c - a} f'_{r_c}(s)\,ds + \bigl(\theta_c - f_{r_c}(\theta_c - a)\bigr) \\
+    &\;\ge\; (1 + 4 c_1)(x - a) + (1 + 2 c_1)a \;\ge\; (1 + 2 c_1)(\theta_c - t).
+  \end{align*}
+  Hence $\theta_c - \theta_j$ grows by at least $1 + 2 c_1$ per step until $\theta_j < u_0/r_c$ (at most $1 + \frac{\ln(2\ln\ln q + 6)}{\ln(1 + 2 c_1)} \le \kappa_1 \ln\ln(q+3)$ steps), and one further step gives $\theta_{j+1} \le f_{r_c}(u_0/r_c) < 1/2$.
+  \item \emph{Step~3 (Collapse to $2^{-q^2 n^2}$ in $3 + \lceil 2\log_q n \rceil$ steps):} Once $\theta_j \le 1/2$, we have $q r \theta_j \le \frac{3}{4}\ln q$, so $(1 - r\theta_j)^q \ge q^{-4/5}$, $\theta_{j+1} \le (1 - q^{-4/5})^q \le e^{-q^{1/5}}$, and $C\theta_{j+1} \le (2\ln q)^2 e^{-q^{1/5}} \le 1/2$ for $C := (q r)^{q/(q-1)} > 1$. Using $C\theta_{m+1} \le (C\theta_m)^q$, $t := 2 + \lceil 2\log_q n \rceil$ additional steps yield $\theta_{j+1+t} \le C^{-1}2^{-q^t} \le 2^{-q^2 n^2}$. \qedhere
+\end{itemize}
+\end{proof}
+
+\subsection{Universal joint \texorpdfstring{$(q,n)$}{(q,n)} sharp threshold and limiting core density}
+
+\begin{theorem}[Universal joint $(q,n)$ sharp threshold, core density, and fixed-size transfer]\label{thm:joint-scaling}
+Let $F \sim \mathrm{Bin}(\Sigma^n, p)$ with $q \ge 2$ and $n \ge 4$, and put $r(p) := (1 - p)^{q+1}$.
+\begin{enumerate}
+  \item \emph{(Uniform explicit supercritical shift.)} There exist absolute constants $K, K', \kappa_3, N_0, N_1 > 0$ and $c_1 \in (0, 1]$ such that for all $(q, n) \in \mathbb{Z}_{\ge 2} \times \mathbb{Z}_{\ge 4}$ with $q + n \ge N_0$, whenever $q r(p) \le q r_c(q) - \min(c_1, K/n^2)$ (in particular whenever $p \ge p_c(q) + K' / (n^2 q \ln(q + 1))$),
+  \[
+    \Pr\bigl(F \in \mathcal{U}_{q,n}\bigr) \;\longrightarrow\; 1 \qquad \text{as } q + n \to \infty.
+  \]
+  Whenever $n \ge \max(N_1, \kappa_3 \ln\ln(q + 3))$, the failure probability satisfies $\Pr(F \notin \mathcal{U}_{q,n}) \le 2^{-\frac{1}{2}q^2 n^2}$. Moreover, for every fixed $\eps > 0$, $\Pr(F \in \mathcal{U}_{q,n}) \to 1$ uniformly over all $p$ with $q r(p) \le q r_c(q) - \eps$ as $q + n \to \infty$.
+  \item \emph{(Uniform third-order subcriticality and limiting core density.)} For every fixed $\eps > 0$ and $\eta > 0$, as $q + n \to \infty$ ($q \ge 2, n \ge 4$), uniformly over all $p \in [0, p_c(q))$ with $q r(p) \ge q r_c(q) + \eps$ (setting $\theta^*(q, 0) := 1$),
+  \[
+    \Pr\Bigl(\bigl|\,|S(F)|/q^{n-2} - \theta^*(q, p)\,\bigr| > \eta\Bigr) \;\longrightarrow\; 0,
+    \qquad
+    \Pr\bigl(F \notin \mathcal{U}_{q,n}\bigr) \;\longrightarrow\; 1.
+  \]
+  \item \emph{(Uniform fixed-size transfer.)} Let $F_m \sim \mathrm{Unif}\bigl(\binom{\Sigma^n}{m}\bigr)$. For every fixed $\eps > 0$ and $\eta > 0$, as $q + n \to \infty$ ($q \ge 2, n \ge 4$), $\Pr(F_m \in \mathcal{U}_{q,n}) \to 1$ uniformly over $m \ge p_+ q^n$ with $q r(p_+) \le q r_c(q) - \eps$, and $\Pr(||S(F_m)|/q^{n-2} - \theta^*(q, m/q^n)| > \eta) \to 0$ (hence $\Pr(F_m \notin \mathcal{U}_{q,n}) \to 1$) uniformly over $m \le p_- q^n$ with $q r(p_-) \ge q r_c(q) + \eps$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Let $\kappa_0, \kappa_1, \kappa_2$ be the constants of Lemma~\ref{lem:uniform-tree-q}(2). Fix an absolute constant $c_1 \in (0, 1]$ with $c_1 \le \frac{1}{2}\inf_{q \ge 2} q r_c(q)$ such that $-q r'(p) = \frac{q(q+1)r(p)}{1-p} \ge c_1 q \ln(q + 1)$ on $[p_c(q), \min(1, p_c(q) + \frac{1}{q\ln(q+1)})]$ for every $q \ge 2$ (possible since $p_c(q) \in (0, 1/2)$ and $q r_c(q) \asymp \ln(q + 1)$). Put $K := (20 \kappa_0)^2$, $K' := K / c_1$, $N_1 := \max(400, \lceil 20 \kappa_0/\sqrt{c_1}\rceil, \lceil 20 \kappa_2\rceil)$, and $\kappa_3 := 20 \kappa_1$. If $p \ge p_c(q) + \frac{K'}{n^2 q \ln(q+1)}$, evaluating at $p_0 := p_c(q) + \frac{\min(1, K'/n^2)}{q\ln(q+1)}$ gives $q r(p) \le q r(p_0) \le q r_c(q) - c_1\min(1, K'/n^2) = q r_c(q) - \min(c_1, K/n^2)$.
+
+\emph{Case~1a ($n \ge \max(N_1, \kappa_3 \ln\ln(q + 3))$):} Here $\delta := K/n^2 \le c_1 \le 1$, so $\kappa_0 \delta^{-1/2} = \frac{n}{20}$, $\kappa_1\ln\ln(q+3) \le \frac{n}{20}$, $\kappa_2 \le \frac{n}{20}$, and $\lceil 2\log_q n \rceil < \frac{n}{20}$ (since $n \ge 400$). By Lemma~\ref{lem:uniform-tree-q}(2), the tree iterates reach $\theta_j \le 2^{-q^2 n^2}$ in $j \le n/5$ steps. By Lemma~\ref{lem:vbad-core}(1), $|V_{\mathrm{bad}}(j)| \le 2 j^2 q^{2j-1} \le \frac{2}{25}n^2 q^{\frac{2}{5}n-1} < q^{\lfloor(n-2)/2\rfloor}$ for all $q \ge 2$ and $n \ge 400$. By Lemma~\ref{lem:vbad-core}(2)--(3), any nonempty core contains a vertex outside $V_{\mathrm{bad}}(j)$, so $\Pr(S(F) \neq \emptyset) \le q^{n-2}\theta_j \le q^{n-2} 2^{-q^2 n^2} \le 2^{-\frac{1}{2}q^2 n^2}$.
+
+\emph{Case~1b ($4 \le n < \max(N_1, \kappa_3 \ln\ln(q + 3))$):} Here $q + n \to \infty$ forces $q \to \infty$. By monotonicity of $\mathcal{U}_{q,n}$ in $p$, reduce to $q r(p) = q r_c(q) - \delta_0$, where $\delta_0 := \min(c_1, K/n^2) \in [\Omega((\ln\ln q)^{-2}), c_1]$ and $p = O(\frac{\ln q}{q})$. Since $r(p) = (1 - p)\rho$ and $q r_c(q) \le c^*(q)$ (Lemma~\ref{lem:regime-b-critical}(3)),
+\[
+  \alpha q \;=\; -q\ln(1 - \rho) \;=\; q r(p) + O\!\left(\frac{(\ln q)^2}{q}\right)
+  \;\le\; c^*(q) - \frac{\delta_0}{2}
+\]
+for large $q$. Applying~\eqref{eq:regime-b-upper} uniformly in $n \ge 4$ with $\delta := \delta_0/2 \in (0, 1]$ yields
+\[
+  \Pr\bigl(F \notin \mathcal{U}_{q,n}\bigr)
+  \;\le\; q^{n-3}\!\left(\exp\!\left(-\frac{\delta_0^2 q}{160\ln q}\right)
+    + \exp\!\left(-\frac{q}{20\ln q}\right) + q e^{-q^{1/3}}\right) \;\longrightarrow\; 0,
+\]
+because $n\ln q = O((\ln\ln q)\ln q) \ll \min(q^{1/3}, \frac{q}{(\ln\ln q)^4 \ln q})$.
+
+Finally, for any fixed $\eps > 0$, put $\delta_\eps := \min(\eps, c_1) \in (0, c_1]$ and let $N_\eps(q)$ be the maximum of $N_1$, $\lceil 20 \kappa_0/\sqrt{\delta_\eps}\rceil$, and $\kappa_3\ln\ln(q+3)$. Whenever $n \ge N_\eps(q)$, we have $\min(c_1, K/n^2) = K/n^2 \le \delta_\eps \le \eps$, so Case~1a gives $\Pr(F \notin \mathcal{U}_{q,n}) \le 2^{-\frac{1}{2}q^2 n^2} \to 0$. Conversely, when $4 \le n < N_\eps(q)$, $q + n \to \infty$ forces $q \to \infty$; reducing to $q r(p) = q r_c(q) - \delta_\eps$ and running Case~1b with $\delta_0 := \delta_\eps$ yields $\Pr(F \notin \mathcal{U}_{q,n}) \to 0$.
+
+(2) Fix $\eps, \eta > 0$. At $p = 0$, $F = \emptyset$ and $|S(\emptyset)|/q^{n-2} = 1 = \theta^*(q, 0)$ deterministically. For $p \in (0, p_c(q))$ with $q r(p) \ge q r_c(q) + \eps$, Lemma~\ref{lem:uniform-tree-q}(1) gives $\lambda(q, p) \le \bar{\lambda}(\eps) < 1$ uniformly across all $q \ge 2$. Set $\tilde{\lambda} := \max(\bar{\lambda}(\eps), 1/2) \in [1/2, 1)$ and let $N_* := N_*(\tilde{\lambda}, \eta)$ be the constant of Proposition~\ref{prop:subcritical-core}.
+
+\emph{Case~2a ($n \ge N_*(\ln(q+2))^5$):} Proposition~\ref{prop:subcritical-core} yields $\Pr(||S(F)|/q^{n-2} - \theta^*(q, p)| > \eta) \le \exp(-\Omega_{\tilde{\lambda}}(n/\ln(q+2))) \to 0$ as $q + n \to \infty$ (since $n/\ln(q+2) \ge N_*(\ln(q+2))^4$ grows whenever either $q$ or $n$ grows). By Lemma~\ref{lem:fr-concave}(1), $(1 - u_c(q))^q < \frac{1}{q+1}$, so $\theta^*(q, p) \ge \theta_c(q) > (1 - \frac{1}{q+1})^q > e^{-1}$ for every $q \ge 2$; taking $\eta = \frac{1}{2e}$ yields $\Pr(F \notin \mathcal{U}_{q,n}) \to 1$.
+
+\emph{Case~2b ($4 \le n < N_*(\ln(q+2))^5$):} Here $q \to \infty$. By monotonicity of $|S(F)|$ in $p$, increase $p$ to $p_0$ where $q r(p_0) = q r_c(q) + \min(1, \eps)$ (so $p_0 = O(\frac{\ln q}{q})$). By Lemma~\ref{lem:regime-b-critical}(3), $\alpha q \ge q\rho = \frac{q r(p_0)}{1-p_0} \ge c^*(q) + \delta_B$ for large $q$ with $\delta_B := \frac{1}{2}\min(1, \eps)$. Increasing $p$ to exact equality $\alpha q = c^*(q) + \delta_B$ and applying~\eqref{eq:regime-b-lower} uniformly in $n \ge 4$ for this fixed $\delta_B$ gives
+\[
+  \Pr\bigl(|S(F)| < \theta_*(q) q^{n-2}\bigr)
+  \;\le\; q^{n-3}\exp\!\left(-\frac{3\delta_B q}{160\ln q}\right)
+    + q^{n-4}\exp\!\left(-\frac{\delta_B^2 q}{50\ln q}\right) \;\longrightarrow\; 0,
+\]
+since $n\ln q = O_{\eps,\eta}((\ln q)^6) \ll q/\ln q$. Because $\theta^*(q, p) \in [\theta_c(q), 1]$ and $1 - \min(\theta_*(q), \theta_c(q)) = O(1/\ln q) < \eta$ for large $q$, $|S(F)|/q^{n-2} \in [\theta_*(q), 1]$ implies $||S(F)|/q^{n-2} - \theta^*(q, p)| < \eta$.
+
+(3) Couple $F_m$ with $F_{p_\pm}$ via a uniform permutation of $\Sigma^n$ as in Corollary~\ref{cor:random-uniform}, and put $\eps_0 := \min(\eps, c_1)$.
+\begin{itemize}
+  \item \emph{Supercritical ($m \ge p_+ q^n$, $q r(p_+) \le q r_c(q) - \eps$):} By monotonicity in $m$, reduce to $m = \lceil p_+ q^n \rceil$ at $q r(p_+) = q r_c(q) - \eps_0$ (so $p_+ = O(\frac{\ln(q+2)}{q})$). Set $\Delta p := \frac{c_2 \eps_0}{q\ln(q+2)}$ with an absolute constant $c_2 > 0$ small enough that $p_- := p_+ - \Delta p > 0$ satisfies $q r(p_-) \le q r_c(q) - \eps_0/2$. By the fixed-$\eps$ clause of part~(1) (at $\eps' = \eps_0/2$) and Chebyshev's inequality,
+  \[
+    \Pr(F_m \notin \mathcal{U}_{q,n})
+    \;\le\; \Pr(F_{p_-} \notin \mathcal{U}_{q,n}) + \frac{q^n p_-}{(q^n \Delta p)^2}
+    \;\le\; o(1) + O_\eps\!\left(\frac{(\ln(q+2))^3}{q^{n-1}}\right) \;\longrightarrow\; 0.
+  \]
+  \item \emph{Subcritical ($m \le p_- q^n$, $q r(p_-) \ge q r_c(q) + \eps$):} If $p_- = 0$, then $m = 0$ and $|S(F_0)|/q^{n-2} = 1 = \theta^*(q, 0)$ deterministically. Otherwise $p_- > 0$; put $p_m := m/q^n \in [0, p_-]$ and pick $q_0(\eta) \ge 2$ so that $1 - \theta_c(q) < \eta/2$ for all $q \ge q_0(\eta)$. Since $q = q r(0) > q r(p_-) \ge q r_c(q) + \eps_0 > q r(p_c(q))$, a unique $p_0 \in [p_-, p_c(q))$ solves $q r(p_0) = q r_c(q) + \eps_0$, with $p_m \le p_- \le p_0$.
+  For $q \ge q_0(\eta)$, set $\Delta p := \frac{c_2 \eps_0}{q\ln(q+2)}$ ($c_2 \le 1/10$). On $[p_0, p_0 + \Delta p]$, $1 - p \ge 2/5$ and $q r(p) \le \frac{3}{2}q r_c(q) = O(\ln(q+2))$, so $-q r'(p) = O(q\ln(q+2))$ uniformly; thus small absolute $c_2 > 0$ ensures $q r(p_+') \ge q r(p_0 + \Delta p) \ge q r_c(q) + \eps_0/2$ for $p_+' := p_m + \Delta p$. Putting $p_-' := \max(0, p_m - \Delta p)$, all of $\theta^*(q, p_m), \theta^*(q, p_\pm')$ lie in $[\theta_c(q), 1]$ (with $\theta^*(q, 0) := 1$) and hence differ by less than $\eta/2$. Applying part~(2) (at $\eps_0/2$) and Chebyshev's inequality gives $\Pr(||S(F_m)|/q^{n-2} - \theta^*(q, p_m)| > \eta) \le o(1) + O_\eps((\ln(q+2))^3/q^{n-1}) \to 0$.
+  For the finitely many $2 \le q < q_0(\eta)$ (where $n \to \infty$), pick $\delta_0(\eps, \eta) > 0$ so that $q r(p_0 + \delta_0) \ge q r_c(q) + \eps_0/2$ and, by uniform continuity of $\theta^*(q, \cdot)$ on $[0, p_0 + \delta_0]$, $|p' - p| \le \delta_0$ implies $|\theta^*(q, p') - \theta^*(q, p)| < \eta/2$. Sandwiching $F_m$ between $F_{\max(0, p_m - \delta_0)}$ and $F_{p_m + \delta_0}$ with part~(2) and Chebyshev error at most $(\delta_0^2 q^n)^{-1} \to 0$ completes the proof. \qedhere
+\end{itemize}
+\end{proof}
+
+\subsection{Exact length-\texorpdfstring{$5$}{5} projected Gaussian law and \texorpdfstring{$O_n((\ln q)^2/q^2)$}{O\_n((ln q)\textasciicircum 2/q\textasciicircum 2)} window collapse}
+
+Recall from Section~\ref{sec:regime-b} the $E_{\mathrm{good}}$-projected operator $\Gamma_1$ on subsets of $\Sigma^{n-3}$ and its greatest fixed point $Y_1(F) \subseteq \Sigma^{n-3}$, which satisfies $Y_1(F) = \emptyset \implies F \in \mathcal{U}_{q,n}$. Define the projected-core critical density
+\[
+  p_{\Gamma_1}(q) \;:=\; 1 - r_c(q)^{1/q}.
+\]
+
+\begin{lemma}[Exact separation of $p_c(q) < p_{\Gamma_1}(q) < p_*(q)$]\label{lem:pc-pgamma-pstar}
+As $q \to \infty$,
+\begin{gather*}
+  r_c(q) - \rho_*(q) \;=\; \frac{\ln q}{2 q^2}\bigl(1 + o(1)\bigr),\qquad
+  p_{\Gamma_1}(q) - p_*(q) \;=\; -\frac{1 + o(1)}{2 q^2},\\
+  p_{\Gamma_1}(q) - p_c(q) \;=\; \frac{\ln q - \ln\ln q + o(1)}{q^2}.
+\end{gather*}
+\end{lemma}
+
+\begin{proof}
+Put $g_q(y) := y/(1 - e^{-y})^q$ ($c^*(q) = g_q(y_c(q))$). Substituting $u = 1 - e^{-y/q}$ ($y > 0$) gives
+\[
+  q h(1 - e^{-y/q}) \;=\; g_q(y)\cdot\frac{q(1 - e^{-y/q})}{y}
+  \;=\; g_q(y)\left(1 - \frac{y}{2q} + O\!\left(\frac{y^2}{q^2}\right)\right).
+\]
+Evaluating at $y = y_c(q)$ gives $q r_c(q) \le c^*(q)(1 - \frac{y_c(q)}{2q} + O(\frac{(\ln q)^2}{q^2}))$. For the lower bound, put $y_A := -q\ln(1 - u_c(q))$. Since $h'(u_c) = 0$ and $y_A \le 2 c^*(q)$ (from the proof of Lemma~\ref{lem:regime-b-critical}(3)),
+\[
+  (\ln g_q)'(y_A) \;=\; \frac{1}{y_A} - \frac{e^{-y_A/q}}{q(1 - e^{-y_A/q})}
+  \;=\; \frac{1}{2q} + O\!\left(\frac{y_A}{q^2}\right) \;\in\; \left(0,\;\frac{1}{q}\right)
+\]
+for large $q$. Meanwhile, $(\ln g_q)'(y) = \frac{1}{y} - \frac{q}{e^y - 1}$ vanishes at $y_c$ and satisfies
+\[
+  (\ln g_q)''(y) \;=\; \frac{q e^y}{(e^y - 1)^2} - \frac{1}{y^2}
+  \;=\; \frac{e^{-(y - y_c)}}{y_c}\bigl(1 + o(1)\bigr) \;\ge\; \frac{1}{2 y_c}
+\]
+throughout $[y_c, y_c + \frac{1}{2}]$ for large $q$ (using $e^{y_c} = 1 + q y_c$ and $e^{-1/2} > 1/2$), so $(\ln g_q)'(y) > \frac{1}{q}$ on $[y_c + \frac{3\ln q}{q}, y_c + \frac{1}{2}]$. On $[y_c + \frac{1}{2}, 2 c^*(q)]$, monotonicity of $y \mapsto 1 - \frac{q y}{e^y - 1}$ gives
+\[
+  (\ln g_q)'(y) \;\ge\; \frac{1}{2 c^*(q)}\left(1 - \frac{q(y_c + 1/2)}{e^{y_c + 1/2} - 1}\right)
+  \;=\; \frac{1 - e^{-1/2} + o(1)}{2\ln q} \;>\; \frac{1}{q}
+\]
+for large $q$. Since $(\ln g_q)'(y) < 0$ on $(0, y_c)$, this forces $y_A \in (y_c, y_c + \frac{3\ln q}{q})$. Using $g_q(y_A) \ge c^*(q)$ gives $q r_c(q) \ge c^*(q)(1 - \frac{y_c(q)}{2q} - O(\frac{(\ln q)^2}{q^2}))$. Subtracting $q\rho_*(q) = q(1 - e^{-c^*(q)/q}) = c^*(q)(1 - \frac{c^*(q)}{2q} + O(\frac{(\ln q)^2}{q^2}))$ and using $c^*(q) - y_c(q) = 1 + o(1)$ yields
+\[
+  r_c(q) - \rho_*(q) \;=\; \frac{c^*(q)(c^*(q) - y_c(q))}{2 q^2} + O\!\left(\frac{(\ln q)^3}{q^3}\right)
+  \;=\; \frac{\ln q}{2 q^2}\bigl(1 + o(1)\bigr).
+\]
+For $p(\rho) := 1 - \rho^{1/q}$, $p'(\rho) = -\frac{1 - p(\rho)}{q\rho} = -\frac{1 + o(1)}{\ln q}$ between $\rho_*(q)$ and $r_c(q)$, giving $p_{\Gamma_1}(q) - p_*(q) = -\frac{1 + o(1)}{2 q^2}$. Finally, $\ln\frac{1 - p_c(q)}{1 - p_{\Gamma_1}(q)} = \frac{-\ln r_c(q)}{q(q+1)} = \frac{\ln q - \ln\ln q + o(1)}{q^2}$ yields $p_{\Gamma_1}(q) - p_c(q) = \frac{\ln q - \ln\ln q + o(1)}{q^2}$.
+\end{proof}
+
+\begin{theorem}[Length-$5$ projected Gaussian law and $O_n((\ln q)^2/q^2)$ window collapse for all fixed $n \ge 5$]\label{thm:window-collapse}
+Let $F \sim \mathrm{Bin}(\Sigma^n, p)$ with $q \to \infty$, $\rho := (1 - p)^q$, and $p_{\Gamma_1}(q) := 1 - r_c(q)^{1/q}$.
+\begin{enumerate}
+  \item \emph{(Exact length-$5$ projected Gaussian window and separation from $n = 4$.)} At $n = 5$, let $Y_1(F) \subseteq \Sigma^2$ be the greatest fixed point of the $E_{\mathrm{good}}$-projected operator $\Gamma_1$, and define
+  \[
+    \delta_r^{(5)}(q) \;:=\; r_c(q)\sqrt{\frac{1 - \theta_c(q)}{q^2\theta_c(q)}} \;\sim\; \frac{\sqrt{\ln q}}{q^2},
+    \qquad
+    w_{\Gamma_1}^{(5)}(q) \;:=\; \frac{1 - p_{\Gamma_1}(q)}{q}\sqrt{\frac{1 - \theta_c(q)}{q^2\theta_c(q)}} \;\sim\; \frac{1}{q^2\sqrt{\ln q}}.
+  \]
+  For every fixed $z \in \mathbb{R}$, if $p = p_{\Gamma_1}(q) + z\, w_{\Gamma_1}^{(5)}(q) + o(w_{\Gamma_1}^{(5)}(q))$, then
+  \[
+    \Pr\bigl(Y_1(F) = \emptyset\bigr) \;\longrightarrow\; \Phi_{\mathrm{N}}(z).
+  \]
+  In particular, since $p_*(q) - p_{\Gamma_1}(q) \sim \frac{1}{2 q^2} \gg w_{\Gamma_1}^{(5)}(q)$ and $Y_1(F) = \emptyset \implies F \in \mathcal{U}_{q,5}$,
+  \[
+    \Pr\bigl(F \in \mathcal{U}_{q,5}\text{ at }p = p_*(q)\bigr) \;\longrightarrow\; 1.
+  \]
+  \item \emph{(Polynomial collapse of the full-game window for every fixed $n \ge 5$.)} Fix any integer $n \ge 5$. There is an absolute constant $C > 0$ such that as $q \to \infty$:
+  \begin{itemize}
+    \item if $p \ge p_{\Gamma_1}(q) + C\sqrt{n - 4}\, q^{-2}$, then $\Pr(F \in \mathcal{U}_{q,n}) = 1 - O(q^{-n}) \to 1$;
+    \item if $p \le p_c(q) - 3.9(\ln q)^2 q^{-2}$, then $\Pr(|S(F)| \ge (\theta_c(q) - 5(\ln q)^2 q^{-1}) q^{n-2}) = 1 - O(q^{-n}) \to 1$.
+  \end{itemize}
+  Consequently, for every fixed $n \ge 5$, both the binomial median $p_{1/2}(q, n)$ and the uniform median $m_{1/2}(q, n)/q^n$ satisfy
+  \begin{equation}\label{eq:window-collapse}
+  \begin{aligned}
+    p_c(q) - \frac{4(\ln q)^2}{q^2}
+    &\;\le\; p_{1/2}(q, n),\;\frac{m_{1/2}(q, n)}{q^n}
+    \;\le\; p_{\Gamma_1}(q) + \frac{C\sqrt{n - 4}}{q^2} \\
+    &\;=\; p_c(q) + \frac{\ln q - \ln\ln q + C\sqrt{n - 4} + o(1)}{q^2}
+  \end{aligned}
+  \end{equation}
+  for all sufficiently large $q$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) At $n = 5$, $\Sigma^2$ partitions into $q$ fibers $\mathcal{F}_a = \{(a, b) : b \in \Sigma\}$ ($a \in \Sigma$), and every $w \in \Sigma^2$ has the identical survival probability $p_w(Y) = \prod_{a \in \Sigma}(1 - (1 - \rho)^{|\mathcal{F}_a \cap Y|})$ under $\Gamma_1$. Applying Lemma~\ref{lem:uniform-coupling} with i.i.d.\ $\{U_{a,b}\}_{a,b \in \Sigma} \sim \mathrm{Unif}[0,1]$, $M_a(t) := \sum_{b \in \Sigma}\Ind{U_{a,b} \le t}$, and $P(t) := \prod_{a \in \Sigma}(1 - (1 - \rho)^{M_a(t)})$, outside the probability-$0$ event $\{\exists w : U_w = 0\}$ we have $Y_1(F) \neq \emptyset$ if and only if there exists $t \in (0, 1]$ with $P(t) \ge t$.
+
+Put $x := -z \in \mathbb{R}$, so $\rho = r_c(q) + x\,\delta_r^{(5)}(q) + o(\delta_r^{(5)}(q))$, $\sigma_5 := \sqrt{\theta_c(1-\theta_c)}/q = \theta_c\delta_r^{(5)}/r_c \sim \frac{1}{q\sqrt{\ln q}}$, and $\ell_q := \ln q$.
+
+\emph{Lower bound on survival ($\Pr(Y_1(F) \neq \emptyset) \ge \Phi_{\mathrm{N}}(x) - o(1)$):} Evaluate at $t = \theta_c := \theta_c(q)$. Put $X_a := (1 - \rho)^{M_a(\theta_c)}$ ($M_a(\theta_c) \stackrel{\mathrm{i.i.d.}}{\sim} \mathrm{Bin}(q, \theta_c)$) and $\widetilde{Y}_a := -\ln(1 - X_a)\Ind{M_a(\theta_c) \ge q/2}$. Outside $\{\exists a : M_a(\theta_c) < q/2\}$ (probability $O(q e^{-\Omega(q)})$), $\{P(\theta_c) \ge \theta_c\}$ coincides with $\{\sum_{a=1}^q \widetilde{Y}_a \le -\ln\theta_c\}$. The exact moments of $X_a$ are $\mu_X := \mathbb{E}[X_a] = (1 - \rho\theta_c)^q \sim \frac{1}{q \ell_q}$ and
+\[
+  \mathbb{E}[X_a^2] \;=\; (1 - 2\rho\theta_c + \rho^2\theta_c)^q
+  \;=\; \mu_X^2\left(1 + \frac{\rho^2\theta_c(1 - \theta_c)}{(1 - \rho\theta_c)^2}\right)^q,
+\]
+giving $\mathrm{Var}(X_a) = \mu_X^2\cdot q\rho^2\theta_c(1-\theta_c)(1 + O(\ell_q/q))$. From $1 - (1 - u_c)^q = q^2 u_c(1 - u_c)^{q-1}$ ($u_c = r_c\theta_c$), we have $q\mu_X\rho = \frac{1}{q\theta_c}(1 + O(\ell_q/q))$, hence $q\,\mathrm{Var}(X_a) = (\sigma_5/\theta_c)^2(1 + O(\ell_q/q))$. On $M_a(\theta_c) \ge q/2$, $0 \le X_a \le q^{-1/3} < 1/2$, so $0 \le \widetilde{Y}_a - X_a\Ind{M_a \ge q/2} \le X_a^2\Ind{M_a \ge q/2}$. Thus:
+(i)~$q\,\mathbb{E}[\widetilde{Y}_a] = -\ln f_\rho(\theta_c) + O(q^{-1} \ell_q^{-2}) = -\ln\theta_c - x\,\frac{\sigma_5}{\theta_c} + o(\frac{\sigma_5}{\theta_c})$ (using $\partial_\rho \ln f_\rho(\theta_c)|_{\rho=r_c} = 1/r_c$ and $\partial_\rho^2 \ln f_\rho = O(q/r_c)$);
+(ii)~$q\,\mathrm{Var}(\widetilde{Y}_a) = (1 + o(1))(\sigma_5/\theta_c)^2$; and
+(iii)~splitting at $|M_a(\theta_c) - q\theta_c| \le q^{2/3}$ gives $\mathbb{E}[|\widetilde{Y}_a - \mathbb{E}[\widetilde{Y}_a]|^4] = O(q^{-6} \ell_q^{-2})$, so the Lyapunov ratio is $O(1/q) \to 0$.
+Lyapunov's central limit theorem gives $\Pr(P(\theta_c) \ge \theta_c) \to \Phi_{\mathrm{N}}(x)$.
+
+\emph{Upper bound on survival ($\Pr(\exists\, t \in (0, 1] : P(t) \ge t) \le \Phi_{\mathrm{N}}(x) + o(1)$):} We localize across four regions:
+\begin{enumerate}
+  \item[(a)] \emph{$t \in (0, 1/2]$:} With probability $1 - q e^{-\Omega(q)}$, $M_a(1/2) \le \frac{2}{3}q$ for all $a$, forcing $P(1/2) \le (1 - q^{-3/4})^q \le e^{-q^{1/4}}$; any crossing in $(0, 1/2]$ then requires $t \le e^{-q^{1/4}}$ and $M_a(t) \ge 1$ for all $a$, forcing $\min_{a,b} U_{a,b} \le e^{-q^{1/4}}$ (probability $\le q^2 e^{-q^{1/4}} \to 0$).
+  \item[(b)] \emph{$t \in [1/2, 1 - 4/\ell_q]$:} On a grid of step $q^{-1}$, $M_a(t_j) \le q t_j + q^{2/3}$ for all $a, j$ with probability $1 - O(q^2 e^{-\Omega(q^{1/3})})$, giving $P(t) \le (1 - (1 - \rho)^{q t + q^{2/3} + 1})^q \le t - \frac{1}{2\ell_q} < t$ throughout $[1/2, 1 - 4/\ell_q]$.
+  \item[(c)] \emph{$t \in [1 - 4/\ell_q, 1] \setminus I_q$, where $I_q := [\theta_c - \ell_q^{-3}, \theta_c + \ell_q^{-3}]$:} Unimodality of $f'_{r_c}$ and $G''_{r_c}(\theta_c) \asymp \ell_q$ give $t - f_\rho(t) \ge c_1 \ell_q^{-5}$ throughout $[1 - 4/\ell_q, 1] \setminus I_q$ for an absolute $c_1 > 0$. With probability $1 - O(q e^{-\Omega(q/\ell_q^2)})$, $M_a(1 - 4/\ell_q) \ge q(1 - 5/\ell_q)$ for all $a$, so the truncated log-factor $\widetilde{Y}_a(t) := -\ln(1 - X_a(t))\Ind{M_a(t) \ge q(1 - 5/\ell_q)}$ lies in $[0, 2 e^5/(q \ell_q)]$ and satisfies $\sum_{a=1}^q \widetilde{Y}_a(t) = -\ln P(t)$ across this region. Place a grid of mesh at most $q^{-2}$ on each of the two closed subintervals $[1 - 4/\ell_q, \theta_c - \ell_q^{-3}]$ and $[\theta_c + \ell_q^{-3}, 1]$, including both endpoints of each subinterval. By monotonicity of $P(t)$, any crossing $P(t) \ge t$ in a grid cell $[t_{j-1}, t_j]$ implies $P(t_j) \ge t_{j-1} \ge t_j - q^{-2}$ at the right grid point $t_j$. Because the discretization slack $q^{-2}$ is strictly smaller than the deterministic gap $t_j - f_\rho(t_j) \ge c_1 \ell_q^{-5}$ (for large $q$), Hoeffding's inequality applied at the shifted threshold $t_j - q^{-2}$ bounds each grid point by $\exp(-\Omega(q \ell_q^{-8}))$, and a union bound over the $O(q^2)$ grid points excludes the entire continuum $[1 - 4/\ell_q, 1] \setminus I_q$ with probability $1 - o(1)$.
+  \item[(d)] \emph{Uniform oscillation on $I_q$:} Place a grid of step $q^{-3}$ on $I_q$. For each grid point $t \in I_q$ with $\delta_t := |t - \theta_c| \le \ell_q^{-3}$, put $t_{\min} := \min(t, \theta_c)$, $N_a := |M_a(t) - M_a(\theta_c)| \sim \mathrm{Bin}(q, \delta_t)$, and $\mathcal{G}_a(t) := \{M_a(\theta_c - \ell_q^{-3}) \ge q(1 - 3/\ell_q),\, N_a \le \frac{2q}{\ell_q^3} + q^{1/2} \ell_q\}$ ($\Pr(\mathcal{G}_a(t)^c) \le e^{-\Omega(q^{1/2})}$). On $\mathcal{G}_a(t)$, $|X_a(t) - X_a(\theta_c)| = X_a(t_{\min})(1 - (1 - \rho)^{N_a})$, so $\Delta_a(t) := (\widetilde{Y}_a(t) - \widetilde{Y}_a(\theta_c))\Ind{\mathcal{G}_a(t)}$ satisfies $|\Delta_a(t)| = O(\frac{1}{q \ell_q^3})$. Writing $X_a(t_{\min}) = \mu_0 + \xi_a$ ($\mu_0 = O(\frac{1}{q \ell_q})$, $\mathrm{Var}(\xi_a) = O(q^{-3} \ell_q^{-1})$, $\mathbb{E}[\xi_a^4] = O(q^{-6} \ell_q^{-2})$) and $1 - (1 - \rho)^{N_a} = \mu_N + \zeta_a$ ($\mu_N = O(\ell_q^{-2})$, $\mathrm{Var}(\zeta_a) = O(q^{-1} \ell_q^{-1})$, $\mathbb{E}[\zeta_a^4] = O(q^{-2} \ell_q^{-2})$), Cauchy--Schwarz yields $\mathbb{E}[(\xi_a\zeta_a)^2] \le \sqrt{\mathbb{E}[\xi_a^4]\mathbb{E}[\zeta_a^4]} = O(q^{-4} \ell_q^{-2}) \ll q^{-3} \ell_q^{-3}$, hence $\mathrm{Var}(\Delta_a(t)) = O(q^{-3} \ell_q^{-3})$.
+
+  Applying Bernstein's inequality at deviation $\eps\sigma_5$ gives probability at most $2\exp(-\Omega_\eps(\ell_q^2))$ at each of the $O(q^3)$ grid points. Because $t \mapsto \sum_{a=1}^q \widetilde{Y}_a(t)$ is non-increasing on $\{M_a(\theta_c - \ell_q^{-3}) \ge q(1 - 3/\ell_q)\ \forall a\}$ and $q\,\mathbb{E}[\widetilde{Y}_a(t)]$ decreases by $O(q^{-3}) = o(\sigma_5)$ across each grid step $[t_j, t_{j+1}]$ of length $q^{-3}$, monotonicity extends the union bound from the grid to all $t \in I_q$:
+  \[
+    \sup_{t \in I_q}\Bigl|\sum_{a=1}^q\bigl(\widetilde{Y}_a(t) - \mathbb{E}[\widetilde{Y}_a(t)]\bigr)
+      - \sum_{a=1}^q\bigl(\widetilde{Y}_a(\theta_c) - \mathbb{E}[\widetilde{Y}_a(\theta_c)]\bigr)\Bigr| \;=\; o_{\Pr}(\sigma_5).
+  \]
+  Since $-\ln t - (-\ln f_\rho(t)) \le \ln(f_\rho(t)/f_{r_c}(t)) \le x\delta_r^{(5)}/r_c + o(\sigma_5)$ uniformly on $I_q$, any crossing in $I_q$ implies $\sum_{a=1}^q(\widetilde{Y}_a(\theta_c) - \mathbb{E}[\widetilde{Y}_a(\theta_c)]) \le x\frac{\sigma_5}{\theta_c} + o_{\Pr}(\sigma_5)$, whose probability tends to $\Phi_{\mathrm{N}}(x)$.
+\end{enumerate}
+Hence $\Pr(Y_1(F) = \emptyset) \to 1 - \Phi_{\mathrm{N}}(x) = \Phi_{\mathrm{N}}(z)$. By Lemma~\ref{lem:pc-pgamma-pstar}, $p_*(q)$ lies at $z \to +\infty$, giving $\Pr(F \in \mathcal{U}_{q,5}\text{ at }p_*(q)) \ge \Pr(Y_1(F) = \emptyset) \to 1$.
+
+(2) Fix $n \ge 5$ and put $\ell_q := \ln q$.
+
+\emph{Upper edge ($p \ge p_{\Gamma_1}(q) + C_{\mathrm{abs}}\sqrt{n - 4}\, q^{-2}$):} Let $C_{\mathrm{abs}} > 0$ be a sufficiently large absolute constant to be chosen below. By monotonicity in $p$, reduce to equality $p = p_{\Gamma_1}(q) + C_{\mathrm{abs}}\sqrt{n - 4}\, q^{-2}$; since $\frac{d\rho}{dp}|_{p_{\Gamma_1}} = -\frac{q r_c(q)}{1 - p_{\Gamma_1}} = -(1 + o(1))\ell_q$, we have $\rho = r_c(q) - (1 + o(1)) C_{\mathrm{abs}}\sqrt{n - 4}\, \ell_q/q^2$. Apply Lemma~\ref{lem:uniform-coupling} to $\Gamma_1$ on $\Sigma^{n-3}$ with i.i.d.\ $\{U_w\}_{w \in \Sigma^{n-3}} \sim \mathrm{Unif}[0, 1]$. Each $w \in \Sigma^{n-3}$ has survival probability depending only on $u = \suf_{n-5}(w) \in \Sigma^{n-5}$ via
+\[
+  (\mathcal{T}(\mathbf{t}))_u \;:=\; \prod_{a \in \Sigma}\bigl(1 - (1 - \rho)^{K_{ua}(\mathbf{t})}\bigr),
+  \qquad
+  K_x(\mathbf{t}) \;:=\; \sum_{b \in \Sigma}\Ind{U_{xb} \le t_{\suf_{n-5}(xb)}}.
+\]
+Outside $\{\exists w : U_w = 0\}$, any nonempty fixed point $\mathbf{t} = \mathcal{T}(\mathbf{t}) \in [0, 1]^{\Sigma^{n-5}} \setminus \{\mathbf{0}\}$ satisfies $s := \max_u t_u \le \max_{u \in \Sigma^{n-5}} (\mathcal{T}(s\mathbf{1}))_u$. For each fixed $u \in \Sigma^{n-5}$, the $q$ fibers $K_{ua}(s\mathbf{1})$ ($a \in \Sigma$) are i.i.d.\ $\mathrm{Bin}(q, s)$.
+As in part~(1), union-bounding over $q^{n-5}$ choices of $u$ and $O(q^2)$ grid points $s_j$ of step $q^{-2}$ excludes $s \in (0, 1 - 4/\ell_q]$ with probability $1 - O(q^{-n})$. For $s_j \in [1 - 4/\ell_q, 1]$, define $\mathcal{H}_j := \bigcap_{x \in \Sigma^{n-4}}\{|K_x(s_j\mathbf{1}) - q s_j| \le C_1\sqrt{n q \ell_q}\}$ with $C_1$ large enough that $\Pr(\mathcal{H}_j^c) \le 2 q^{-2n - 4}$, and define the clamped counts and log-factors
+\begin{gather*}
+  \widetilde{K}_{u,a}(s_j) \;:=\; \min\!\Bigl(\max\bigl(K_{ua}(s_j\mathbf{1}),\, q s_j - C_1\sqrt{n q \ell_q}\bigr),\, q s_j + C_1\sqrt{n q \ell_q}\Bigr),\\
+  \widetilde{Y}_{u,a}(s_j) \;:=\; -\ln\!\bigl(1 - (1 - \rho)^{\widetilde{K}_{u,a}(s_j)}\bigr).
+\end{gather*}
+
+For fixed $u$, the variables $\widetilde{Y}_{u,a}(s_j)$ ($a \in \Sigma$) are mutually independent and agree with $-\ln(1 - (1 - \rho)^{K_{ua}(s_j\mathbf{1})})$ on $\mathcal{H}_j$. On the clamped interval $I_K := [q s_j - C_1\sqrt{n q \ell_q},\, q s_j + C_1\sqrt{n q \ell_q}]$, the function $\psi(k) := -\ln(1 - (1 - \rho)^k)$ satisfies $|\psi'(k)| = O(q^{-2})$ uniformly. Hence $\widetilde{Y}_{u,a}(s_j)$ has deterministic centered range bounded by $B = O(\sqrt{n \ell_q}\, q^{-3/2})$, total variance $q\,\mathrm{Var}(\widetilde{Y}_{u,a}(s_j)) \le C_2/(q^2 \ell_q)$, and mean $q\,\mathbb{E}[\widetilde{Y}_{u,a}(s_j)] = -\ln f_\rho(s_j) + O(q^{-1} \ell_q^{-2} + q^{-3n+1})$.
+
+Meanwhile, $-\ln f_\rho(s_j) - (-\ln s_j) \ge \frac{c_2 C_{\mathrm{abs}}\sqrt{n - 4}}{q}$ throughout $[1 - 4/\ell_q, 1]$ for an absolute constant $c_2 > 0$. Applying Bernstein's inequality at deviation $t_{\mathrm{dev}} := \frac{c_2 C_{\mathrm{abs}}\sqrt{n - 4}}{2q}$ gives
+\[
+  \Pr\Bigl(\sum_{a=1}^q \widetilde{Y}_{u,a}(s_j) \le -\ln(s_j - q^{-2})\Bigr)
+  \;\le\; \exp\!\left(-\frac{t_{\mathrm{dev}}^2}{2 C_2/(q^2 \ell_q) + O(B t_{\mathrm{dev}})}\right)
+  \;=\; \exp\!\bigl(-\Omega(C_{\mathrm{abs}}^2 (n - 4)\, \ell_q)\bigr),
+\]
+which is at most $q^{-2n - 3}$ for a sufficiently large absolute constant $C_{\mathrm{abs}}$ (since $(2n + 3)/(n - 4) \le 13$ for all $n \ge 5$). Union-bounding over $u$, $s_j$, and $\bigcup_j \mathcal{H}_j^c$ yields $\Pr(F \notin \mathcal{U}_{q,n}) \le \Pr(Y_1(F) \neq \emptyset) = O(q^{-n})$. Setting $C := C_{\mathrm{abs}} + 1$ preserves this binomial upper edge by monotonicity and leaves a $q^{-2}$ margin for the fixed-size transfer below.
+
+\emph{Lower edge ($p \le p_c(q) - 3.9(\ln q)^2 q^{-2}$):} By monotonicity of $|S(F)|$, reduce to $p = p_c(q) - 3.9 \ell_q^2 / q^2$. Work on the coupled space of Lemma~\ref{lem:two-stage-master}(1)--(2) with $L := \lceil 2 \ell_q \rceil$, $\tau := \frac{L p + q p^2}{1 - \rho} = \frac{3 \ell_q^2}{q}(1 + o(1))$, and safe set $R := \{v \in \Sigma^{n-2} : U_v \le 1 - \tau\}$. Conditioned on $R$, Lemma~\ref{lem:uniform-coupling} couples the filtered operator $\Gamma_{R, L}$ on $\Sigma^{n-3}$ to an identically distributed trajectory $(\widetilde{Y}_{R, L}^{(t)})_{t \ge 0}$ driven by i.i.d.\ $\{W_w\}_{w \in \Sigma^{n-3}} \sim \mathrm{Unif}[0, 1]$ jointly independent of $R$. Put $Y_* := \{w \in \Sigma^{n-3} : W_w \le \theta_c\}$. For each $w \in \Sigma^{n-3}$ with $u := \suf_{n-4}(w)$ and $u' := \suf_{n-5}(w)$, the counts
+\[
+  K_{u,a}^R \;:=\; \bigl|\{b \in \Sigma : uab \in R,\; u'ab \in Y_*\}\bigr|
+  \;=\; \sum_{b \in \Sigma}\Ind{U_{uab} \le 1 - \tau,\; W_{u'ab} \le \theta_c}
+  \qquad (a \in \Sigma)
+\]
+are i.i.d.\ $\mathrm{Bin}(q, (1 - \tau)\theta_c)$. By Chernoff's inequality, the event $\mathcal{H}_R$ that $|K_{u,a}^R - q(1-\tau)\theta_c| \le C_1\sqrt{n q \ell_q}$ for all $u, a$ holds with probability $1 - O(q^{-n})$. On $\mathcal{H}_R$, $\Pr(\mathrm{Bin}(K_{u,a}^R, \rho) = 1) \le 2/q$ for all $u, a$, so $\Pr(\sum_a \Ind{D_a = 1} \ge L + 1) \le (2e/(L + 1))^{L + 1} < q^{-3}$, giving conditional survival probability
+\[
+  p_w^*(Y_*) \;\ge\; \prod_{a \in \Sigma}\bigl(1 - (1 - \rho)^{K_{u,a}^R}\bigr) - q^{-3}.
+\]
+At $p = p_c(q) - 3.9 \ell_q^2 / q^2$, Lemma~\ref{lem:pc-pgamma-pstar} gives $p_{\Gamma_1}(q) - p \ge 3.9 \ell_q^2 / q^2$, so
+\[
+  \ln\frac{(1 - \tau)\rho}{r_c(q)}
+  \;=\; q\ln\frac{1 - p}{1 - p_{\Gamma_1}(q)} + \ln(1 - \tau)
+  \;\ge\; \frac{3.9 \ell_q^2}{q} - \frac{3.1 \ell_q^2}{q}
+  \;=\; \frac{0.8 \ell_q^2}{q}
+\]
+for large $q$, yielding $(1 - \tau)\rho \ge r_c(q)(1 + \frac{0.8 \ell_q^2}{q})$ and $f_{(1-\tau)\rho}(\theta_c) \ge \theta_c + \frac{0.5 \ell_q^2}{q}$. Applying the same clamped-count Bernstein inequality across the $q$ i.i.d.\ fibers $K_{u,a}^R$ at deviation $t_{\mathrm{dev}} := \frac{0.2 \ell_q^2}{q}$ gives
+\[
+  \Pr\Bigl(\exists\, u \in \Sigma^{n-4} : \prod_{a \in \Sigma}\bigl(1 - (1 - \rho)^{K_{u,a}^R}\bigr) < \theta_c + q^{-3}\Bigr)
+  \;\le\; q^{n-4}\exp\bigl(-\Omega(\ell_q^5)\bigr) + O(q^{-n}) \;=\; O(q^{-n}).
+\]
+Jointly with $\mathcal{H}_R$, this forces $p_w^*(Y_*) \ge \theta_c$ for every $w \in \Sigma^{n-3}$, hence $Y_* \subseteq \widetilde{Y}_{R, L}(\infty)$. Setting $m_q := (\theta_c(q) - 5 \ell_q^2/q) q^{n-2}$, the joint distributional identity $(R, Y_{R, L}(\infty)) \stackrel{d}{=} (R, \widetilde{Y}_{R, L}(\infty))$ from Lemma~\ref{lem:two-stage-master}(1)--(2) gives
+\begin{align*}
+  \Pr\bigl(|S(F)| \ge m_q\bigr)
+  &\;\ge\; \Pr\bigl(|(\Sigma \times Y_{R, L}(\infty)) \cap R| \ge m_q\bigr)
+  \;=\; \Pr\bigl(|(\Sigma \times \widetilde{Y}_{R, L}(\infty)) \cap R| \ge m_q\bigr) \\
+  &\;\ge\; \Pr\bigl(Y_* \subseteq \widetilde{Y}_{R, L}(\infty)\ \land\ |(\Sigma \times Y_*) \cap R| \ge m_q\bigr).
+\end{align*}
+Since $|(\Sigma \times Y_*) \cap R| \ge q|Y_*| - |R^c|$, Chernoff bounds on $|Y_*| \sim \mathrm{Bin}(q^{n-3}, \theta_c)$ and $|R^c| \sim \mathrm{Bin}(q^{n-2}, \tau)$ yield $\Pr(|S(F)| \ge m_q) = 1 - O(q^{-n})$.
+
+Finally, transfer both edges to $F_m \sim \mathrm{Unif}\bigl(\binom{\Sigma^n}{m}\bigr)$ via the permutation coupling of Corollary~\ref{cor:random-uniform} with density margin $q^{-2}$. For $m \ge q^n(p_{\Gamma_1}(q) + C\sqrt{n - 4}\,q^{-2})$, $p_- := m/q^n - q^{-2} \ge p_{\Gamma_1}(q) + C_{\mathrm{abs}}\sqrt{n - 4}\,q^{-2}$ (since $C = C_{\mathrm{abs}} + 1$ and $\sqrt{n - 4} \ge 1$). For $m \le q^n(p_c(q) - 4\ell_q^2 q^{-2})$, $p_+ := m/q^n + q^{-2} \le p_c(q) - 3.9\ell_q^2 q^{-2}$ for all large $q$. In both cases $p_\pm \in (0, 1)$, so the Chebyshev coupling error is at most $\frac{q^n p_\pm}{(q^n \cdot q^{-2})^2} = q^{4 - n} p_\pm \le q^{4 - n} \to 0$ for every fixed $n \ge 5$, proving~\eqref{eq:window-collapse}.
+\end{proof}
+
+\section{Concluding remarks and open problems}\label{sec:open}
+
+Three natural scaling questions remain open:
+\begin{enumerate}
+  \item \emph{Criticality in Regime~A.} At fixed $q \ge 2$ and $p = p_c(q)$, Theorem~\ref{thm:random-regime-a} determines both one-sided limits of $|S(F)|/q^{n-2}$, but leaves open the limiting forcing probability and core density at $p = p_c(q)$ itself.
+  \item \emph{Finite-length window at fixed $q$.} Proposition~\ref{prop:fixed-q-window} gives a lower bound of $\Omega_q(q^{-n/2})$ on the transition width, and Theorem~\ref{thm:joint-scaling}(1) sharpens the supercritical shift uniformly to $K'/(n^2 q \ln(q + 1))$. Determining the true shift from $p_c(q)$, the exact window width (in particular, whether it has order $q^{-n/2}$), and the limiting law remains open.
+  \item \emph{Exact critical law at fixed $n \ge 5$.} Theorem~\ref{thm:window-collapse} establishes an exact length-$5$ Gaussian law for $\Gamma_1$ and confines the full-game transition for fixed $n \ge 5$ to $[p_c(q) - 4(\ln q)^2/q^2,\, p_{\Gamma_1}(q) + C\sqrt{n-4}/q^2]$. Determining the exact centering, window width, and limiting law of the full game $\Phi_F$ inside this $O_n((\ln q)^2/q^2)$ interval remains open.
+\end{enumerate}
+
+\section*{Declarations}
+\noindent\textbf{Funding.} Not applicable.\\
+\noindent\textbf{Competing interests.} The author declares no competing interests.\\
+\noindent\textbf{Data availability.} All proofs in this article are self-contained and computer-free, and no datasets were generated or analyzed. An optional pure-stdlib exact-rational script checking auxiliary algebraic identities and parameter brackets is provided in the accompanying \texttt{verification/} directory.\\
+\noindent\textbf{Declaration of AI.} Generative AI systems, specifically
+OpenAI Codex (GPT-series models) and Google Antigravity (Gemini-series
+models), were used extensively throughout this work under the author's
+direction, including problem formulation, proof discovery and
+development, multi-pass AI adversarial critique, literature and citation
+verification, TikZ diagram coding, and manuscript drafting and revision.
+All proofs are self-contained, rely only on the cited mathematical
+results, and were audited through author-directed analytical review and
+multi-pass AI critique rather than independent external peer refereeing;
+they do not depend on computational verification, and the optional
+pure-stdlib script in \texttt{verification/} serves solely as a
+separate deterministic arithmetic sanity check for auxiliary identities and
+finite-$q$ parameter brackets. This extensive use of AI is disclosed
+transparently here; the author takes full responsibility for all
+mathematical arguments, citations, and claims in the manuscript.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

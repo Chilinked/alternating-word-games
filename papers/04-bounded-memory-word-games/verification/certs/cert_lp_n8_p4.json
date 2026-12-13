@@ -1,0 +1,49 @@
+{
+  "name": "cert_lp_n8_p4",
+  "q": 2,
+  "n": 8,
+  "denom": 8,
+  "exact_dual_objective": "25/8",
+  "active_rows": [
+    {
+      "row_hex": "0000000000000000000005050000050500000000003300330000050500330537",
+      "weight_num": 3
+    },
+    {
+      "row_hex": "eca0cc00a0a00000cc00cc0000000000a0a00000a0a000000000000000000000",
+      "weight_num": 3
+    },
+    {
+      "row_hex": "00000000003c3c00003c3e600660000000000660067c3c00003c3c0000000000",
+      "weight_num": 2
+    },
+    {
+      "row_hex": "d30900c30000900900000000c30000c3c30000c30000000090090000c30090cb",
+      "weight_num": 3
+    },
+    {
+      "row_hex": "00005050330073500a0a00003b0a330000cc50dc000050500ace00cc0a0a0000",
+      "weight_num": 3
+    },
+    {
+      "row_hex": "00c3e3067c06003c3d90003c00c3cb9009d3c3003c0009bc3c00603e60c7c300",
+      "weight_num": 2
+    },
+    {
+      "row_hex": "000005050033053705055a5a05375a7b0033053733cc37cd05375a7b37cd7bde",
+      "weight_num": 2
+    },
+    {
+      "row_hex": "05370a3b05cd0ace5073a0b350dca0ec37053b0acd05ce0a7350b3a0dc50eca0",
+      "weight_num": 3
+    },
+    {
+      "row_hex": "7bdeb3ecde5aeca0b3ec33cceca0cc00de5aeca05a5aa0a0eca0cc00a0a00000",
+      "weight_num": 2
+    },
+    {
+      "row_hex": "3e7c3dbccbd3c7e3e3c7d3cbbc3d7c3e7c3ebc3dd3cbe3c7c7e3cbd33dbc3e7c",
+      "weight_num": 2
+    }
+  ]
+}

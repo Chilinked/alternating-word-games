@@ -1,0 +1,127 @@
+\begin{thebibliography}{17}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Azuma(1967)]{Azuma1967}
+Kazuoki Azuma.
+\newblock Weighted sums of certain dependent random variables.
+\newblock \emph{T{\^o}hoku Mathematical Journal}, 19\penalty0 (3):\penalty0
+  357--367, 1967.
+\newblock \doi{10.2748/tmj/1178243286}.
+
+\bibitem[Elizalde and Lin(2026)]{ElizaldeLin2026}
+Sergi Elizalde and Yixin Lin.
+\newblock {Penney}'s game for permutations.
+\newblock \emph{Discrete Mathematics \& Theoretical Computer Science}, 28:1,
+  2026.
+\newblock \doi{10.46298/dmtcs.16361}.
+\newblock Permutation Patterns 2025 Special Issue.
+
+\bibitem[Fine and Wilf(1965)]{FineWilf1965}
+N.~J. Fine and H.~S. Wilf.
+\newblock Uniqueness theorems for periodic functions.
+\newblock \emph{Proceedings of the American Mathematical Society}, 16\penalty0
+  (1):\penalty0 109--114, 1965.
+\newblock \doi{10.1090/S0002-9939-1965-0174934-9}.
+
+\bibitem[Gabric et~al.(2021)Gabric, Shallit, and Zhong]{gabric2021}
+Daniel Gabric, Jeffrey Shallit, and Xiao~Feng Zhong.
+\newblock Avoidance of split overlaps.
+\newblock \emph{Discrete Mathematics}, 344\penalty0 (2):\penalty0 112176, 2021.
+\newblock \doi{10.1016/j.disc.2020.112176}.
+
+\bibitem[Gale and Stewart(1953)]{GaleStewart1953}
+David Gale and F.~M. Stewart.
+\newblock Infinite games with perfect information.
+\newblock In H.~W. Kuhn and A.~W. Tucker, editors, \emph{Contributions to the
+  Theory of Games, Volume II}, volume~28 of \emph{Annals of Mathematics
+  Studies}, pages 245--266. Princeton University Press, 1953.
+\newblock \doi{10.1515/9781400881970-014}.
+
+\bibitem[Grytczuk et~al.(2013)Grytczuk, Kozik, and
+  Micek]{GrytczukKozikMicek2013}
+Jaros{\l}aw Grytczuk, Jakub Kozik, and Piotr Micek.
+\newblock A new approach to nonrepetitive sequences.
+\newblock \emph{Random Structures \& Algorithms}, 42\penalty0 (2):\penalty0
+  214--225, 2013.
+\newblock \doi{10.1002/rsa.20411}.
+
+\bibitem[Guibas and Odlyzko(1981)]{GuibasOdlyzko1981}
+Leonidas~J. Guibas and Andrew~M. Odlyzko.
+\newblock String overlaps, pattern matching, and nontransitive games.
+\newblock \emph{Journal of Combinatorial Theory, Series A}, 30\penalty0
+  (2):\penalty0 183--208, 1981.
+\newblock \doi{10.1016/0097-3165(81)90005-4}.
+
+\bibitem[Hoeffding(1963)]{Hoeffding1963}
+Wassily Hoeffding.
+\newblock Probability inequalities for sums of bounded random variables.
+\newblock \emph{Journal of the American Statistical Association}, 58\penalty0
+  (301):\penalty0 13--30, 1963.
+\newblock \doi{10.1080/01621459.1963.10500830}.
+
+\bibitem[Khovanova and Li(2022)]{KhovanovaLi2022}
+Tanya Khovanova and Sean Li.
+\newblock The {Penney}'s game with group action.
+\newblock \emph{Annals of Combinatorics}, 26:\penalty0 145--170, 2022.
+\newblock \doi{10.1007/s00026-021-00564-1}.
+
+\bibitem[Kuhn(1953)]{Kuhn1953}
+Harold~W. Kuhn.
+\newblock Extensive games and the problem of information.
+\newblock In H.~W. Kuhn and A.~W. Tucker, editors, \emph{Contributions to the
+  Theory of Games, Volume II}, volume~28 of \emph{Annals of Mathematics
+  Studies}, pages 193--216. Princeton University Press, 1953.
+\newblock \doi{10.1515/9781400881970-012}.
+
+\bibitem[Li(1980)]{Li1980}
+Shuo-Yen~Robert Li.
+\newblock A martingale approach to the study of occurrence of sequence patterns
+  in repeated experiments.
+\newblock \emph{The Annals of Probability}, 8\penalty0 (6):\penalty0
+  1171--1176, 1980.
+\newblock \doi{10.1214/aop/1176994578}.
+
+\bibitem[Miller(2026)]{Miller2026}
+Joshua~B. Miller.
+\newblock {Penney}'s game odds from no-arbitrage.
+\newblock \emph{Theory and Decision}, 101:\penalty0 103--117, 2026.
+\newblock \doi{10.1007/s11238-026-10123-w}.
+
+\bibitem[Penney(1969)]{Penney1969}
+Walter Penney.
+\newblock Problem 95: {Penney-Ante}.
+\newblock \emph{Journal of Recreational Mathematics}, 2\penalty0 (4):\penalty0
+  241, 1969.
+
+\bibitem[Qi(2026{\natexlab{a}})]{Qi2026BiasedRaces}
+Lin~Kevin Qi.
+\newblock Rational power laws in biased-turn alternating pattern races.
+\newblock Companion preprint (Paper 08, December 2026), 2026{\natexlab{a}}.
+\newblock URL \url{https://github.com/Chilinked/alternating-word-games}.
+
+\bibitem[Qi(2026{\natexlab{b}})]{Qi2026ConsecutiveBarriers}
+Lin~Kevin Qi.
+\newblock Consecutive-length separations and finite-state strategy barriers in
+  alternating pattern races.
+\newblock Companion preprint (Paper 06, December 2026), 2026{\natexlab{b}}.
+\newblock URL \url{https://github.com/Chilinked/alternating-word-games}.
+
+\bibitem[Qi(2026{\natexlab{c}})]{Qi2026LengthGaps}
+Lin~Kevin Qi.
+\newblock Length-gap separations and the stopped supermartingale lift in
+  alternating pattern races.
+\newblock Companion preprint (Paper 05, December 2026), 2026{\natexlab{c}}.
+\newblock URL \url{https://github.com/Chilinked/alternating-word-games}.
+
+\bibitem[Salo and T{\"o}rm{\"a}(2014)]{SaloTorma2014}
+Ville Salo and Ilkka T{\"o}rm{\"a}.
+\newblock Playing with subshifts.
+\newblock \emph{Fundamenta Informaticae}, 132\penalty0 (1):\penalty0 131--152,
+  2014.
+\newblock \doi{10.3233/FI-2014-1037}.
+
+\end{thebibliography}

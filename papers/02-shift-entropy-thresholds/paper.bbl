@@ -1,0 +1,174 @@
+\begin{thebibliography}{23}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[{\'A}lvarez et~al.(2024){\'A}lvarez, Becher, Mereb, Pajor, and
+  Soto]{AlvarezBecherMerebPajorSoto2024}
+Nicol{\'a}s {\'A}lvarez, Ver{\'o}nica Becher, Mart{\'i}n Mereb, Ivo Pajor, and
+  Carlos~Miguel Soto.
+\newblock On extremal factors of de {Bruijn}-like graphs.
+\newblock \emph{Discrete Applied Mathematics}, 357:\penalty0 352--364, 2024.
+\newblock \doi{10.1016/j.dam.2024.06.010}.
+
+\bibitem[Champarnaud et~al.(2004)Champarnaud, Hansel, and
+  Perrin]{ChamparnaudHanselPerrin2004}
+Jean-Marc Champarnaud, Georges Hansel, and Dominique Perrin.
+\newblock Unavoidable sets of constant length.
+\newblock \emph{International Journal of Algebra and Computation}, 14\penalty0
+  (2):\penalty0 241--251, 2004.
+\newblock \doi{10.1142/S0218196704001700}.
+
+\bibitem[{de Bruijn}(1946)]{deBruijn1946Cycles}
+N.~G. {de Bruijn}.
+\newblock A combinatorial problem.
+\newblock \emph{Proceedings of the Section of Sciences of the Koninklijke
+  Nederlandse Akademie van Wetenschappen {te} Amsterdam}, 49\penalty0
+  (7):\penalty0 758--764, 1946.
+\newblock URL
+  \url{https://research.tue.nl/en/publications/a-combinatorial-problem/}.
+
+\bibitem[Edgar(2021)]{Edgar2021Syncmers}
+Robert Edgar.
+\newblock Syncmers are more sensitive than minimizers for selecting conserved
+  {$k$}-mers in biological sequences.
+\newblock \emph{PeerJ}, 9:\penalty0 e10805, 2021.
+\newblock \doi{10.7717/peerj.10805}.
+
+\bibitem[Golomb(1967)]{Golomb1967}
+Solomon~W. Golomb.
+\newblock \emph{Shift Register Sequences}.
+\newblock Holden-Day, San Francisco, 1967.
+\newblock With portions co-authored by Lloyd R. Welch, Richard M. Goldstein,
+  and Alfred W. Hales.
+
+\bibitem[Higgins and Saker(2006)]{HigginsSaker2006}
+Peter~M. Higgins and Christopher~J. Saker.
+\newblock Unavoidable sets.
+\newblock \emph{Theoretical Computer Science}, 359\penalty0 (1--3):\penalty0
+  231--238, 2006.
+\newblock \doi{10.1016/j.tcs.2006.03.024}.
+
+\bibitem[Lempel(1971)]{Lempel1971}
+Abraham Lempel.
+\newblock On extremal factors of the de {Bruijn} graph.
+\newblock \emph{Journal of Combinatorial Theory, Series B}, 11\penalty0
+  (1):\penalty0 17--27, 1971.
+\newblock \doi{10.1016/0095-8956(71)90009-8}.
+
+\bibitem[Lind and Marcus(2021)]{LindMarcus2021}
+Douglas Lind and Brian Marcus.
+\newblock \emph{An Introduction to Symbolic Dynamics and Coding}.
+\newblock Cambridge Mathematical Library. Cambridge University Press,
+  Cambridge, 2nd edition, 2021.
+\newblock \doi{10.1017/9781108899727}.
+
+\bibitem[Mar{\c{c}}ais et~al.(2018)Mar{\c{c}}ais, DeBlasio, and
+  Kingsford]{MarcaisDeBlasioKingsford2018}
+Guillaume Mar{\c{c}}ais, Dan DeBlasio, and Carl Kingsford.
+\newblock Asymptotically optimal minimizers schemes.
+\newblock \emph{Bioinformatics}, 34\penalty0 (13):\penalty0 i13--i22, 2018.
+\newblock \doi{10.1093/bioinformatics/bty258}.
+
+\bibitem[Miller(2012)]{Miller2012}
+Joseph~S. Miller.
+\newblock Two notes on subshifts.
+\newblock \emph{Proceedings of the American Mathematical Society}, 140\penalty0
+  (5):\penalty0 1617--1622, 2012.
+\newblock \doi{10.1090/S0002-9939-2011-11000-1}.
+
+\bibitem[Mykkeltveit(1972)]{Mykkeltveit1972}
+Johannes Mykkeltveit.
+\newblock A proof of {Golomb}'s conjecture for the de {Bruijn} graph.
+\newblock \emph{Journal of Combinatorial Theory, Series B}, 13\penalty0
+  (1):\penalty0 40--45, 1972.
+\newblock \doi{10.1016/0095-8956(72)90006-8}.
+
+\bibitem[Parry(1964)]{Parry1964}
+William Parry.
+\newblock Intrinsic {Markov} chains.
+\newblock \emph{Transactions of the American Mathematical Society},
+  112\penalty0 (1):\penalty0 55--66, 1964.
+\newblock \doi{10.1090/S0002-9947-1964-0161372-1}.
+
+\bibitem[Pavlov(2017)]{Pavlov2017Forbidden}
+Ronnie Pavlov.
+\newblock Answer to ``{Subshifts} of finite type of guaranteed positive
+  entropy''.
+\newblock MathOverflow, \url{https://mathoverflow.net/a/284244}, October 2017.
+
+\bibitem[Pavlov(2022)]{Pavlov2022}
+Ronnie Pavlov.
+\newblock On subshifts with slow forbidden word growth.
+\newblock \emph{Ergodic Theory and Dynamical Systems}, 42\penalty0
+  (4):\penalty0 1487--1516, 2022.
+\newblock \doi{10.1017/etds.2020.138}.
+
+\bibitem[Quas(2017)]{Quas2017}
+Anthony Quas.
+\newblock Answer to ``{Subshifts} of finite type of guaranteed positive
+  entropy''.
+\newblock MathOverflow, \url{https://mathoverflow.net/a/269568}, May 2017.
+
+\bibitem[Ramsey(2024)]{Ramsey2024MultiWord}
+Nick Ramsey.
+\newblock Entropy bounds for multi-word perturbations of subshifts.
+\newblock \emph{Ergodic Theory and Dynamical Systems}, 44\penalty0
+  (2):\penalty0 665--673, 2024.
+\newblock \doi{10.1017/etds.2023.19}.
+
+\bibitem[Rosenfeld(2025)]{Rosenfeld2025Entropy}
+Matthieu Rosenfeld.
+\newblock Finding lower bounds on the growth and entropy of subshifts over
+  countable groups.
+\newblock \emph{Groups, Geometry, and Dynamics}, 19\penalty0 (3):\penalty0
+  989--1011, 2025.
+\newblock \doi{10.4171/GGD/871}.
+
+\bibitem[Saker and Higgins(2002)]{SakerHiggins2002}
+Christopher~J. Saker and Peter~M. Higgins.
+\newblock Unavoidable sets of words of uniform length.
+\newblock \emph{Information and Computation}, 173\penalty0 (2):\penalty0
+  222--226, 2002.
+\newblock \doi{10.1006/inco.2001.3123}.
+
+\bibitem[Sch{\"u}tzenberger(1964)]{Schutzenberger1964}
+M.~P. Sch{\"u}tzenberger.
+\newblock On the synchronizing properties of certain prefix codes.
+\newblock \emph{Information and Control}, 7\penalty0 (1):\penalty0 23--36,
+  1964.
+\newblock \doi{10.1016/S0019-9958(64)90232-3}.
+
+\bibitem[Shaw and Yu(2022)]{ShawYu2022}
+Jim Shaw and Yun~William Yu.
+\newblock Theory of local {$k$}-mer selection with applications to long-read
+  alignment.
+\newblock \emph{Bioinformatics}, 38\penalty0 (20):\penalty0 4659--4669, 2022.
+\newblock \doi{10.1093/bioinformatics/btab790}.
+
+\bibitem[Xu et~al.(2007)Xu, Wu, Huang, and Yang]{XuWuHuangYang2007Kautz}
+Jun-Ming Xu, Ye-Zhou Wu, Jia Huang, and Chao Yang.
+\newblock Feedback numbers of {Kautz} digraphs.
+\newblock \emph{Discrete Mathematics}, 307\penalty0 (13):\penalty0 1589--1599,
+  2007.
+\newblock \doi{10.1016/j.disc.2006.09.010}.
+
+\bibitem[Xu et~al.(2014)Xu, Yin, Zhang, and Huang]{XuYinZhangHuang2014}
+Xirong Xu, Chun Yin, Sijia Zhang, and Yazhen Huang.
+\newblock Improved feedback vertex sets in {Kautz} digraphs {$K(d,n)$}.
+\newblock In \emph{2014 Tenth International Conference on Computational
+  Intelligence and Security}, pages 161--165. IEEE, 2014.
+\newblock \doi{10.1109/CIS.2014.79}.
+
+\bibitem[Zheng et~al.(2021)Zheng, Kingsford, and
+  Mar{\c{c}}ais]{ZhengKingsfordMarcais2021}
+Hongyu Zheng, Carl Kingsford, and Guillaume Mar{\c{c}}ais.
+\newblock Lower density selection schemes via small universal hitting sets with
+  short remaining path length.
+\newblock \emph{Journal of Computational Biology}, 28\penalty0 (4):\penalty0
+  395--409, 2021.
+\newblock \doi{10.1089/cmb.2020.0432}.
+
+\end{thebibliography}

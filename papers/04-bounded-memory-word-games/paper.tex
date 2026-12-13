@@ -1,0 +1,982 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{placeins}
+\usepackage{xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=teal!65!black,urlcolor=blue!55!black,pdftitle={Finite-horizon, bounded-memory, and biased unavoidable sets in alternating word games},pdfauthor={Lin Kevin Qi}]{hyperref}
+
+\numberwithin{equation}{section}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\theoremstyle{definition}
+\newtheorem{problem}[theorem]{Open Problem}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\A}{\mathrm{A}}
+\newcommand{\B}{\mathrm{B}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\suf}{\mathrm{suf}}
+\newcommand{\LP}{\mathrm{LP}}
+\newcommand{\Ind}[1]{\mathbf{1}_{\{#1\}}}
+
+\setlist[enumerate]{topsep=4pt,itemsep=2pt,parsep=0pt}
+\setlist[itemize]{topsep=4pt,itemsep=2pt,parsep=0pt}
+
+\title{Finite-horizon, bounded-memory, and biased unavoidable sets in alternating word games}
+\author{Lin Kevin Qi}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A forcer and an avoider alternately append letters from a $q$-letter alphabet until a target factor appears; we determine how finite deadlines, bounded memory, and biased turn ratios alter the minimum forcing set size. For finite deadlines, we prove the exact two-window starter separation, linear-horizon agreement with passive universal hitting sets, and a strict improvement over passive optima at length~$4$. For bounded memory, we prove a quadratic state barrier, universal periodicity of active dual-alignment subgraphs with a three-state ternary matching counterexample, exact one-state and binary two-state optima at all lengths, and delay-exponential bounds for delay-$d$ suffix rules. For biased turn ratios, we establish a prefix-simplification dichotomy, exact short-word Zimin thresholds, large-alphabet convergence to the necklace count, and a mixed-length avoidance criterion. In unrestricted alternating play, we also establish four structural and rational linear-programming obstructions.
+\end{abstract}
+
+\medskip
+\noindent\textbf{2020 Mathematics Subject Classification:} Primary 05A05, 68R15; Secondary 91A46, 05C20.\\
+\noindent\textbf{Keywords:} combinatorics on words, unavoidable sets, universal hitting sets, alternating word games, finite-state transducers, biased positional games.
+
+% ============================================================================
+\section{Introduction and game model}\label{sec:intro}
+% ============================================================================
+
+Let $\Sigma = \{0, 1, \dots, q - 1\}$ be an alphabet of size $q \ge 2$. In the alternating word game for a target set $F \subseteq \Sigma^n$, a \emph{forcer} $\A$ and an \emph{avoider} $\B$ take turns appending single letters from $\Sigma$ to a shared word, stopping upon the first occurrence of a factor in $F$. Player $\A$ wins if some factor in $F$ eventually appears, and $m_q(n)$ denotes the minimum size of a target set $F \subseteq \Sigma^n$ for which $\A$ has a winning strategy from both starters. For example, at binary length $n = 4$, the unrestricted minimum is $m_2(4) = 2$, attained by $F = \{0110, 1010\}$ when $\A$ replies $1 - x$ to each bit $x$ played by $\B$. Yet requiring a hit within the first five moves raises the exact minimum to $4$ from both starters and to $3$ from either starter alone (Theorem~\ref{thm:two-window}).
+
+This game is the adversarial two-player analogue of classical unavoidable sets. A set $D \subseteq \Sigma^k$ is \emph{unavoidable} if every infinite word in $\Sigma^\omega$ contains a factor in $D$. Throughout this paper, the de Bruijn digraph $B_q(k)$ is indexed by arc length: its vertex set is $\Sigma^{k-1}$, and each word $x_1\cdots x_k \in \Sigma^k$ labels a directed arc from $x_1\cdots x_{k-1}$ to $x_2\cdots x_k$, with loops included. Thus $D \subseteq \Sigma^k$ is unavoidable if and only if it is a directed feedback arc set of $B_q(k)$ \cite{deBruijn1946Cycles}. Golomb conjectured \cite{Golomb1967} and Mykkeltveit proved \cite{Mykkeltveit1972} that the minimum size of an unavoidable set of length-$k$ words equals the necklace count
+\begin{equation}\label{eq:burnside}
+  N_q(k) \;:=\; \frac{1}{k}\sum_{d \mid k} \varphi(d)\, q^{k/d} \;\sim\; \frac{q^k}{k} \qquad (q \text{ fixed},\; k \to \infty).
+\end{equation}
+Later word-combinatorial treatments were given by Saker and Higgins \cite{SakerHiggins2002,HigginsSaker2006} and by Champarnaud, Hansel, and Perrin \cite{ChamparnaudHanselPerrin2004}. In bioinformatics and sequence sketching, finite-horizon \emph{universal hitting sets} $U_q(k, t)$, defined as minimum subsets $D \subseteq \Sigma^k$ intersecting every $t$-letter word, extend unavoidable sets to bounded windows \cite{Orenstein2017,MarcaisDeBlasioKingsford2018,ZhengKingsfordMarcais2021}.
+
+In combinatorics on words, the alternating word game sits alongside positional games \cite{ErdosSelfridge1973,Beck2008,HefetzKrivelevichStojakovicSzabo2014}, nonrepetitive word games \cite{Pegden2011,GrytczukKozikMicek2013,Rosenfeld2024,RosenfeldShen2025}, subshift games \cite{SaloTorma2014,MarcusTorma2020}, and game-theoretic de Bruijn constructions \cite{AmramRubinSvorayWeiss2025}. Because the reachability condition is open in $\Sigma^\omega$, the game is determined with pure winning strategies \cite{GaleStewart1953,Kuhn1953}. Write $m_q^{(\A)}(n)$ and $m_q^{(\B)}(n)$ for the single-starter minima in unrestricted strictly alternating ($1 : 1$) play. Without move deadlines, starter order is immaterial: $m_q^{(\A)}(n) = m_q^{(\B)}(n) = m_q(n)$ (Proposition~\ref{prop:biased-ac-reduction}(1); starter equivalence also follows from \cite[Proposition~3.4]{SaloTorma2014}). Moreover, every forcing target set can be reduced without increasing its size to a \emph{prefix-simple} set in which no two words share an $(n - 1)$-letter prefix (Theorem~\ref{thm:biased-prefix-dichotomy}(1)).
+
+We study three constrained variations of this game:
+\begin{enumerate}
+  \item \emph{Finite deadlines ($m_q(n; H)$):} Player $\A$ must force a hit within the first $H$ letters from both starters. The single-starter variants from starter $\A$ or $\B$ alone are denoted $m_q^{(\A)}(n; H)$ and $m_q^{(\B)}(n; H)$.
+  \item \emph{Bounded memory ($m_{q,s}(n)$ and $m_{q,s}(n; H)$):} Player $\A$ is restricted either to a deterministic $s$-state Mealy response transducer $(r, \eta)$ or to a nonlinear finite-window delay-$d$ suffix rule with an adaptive opening. A transducer holds a state $i \in \{0, \dots, s - 1\}$ between $\B$'s moves, replies $r(i, x) \in \Sigma$ upon reading $x \in \Sigma$, and transitions to $\eta(i, x) \in \{0, \dots, s - 1\}$, with a free opening letter when $\A$ starts. Single-starter transducer variants are denoted $m_{q,s}^{(\A)}(n)$ and $m_{q,s}^{(\B)}(n)$.
+  \item \emph{Biased $(r_\A : r_\B)$ turn ratios and mixed-length target sets:} Player $\A$ appends blocks $a^{(t)} \in \Sigma^{r_\A}$ and player $\B$ appends blocks $b^{(t)} \in \Sigma^{r_\B}$ alternately, with round length $R := r_\A + r_\B$. We denote the fixed-length minimum by $m_q(n; r_\A, r_\B)$ and also analyze arbitrary finite or infinite mixed-length target sets $F \subseteq \Sigma^+$.
+\end{enumerate}
+
+Unless noted otherwise, words $w = w_1\cdots w_\ell \in \Sigma^\ell$ are $1$-indexed. We write $w[i..j] := w_i\cdots w_j$ and $\suf_r(w) := w[\ell - r + 1..\ell]$ (empty when $r = 0$). Write $[u]$ for the cyclic necklace class of $u$, $\mathcal{N}_q(k)$ for the set of all length-$k$ cyclic necklaces over $\Sigma$ ($|\mathcal{N}_q(k)| = N_q(k)$), and $\mathrm{int}(u, v) := (u_1, v_1, \dots, u_k, v_k) \in \Sigma^{2k}$ for the interleaved word of $u, v \in \Sigma^k$. For context in Sections~\ref{sec:memory} and~\ref{sec:barriers}, Proposition~\ref{prop:one-state-baseline} establishes the exact one-state ($s = 1$) baselines $m_{q,1}(2k) = N_q(k) - \lfloor q/2 \rfloor$ ($k \ge 2$) and $m_{q,1}^{(\A)}(2k + 1) = m_{q,1}^{(\B)}(2k + 1) = N_q(k)$ ($k \ge 1$). In the unrestricted game, exact finite-state reachability verification (Section~\ref{sec:repro}) yields the small benchmark values $m_2(3) = 2$, $m_2(4) = 2$, $m_2(5) = 3$, $m_2(6) = 3$, $m_2(7) = 4$, $m_2(8) = 5$, $m_2(9) = 6$, $m_2(10) = 7$, and $m_4(4) = 8$.
+
+While Sections~\ref{sec:deadlines}--\ref{sec:biased-mixed} establish sharp thresholds under move deadlines, bounded memory, and large-alphabet biased play, the unrestricted strictly alternating ($1 : 1$) asymptotics over a fixed alphabet remain open. Section~\ref{sec:barriers} complements our constrained results with four unconditional obstructions in unrestricted $1 : 1$ play, showing why standard tree-capacity, product-measure, and bounded-memory linear-programming relaxations stall below $m_q(n)$. All main theorems in Sections~\ref{sec:deadlines} and~\ref{sec:biased-mixed}, together with Theorem~\ref{thm:s-state-barrier}, Proposition~\ref{prop:one-state-baseline}, Theorem~\ref{thm:transducer-periodicity}(1), and Theorem~\ref{thm:delay-d-rooted}, have purely analytical proofs; deterministic finite-range computation enters only in the small benchmark values above, the exhaustive periodic sweeps and small-$k$ base cases of Theorems~\ref{thm:transducer-periodicity}(2) and~\ref{thm:two-state-exact} (summarized in Table~\ref{tab:two-state-map}), Remark~\ref{rem:transducer-counterexample}, and the exact rational linear-programming certificates of Proposition~\ref{prop:barriers}(3)--(4). Table~\ref{tab:overview} maps all main results across Sections~\ref{sec:deadlines}--\ref{sec:barriers}.
+
+\begin{table}[t]
+\centering
+\caption{Summary of main results across finite-horizon, bounded-memory, biased, and unrestricted settings, distinguishing purely analytical theorems from finite-range computer-assisted closures.}
+\label{tab:overview}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{8.2cm} >{\raggedright\arraybackslash}p{3.0cm} @{}}
+\toprule
+Topic & Main statement & Reference \\
+\midrule
+Two-window deadline & $m_q(2k;2k+1) = q^k$ vs.\ single-starter $q^k - 1$ ($k \ge 2$; $m_q^{(\B)}(2;3) = q$) [analytic] & Theorem~\ref{thm:two-window} \\
+Linear \& even deadlines & $0 \le U_q(k,t) - m_q(2k;2t+1) \le \bigl(\sum_{j=0}^h q^j\bigr)^2$ ($t = k + h$); even sharpening; exact $U_q(2,3) = \lceil 3q^2/4 \rceil$ and beating at $H = 6, 7$ [analytic] & Theorem~\ref{thm:linear-deadline}, Prop.~\ref{prop:even-deadline} \\
+Finite-state memory barrier & $U_q(k,t) - m_{q,s}(2k;2t+1) \le \lfloor qs^2/2 \rfloor$ and $m_{q,s}(2k) \ge N_q(k) - \lfloor qs^2/2 \rfloor$ [analytic] & Theorem~\ref{thm:s-state-barrier} \\
+Exact $1$-state baselines & $m_{q,1}(2k) = N_q(k) - \lfloor q/2 \rfloor$ ($k \ge 2$) and $m_{q,1}(2k+1) = N_q(k)$ ($k \ge 1$) for all $q \ge 2$ [analytic] & Prop.~\ref{prop:one-state-baseline} \\
+Universal transducer periodicity & Active-subgraph period $L(M)$ for all $(q, s)$ [analytic]; steady-state maxima $3$ at $(3,2)$ and $4$ at $(2,3)$ [finite sweep + periodicity]; $(3,3)$ counterexample & Theorem~\ref{thm:transducer-periodicity}, Remark~\ref{rem:transducer-counterexample} \\
+Exact $2$-state binary optima & $m_{2,2}(2k) = N_2(k) - 1$ ($k \ge 2$) and $m_{2,2}(2k+1) = N_2(k)$ ($k \ge 1$) [base/mod-$840$ sweep + all-$k$ analytic closure] & Lemma~\ref{lem:necklace-growth}, Theorem~\ref{thm:two-state-exact}, Table~\ref{tab:two-state-map} \\
+Rooted delay-$d$ rules & Rooted lower bounds $\sim \frac{q^{d+1}}{q+1}N_q(k)$ (even) and $\sim \frac{q^{d+1}}{2}N_q(k)$ (odd) with adaptive openings [analytic] & Theorem~\ref{thm:delay-d-rooted} \\
+Biased $(r_\A : r_\B)$ \& Zimin $k = 1$ & Prefix-simplification dichotomy ($r_\B = 1$ vs.\ $r_\B \ge 2$); exact $m_q(r_\A+1; r_\A,1) = q - r_\A$ ($q \ge 2 r_\A$) and $m_q(r_\A+1; r_\A,1) = 1 \iff r_\A \ge 2^{q-1} - 1$ [analytic] & Prop.~\ref{prop:biased-ac-reduction}, Thms.~\ref{thm:biased-prefix-dichotomy}--\ref{thm:biased-bracket}, Lemma~\ref{lem:zimin-border}, Thm.~\ref{thm:biased-k1-zimin} \\
+Biased $(r_\A : 1)$ large-$q$ limit & Iterated bound $A_q^{(r_\A)}(k) \le m_q(kR; r_\A, 1)$ ($B = r_\A^2$), giving $m_q(kR+s; r_\A, 1)/N_q(k) \to 1$ ($0 \le s \le r_\A$) [analytic] & Lemma~\ref{lem:de-bruijn-fas}, Theorem~\ref{thm:biased-iterated-limit} \\
+Mixed-length avoidance & Survival-tree Kraft--Rosenfeld criterion for arbitrary finite or infinite $(r_\A : 1)$ target sets [analytic] & Theorem~\ref{thm:kraft-rosenfeld} \\
+Unrestricted $1 : 1$ barriers & Tree capacity \& product measure [analytic]; exact rational LP duals/primals \& $k = 6$ witness [rational certificates] & Prop.~\ref{prop:barriers}, Table~\ref{tab:lp-barriers} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+\section{Finite deadlines and passive universal hitting sets}\label{sec:deadlines}
+% ============================================================================
+
+While starter order vanishes without a move deadline, imposing a tight deadline separates the two starters and sharply increases the minimum target-set size.
+
+\subsection{The complete two-window deadline theorem}
+
+A play of length $2k + 1$ contains exactly two windows of length $2k$.
+
+\begin{theorem}[Complete two-window deadline theorem]\label{thm:two-window}
+For every $q \ge 2$ and every $k \ge 1$,
+\begin{equation}\label{eq:two-window}
+  m_q(2k; 2k+1) \;=\; q^k,
+  \qquad
+  m_q^{(\A)}(2k; 2k+1) \;=\; q^k - 1,
+  \qquad
+  m_q^{(\B)}(2k; 2k+1) \;=\;
+  \begin{cases}
+    q, & k = 1, \\
+    q^k - 1, & k \ge 2.
+  \end{cases}
+\end{equation}
+In particular, at $k = 1$ we have $m_q^{(\A)}(2; 3) = q - 1 < q = m_q^{(\B)}(2; 3) = m_q(2; 3)$, whereas for every $k \ge 2$, both single-starter optima equal $q^k - 1$, yet simultaneous both-starter forcing strictly requires $q^k$ words.
+\end{theorem}
+
+\begin{proof}
+Fixing $a \in \Sigma$, the $q^k$-word target set $\{\mathrm{int}(a^k, v) : v \in \Sigma^k\}$ wins within $2k + 1$ moves from either starter when $\A$ always plays $a$, hitting Window~$1$ from $\A$-start and Window~$2$ from $\B$-start. Hence $m_q(2k; 2k + 1) \le q^k$, and at $k = 1$ we also have $m_q^{(\B)}(2; 3) \le q$ via $\{\mathrm{int}(x, 0) : x \in \Sigma\}$. For $\A$-start alone, choose distinct $0, 1 \in \Sigma$ and use $\{\mathrm{int}(0^k, v) : v \in \Sigma^k \setminus \{0^k\}\}$ of size $q^k - 1$: player $\A$ plays $0$ for its first $k$ moves, hitting Window~$1$ unless $\B$'s stream is $0^k$, in which case $\A$ plays $1$ on move $2k + 1$ to produce Window~$2 = \mathrm{int}(0^k, 0^{k-1}1) \in F$.
+
+\emph{Upper bound for $\B$-start ($k \ge 2$).}
+Define
+\[
+  F_{\B} \;:=\; \bigl\{\mathrm{int}(x, 0^k) : x \in \Sigma^k,\; x[2..k] \neq 0^{k-1}\bigr\}
+                \;\cup\; \bigl\{\mathrm{int}(0^{k-1}1,\, 0^{k-1} y) : y \in \Sigma\bigr\}.
+\]
+The first set has size $q^k - q$ and the second has size $q$. Because $k \ge 2$, the word $\mathrm{int}(0^{k-1}1, 0^k) = 0^{2k-2}10$ belongs to both sets (with $x = 0^{k-1}1$ and $y = 0$), so $|F_{\B}| = (q^k - q) + q - 1 = q^k - 1$. From $\B$-start on play $b_1 a_1 \cdots b_k a_k b_{k+1}$, player $\A$ replies $a_1 = \dots = a_{k-1} = 0$. After $b_k$, player $\A$ plays $a_k = 1$ if $b[2..k] = 0^{k-1}$, hitting Window~$2 = \mathrm{int}(0^{k-1}1, 0^{k-1} b_{k+1})$ for every $b_{k+1} \in \Sigma$, and plays $a_k = 0$ otherwise, hitting Window~$1 = \mathrm{int}(b, 0^k)$.
+
+\emph{Lower bound for $\B$-start (all $k \ge 1$).}
+Fix any winning target set $F \subseteq \Sigma^{2k}$ and deterministic $\B$-start winning strategy. For $x \in \Sigma^k$, let $T(x) = (T_1(x), \dots, T_k(x)) \in \Sigma^k$ be $\A$'s first $k$ replies to $x$, so $T_j(x)$ depends only on $x[1..j]$. Partition $\Sigma^k = W_1 \sqcup W_2$, where $x \in W_1$ if $\mathrm{int}(x, T(x)) \in F$ and $x \in W_2$ otherwise (so Window~$2$ hits for every $y \in \Sigma$: $\mathrm{int}(T(x), x[2..k]y) \in F$). Setting $F_1 := \{\mathrm{int}(x, T(x)) : x \in W_1\}$ and $F_2 := \{\mathrm{int}(T(x), x[2..k]y) : x \in W_2,\, y \in \Sigma\}$, we have $F \supseteq F_1 \cup F_2$ and $|F_1| = |W_1|$.
+
+Put $S_2 := \{x[2..k] : x \in W_2\} \subseteq \Sigma^{k-1}$ ($\Sigma^0 = \{\eps\}$ when $k = 1$). For each $s \in S_2$, define $c(s) := |\{x \in W_2 : x[2..k] = s\}| \in \{1, \dots, q\}$, $U(s) := \{T(x) : x \in W_2,\, x[2..k] = s\}$, and $M(s) := |U(s)| \ge 1$. Because $\mathrm{int}(u, sy)$ uniquely determines $(u, s, y)$, we have $|F_2| = \sum_{s \in S_2} q M(s)$. For each pair $(s, u)$ with $u \in U(s)$, membership $\mathrm{int}(u, sy) \in F_1$ holds if and only if $u \in W_1$ and $T(u) = sy$, which pins $y$ uniquely. Setting $I(s, u) := \Ind{\exists y \in \Sigma : \mathrm{int}(u, sy) \in F_1} \in \{0, 1\}$ gives $|F_1 \cap F_2| = \sum_{s \in S_2} \sum_{u \in U(s)} I(s, u)$. Using $|W_1| + \sum_{s \in S_2} c(s) = q^k$, we obtain
+\begin{align*}
+  |F| &\;\ge\; |F_1| + |F_2| - |F_1 \cap F_2| \;=\; |W_1| + \sum_{s \in S_2} \sum_{u \in U(s)} \bigl(q - I(s, u)\bigr) \\
+      &\;=\; q^k + \sum_{s \in S_2} \left(\sum_{u \in U(s)} \bigl(q - I(s, u)\bigr) - c(s)\right).
+\end{align*}
+Every summand is non-negative except when $M(s) = 1$ (say $U(s) = \{u(s)\}$), $c(s) = q$, and $I(s, u(s)) = 1$, in which case the summand equals $-1$; call such $s \in S_2$ \emph{bad}. A bad suffix satisfies three properties: (i)~$M(s) = 1$ with $U(s) = \{u(s)\}$; (ii)~$c(s) = q$, so $T(b, s) = u(s)$ for every $b \in \Sigma$; and (iii)~$u(s) \in W_1$ with $T(u(s))[1..k-1] = s$. At $k = 1$, $c(\eps) = q$ forces $W_2 = \Sigma$ and $W_1 = \emptyset$, contradicting~(iii), so no bad suffixes exist and $|F| \ge q$.
+
+At $k \ge 2$, suppose $s, s' \in S_2$ are both bad, with $u := u(s)$ and $u' := u(s')$. Picking any $b \in \Sigma$, property~(ii) and sequential dependence of $T_1$ give $u_1 = T_1(b, s) = T_1(b) = T_1(b, s') = u'_1$. Inductively for $j = 1, \dots, k - 1$: given $u[1..j] = u'[1..j]$, property~(iii) and sequential dependence of $T_j$ give $s_j = T_j(u[1..j]) = T_j(u'[1..j]) = s'_j$. If $j < k - 1$, property~(ii) and sequential dependence of $T_{j+1}$ then give $u_{j+1} = T_{j+1}(b, s[1..j]) = T_{j+1}(b, s'[1..j]) = u'_{j+1}$. At $j = k - 1$ we obtain $s = s'$. Hence at most one bad suffix exists, proving $|F| \ge q^k - 1$.
+
+\emph{Lower bound for $\A$-start and simultaneous both-starter separation.}
+Now suppose $F \subseteq \Sigma^{2k}$ has size $|F| \le q^k - 1$ and forces a hit by move $2k + 1$ from $\A$-start. Extend a deterministic winning strategy from $\A$-start through move $2k + 1$, continuing past any earlier hit. When $\B$ plays $x = x_1\cdots x_k \in \Sigma^k$, the two length-$2k$ windows are $\mathrm{int}(P(x), x)$ and $\mathrm{int}(x, Q(x))$, where $P(x)_i$ depends only on $x_1,\dots,x_{i-1}$ and $Q(x)_i$ depends only on $x_1,\dots,x_i$; in particular, $P(x)_1$ is constant across all $x \in \Sigma^k$. Define
+\[
+  L \;:=\; \bigl\{x \in \Sigma^k : \mathrm{int}(P(x), x) \in F\bigr\}, \qquad R \;:=\; \bigl\{x \in \Sigma^k : \mathrm{int}(x, Q(x)) \in F\bigr\}.
+\]
+Then $L \cup R = \Sigma^k$, and each window map is injective in $x$. Any word $\mathrm{int}(p, v)$ common to both window images satisfies $p = P(v)$ and $v = Q(p)$, which uniquely determines $p_1, v_1, p_2, v_2, \dots, p_k, v_k$ inductively because $P$ and $Q$ depend only on prior moves. Hence the two images share at most one word, so
+\begin{equation}\label{eq:LR-count}
+  q^k \;\le\; |L \cup R| \;\le\; |L| + |R| \;\le\; |F| + 1 \;\le\; q^k.
+\end{equation}
+This immediately implies $|F| \ge q^k - 1$, establishing $m_q^{(\A)}(2k; 2k + 1) = q^k - 1$.
+
+Assume now that the same target set $F$ ($|F| = q^k - 1$) also wins by move $2k + 1$ from $\B$-start. Equality throughout \eqref{eq:LR-count} forces $L$ and $R$ to partition $\Sigma^k$, every member of $F$ to take one of the two window forms, and the existence of a unique common word $\mathrm{int}(p, v) \in F$ with $p = P(v) \in R$ and $v = Q(p) \in L$. In particular, both $L$ and $R$ are nonempty.
+
+Extend a winning $\B$-start strategy through move $2k + 1$, and write $T(x) \in \Sigma^k$ for $\A$'s replies to $\B$'s first $k$ moves $x = x_1\cdots x_k$. If $\B$'s final move is $y \in \Sigma$, the two windows are $\mathrm{int}(x, T(x))$ and $\mathrm{int}(T(x), s)$, where $s := x_2\cdots x_k y$. Suppose $\mathrm{int}(x, T(x)) \notin F$. Then $\mathrm{int}(T(x), s) \in F$ for every $y \in \Sigma$. At most one choice of $y$ can satisfy $s = Q(T(x))$; for any other $y \in \Sigma$, membership in $F$ forces $T(x) = P(s)$. Because $P(s)$ does not depend on the final coordinate $y$ of $s$, the identity $T(x) = P(s)$ holds for \emph{every} $y \in \Sigma$, putting every de Bruijn out-neighbor $x_2\cdots x_k y$ of $x$ into $L$.
+
+Consider the directed de Bruijn graph $B_q(k + 1)$ on vertex set $\Sigma^k$ (arcs $x \to x_2\cdots x_k y$), which is strongly connected. Because $L$ and $R$ are nonempty, some arc leaves $L$ to $R$. At its tail $e \in L$, the contrapositive of the preceding paragraph forces the first $\B$-start window $\mathrm{int}(e, T(e))$ to lie in $F$. Since $e \notin R$, this requires $e = P(T(e))$. By sequential dependence of $P$ and $T$, the coordinates $e_1, T(e)_1, \dots, e_k, T(e)_k$ are uniquely determined, so \emph{every} arc from $L$ to $R$ leaves the single vertex $e \in L$. Set $z := T(e) \in L$, so $P(z) = e$. Because $p = P(v) \in R$ and $e = P(z) \in L$ are distinct, $v$ and $z$ are distinct elements of $L$, and both $p$ and $e$ share the common opening letter $P(\cdot)_1$. In particular, $L \setminus \{e\} \neq \emptyset$, and every directed walk starting in $L \setminus \{e\}$ and avoiding $e$ must remain in $L$.
+
+We reach a contradiction by exhibiting a directed walk in $B_q(k + 1) \setminus \{e\}$ from $L \setminus \{e\}$ to $p \in R$:
+\begin{itemize}
+  \item \emph{Case 1: Some letter $c \in \Sigma$ differs from both $e_1$ and $e_k$.} Starting from any vertex in $L \setminus \{e\}$, append $c^k$ and then $p$. Every proper intermediate vertex in the first phase ends in $c \neq e_k$, and every proper intermediate vertex in the second phase begins with $c \neq e_1$; hence the walk avoids $e$ and reaches $p \in R$. This settles $q \ge 3$, $k = 1$, and binary $e$ with $e_1 = e_k$.
+  \item \emph{Case 2: $q = 2$, $k \ge 2$, and $e_1 \neq e_k$.} Relabel $\Sigma = \{0, 1\}$ so that $e_1 = 0$ and $e_k = 1$. Any vertex other than $e$ reaches $0^k$ by appending $0^k$ (all intermediate vertices end in $0 \neq e_k$), and $1^k$ reaches any vertex other than $e$ by appending it (all intermediate vertices begin with $1 \neq e_1$).
+  \begin{itemize}
+    \item If $e$ is not of the form $0^a 1^b$ ($a, b \ge 1$), appending $1^k$ from $0^k$ avoids $e$, giving $L \setminus \{e\} \to 0^k \to 1^k \to p$.
+    \item If $e = 0^a 1^b$ with $a, b \ge 2$, appending $10\,1^k$ from $0^k$ avoids $e$, again reaching $p$.
+    \item If $e = 0 1^{k-1}$, walk from $L \setminus \{e\}$ to $0^k$ and then append $p$. Because $p_1 = e_1 = 0$, every proper intermediate vertex from $0^k$ to $p$ begins with $00$, avoiding $e = 0 1^{k-1}$.
+    \item Finally, suppose $e = 0^{k-1} 1$ with $k \ge 3$ ($k = 2$ is $01 = 0 1^{k-1}$, already covered). Every vertex outside $\{e, 0^k, 1 0^{k-1}\}$ avoids $e$ when appending $1^k$ and then $p$, forcing $L \subseteq \{e, 0^k, 1 0^{k-1}\}$. Take $r := 0 1^{k-1} \neq e$; its out-neighbor $1^k$ lies in $R$, so the first $\B$-start window $\mathrm{int}(r, T(r))$ must lie in $F$. Since $r \neq e$ cannot solve $x = P(T(x))$, we must have $T(r) = Q(r)$. Because $e, r, p$ all begin with $0$ and $T_1, Q_1$ depend only on the first move,
+    \[
+      z_1 \;=\; T(e)_1 \;=\; T(r)_1 \;=\; Q(r)_1 \;=\; Q(p)_1 \;=\; v_1.
+    \]
+    Any two words in $\{0^{k-1}1, 0^k, 10^{k-1}\}$ sharing their first letter agree in their first $k - 1$ coordinates. Hence $z[1..k-1] = v[1..k-1]$, which forces $P(z) = P(v)$ because $P$ depends only on the first $k - 1$ coordinates, contradicting $P(z) = e \in L$ and $P(v) = p \in R$. \qedhere
+  \end{itemize}
+\end{itemize}
+\end{proof}
+
+As a finite check of Theorem~\ref{thm:two-window}, at $(q, k) = (2, 2)$ ($n = 4$, deadline $5$), among all $\binom{16}{3} = 560$ three-word binary target sets, exactly $92$ win from $\A$-start, $4$ win from $\B$-start (such as $\{0101, 1100, 1101\}$), and $0$ win from both starters.
+
+\subsection{Linear-range agreement and even deadlines}
+
+For longer odd deadlines $2t + 1$ ($t = k + h$, $h \ge 0$), $m_q(2k; 2t + 1)$ closely tracks the passive universal hitting set minimum $U_q(k, t)$ \cite{Orenstein2017,ZhengKingsfordMarcais2021}.
+
+\begin{theorem}[Linear-deadline agreement with passive universal hitting sets]\label{thm:linear-deadline}
+Write $t = k + h$ ($h \ge 0$) and $R_h := \sum_{j=0}^h q^j$. For every $q \ge 2$ and $k \ge 1$,
+\begin{equation}\label{eq:linear-deadline}
+  0 \;\le\; U_q(k, t) - m_q(2k; 2t+1) \;\le\; R_h^2.
+\end{equation}
+In particular, for fixed $q \ge 2$ and any fixed $\delta \in (0, 1/2)$, the ratio $m_q(2k; 2t + 1) / U_q(k, t)$ converges to $1$ uniformly over $0 \le h \le (\frac{1}{2} - \delta)k$ as $k \to \infty$.
+\end{theorem}
+
+\begin{proof}
+For the upper bound $m_q(2k; 2t + 1) \le U_q(k, t)$, take a minimum passive set $D \subseteq \Sigma^k$ meeting every word in $\Sigma^t$, fix $a \in \Sigma$, and intersperse $a$ after every symbol of each $u \in D$. Always playing $a$ fits $t$ complete $\B$-move and $\A$-reply pairs within $2t + 1$ letters from either starter.
+
+For the lower bound, fix a winning target set $F \subseteq \Sigma^{2k}$ and extend a deterministic $\A$-start winning strategy through move $2t + 1$, producing plays $a_0 x_1 a_1 \cdots x_t a_t$ for each $\B$-stream $x = x_1\cdots x_t \in \Sigma^t$. Let $P \subseteq \Sigma^k$ collect the $\B$-letter projections of every target $w \in F$ in each alignment in which $w$ actually occurs on some such play. Every $x \in \Sigma^t$ contains a factor in $P$, so $U_q(k, t) \le |P|$.
+
+Each length-$2k$ window starts at either $a_j$ or $x_{j+1}$ for some $0 \le j \le h$. Suppose a single word $w \in F$ occurs in both alignments, possibly on two different plays. Fix the two $\B$-move prefixes of length $j \le h$ preceding those windows; there are at most $R_h$ choices for each prefix. The prefix before the $\A$-first window fixes its opening letter $w_1 = a_j$. Feeding $w_1$ into the $\B$-first play determines $\A$'s reply $w_2$, which fed back into the $\A$-first play determines $w_3$, and iterating determines the entire word $w$ uniquely from the ordered pair of histories. Hence at most $R_h^2$ words of $F$ occur in both alignments, while every remaining word contributes at most one element to $P$, giving $U_q(k, t) \le |P| \le |F| + R_h^2$.
+
+Finally, each $k$-word appears as a factor of at most $(h + 1) q^{t-k}$ words in $\Sigma^t$, so $U_q(k, t) \ge q^k / (h + 1)$. Consequently,
+\[
+  0 \;\le\; 1 - \frac{m_q(2k; 2t+1)}{U_q(k, t)} \;\le\; \frac{(h+1) R_h^2}{q^k} \;=\; O\!\left((h+1) q^{2h - k}\right) \;\longrightarrow\; 0
+\]
+uniformly over $0 \le h \le (\frac{1}{2} - \delta)k$.
+\end{proof}
+
+At even deadlines $2t$ ($t = k + h$, $h \ge 1$), the error term improves by a factor of $q$, and an explicit independent-set construction strictly beats the passive optimum $U_q(2, 3) = \lceil 3q^2 / 4 \rceil$ across all alphabets $q \ge 3$.
+
+\begin{proposition}[Even-deadline refinement, exact $H = 4$, and beating $U_q(2, 3)$]\label{prop:even-deadline}
+Let $q \ge 2$, $k \ge 1$, $h \ge 1$, $t = k + h$, and $R_h := \sum_{j=0}^h q^j$.
+\begin{enumerate}
+  \item \emph{(Shift Lemma.)} For every $n \ge 1$ and $H \ge n$, $m_q(n; H + 1) \le \min\bigl(m_q^{(\A)}(n; H),\, m_q^{(\B)}(n; H)\bigr)$.
+  \item \emph{(Exact three-window $k = 1$ minimum.)} $m_q^{(\A)}(2; 4) = m_q^{(\B)}(2; 4) = m_q(2; 4) = q - 1$ for every $q \ge 2$.
+  \item \emph{(Even-deadline sharpening.)}
+  \begin{equation}\label{eq:even-deadline}
+    m_q(2k; 2t) \;\ge\; m_q^{(\A)}(2k; 2t) \;\ge\; U_q(k, t) - R_h R_{h-1}.
+  \end{equation}
+  In particular, at $h = 1$ ($H = 2k + 2$), $U_q(k, k + 1) - (q + 1) \le m_q^{(\A)}(2k; 2k + 2) \le m_q(2k; 2k + 2) \le q^k - 1$ for all $k \ge 2$.
+  \item \emph{(Exact $U_q(2, 3)$ and strict beating at $H = 6, 7$.)} For every $q \ge 2$, $U_q(2, 3) = \lceil 3q^2 / 4 \rceil$. Moreover, for every $q \ge 3$,
+  \begin{equation}\label{eq:beat-Uq23}
+    \left\lceil \frac{3q^2}{4} \right\rceil - (q + 1)
+    \;\le\; m_q^{(\A)}(4; 6)
+    \;\le\; \left\lceil \frac{3q^2}{4} \right\rceil - 1,
+    \qquad
+    m_q(4; 7) \;\le\; \left\lceil \frac{3q^2}{4} \right\rceil - 1 \;<\; U_q(2, 3).
+  \end{equation}
+  More generally, whenever the loopless underlying graph $B_q^\circ(k+1)$ on $\Sigma^k \setminus \{c^k : c \in \Sigma\}$ admits a maximum independent set $I$ avoiding all in-neighbors $(c, z^{k-1})$ ($c \neq z$) of $z^k$ and missing some out-neighbor $z^{k-1}d$ ($d \neq z$), both $m_q^{(\A)}(2k; 2k + 2)$ and $m_q(2k; 2k + 3)$ are at most $U_q(k, k + 1) - 1$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) If $F$ wins from $\A$-start within $H$ moves, then from $\B$-start at deadline $H + 1$, player $\A$ ignores $\B$'s opening move and plays the $\A$-start strategy on moves $2, \dots, H + 1$. The symmetric argument applies from $\A$-start.
+
+(2) Theorem~\ref{thm:two-window} gives $m_q^{(\A)}(2; 3) = q - 1$, so the Shift Lemma yields $m_q(2; 4) \le q - 1$. For the matching lower bound $m_q^{(\A)}(2; 4), m_q^{(\B)}(2; 4) \ge m_q(2) \ge q - 1$, view any target set $F \subseteq \Sigma^2$ as a directed arc set on $\Sigma$ and let $D_0 \subseteq \Sigma$ be the set of vertices of out-degree~$0$. Suppose first that no single vertex $y \in \Sigma$ has arcs $yd \in F$ to every $d \in D_0$. Then $\B$ avoids $F$ indefinitely (from either starter, opening in $D_0$ if $\B$ moves first) by replying to every $\A$-move $v$ with some $d \in D_0$ satisfying $vd \notin F$; because vertices in $D_0$ have out-degree~$0$, neither $vd$ nor $\A$'s subsequent reply hits $F$. Otherwise either $D_0 = \emptyset$ (so $|F| \ge q$), or some $y \notin D_0$ supplies $|D_0|$ arcs to $D_0$ while each vertex in $\Sigma \setminus (D_0 \cup \{y\})$ supplies at least one outgoing arc, giving $|F| \ge |D_0| + (q - |D_0| - 1) = q - 1$.
+
+(3) Run the proof of Theorem~\ref{thm:linear-deadline} on $\A$-start at even deadline $2t$: the play $a_0 x_1 a_1 \cdots x_{t-1} a_{t-1} x_t$ has length $2t$. An $\A$-first length-$2k$ window starting at $a_j$ ends at $x_{j+k}$ ($0 \le j \le h$, $R_h$ prefixes), while a $\B$-first window starting at $x_{j+1}$ ends at $a_{j+k}$ ($0 \le j \le h - 1$, $R_{h-1}$ prefixes). Hence at most $R_h R_{h-1}$ words of $F$ occur in both alignments, giving $U_q(k, t) \le |P| \le |F| + R_h R_{h-1}$. At $h = 1$ ($k \ge 2$), $m_q(2k; 2k + 2) \le q^k - 1$ follows from Theorem~\ref{thm:two-window} and the Shift Lemma.
+
+(4) A passive hitting set $D \subseteq \Sigma^k$ intersects every $(k + 1)$-word if and only if $I := \Sigma^k \setminus D$ omits all constant words $c^k$ and contains no directed arc of $B_q(k + 1)$, i.e., $I$ is an independent set of $B_q^\circ(k + 1)$; hence $U_q(k, k + 1) = q^k - \alpha(B_q^\circ(k + 1))$. At $k = 2$, vertices of $B_q^\circ(3)$ are ordered pairs $(a, b)$ ($a \neq b$) with $(a, b)$ adjacent to $(b, c)$ for all $c \neq b$. Thus $I$ is independent if and only if its left- and right-projections $L := \{a : \exists b,\, (a,b) \in I\}$ and $R := \{b : \exists a,\, (a,b) \in I\}$ are disjoint. This gives $|I| \le |L| \cdot |R| \le \lceil q/2 \rceil \lfloor q/2 \rfloor = \lfloor q^2/4 \rfloor$, attained by $I = L \times R$ with $|L| = \lceil q/2 \rceil$ and $|R| = \lfloor q/2 \rfloor$; therefore $U_q(2, 3) = \lceil 3q^2/4 \rceil$.
+
+Given a maximum independent set $I$ of $B_q^\circ(k + 1)$ avoiding all in-neighbors $(c, z^{k-1})$ ($c \neq z$) of $z^k$ and missing $z^{k-1}d$ ($d \neq z$), set $D := \Sigma^k \setminus I$ ($|D| = U_q(k, k + 1)$) and define $F := \{\mathrm{int}(z^k, u) : u \in D \setminus \{z^k\}\}$ ($|F| = U_q(k, k + 1) - 1$). From $\A$-start at deadline $2k + 2$, player $\A$ plays $a_0 = \dots = a_{k-1} = z$:
+\begin{itemize}
+  \item if $u = (b_1, \dots, b_k) \in D \setminus \{z^k\}$, Window~$1$ ($a_0 b_1 \cdots a_{k-1} b_k$) is $\mathrm{int}(z^k, u) \in F$;
+  \item if $u \in I$, player $\A$ plays $a_k = z$, so for every $b_{k+1} \in \Sigma$, $u' = (b_2, \dots, b_{k+1})$ is an out-neighbor of $u \in I$ in $B_q(k + 1)$, forcing $u' \notin I$ and $u' \neq z^k$, whence $u' \in D \setminus \{z^k\}$ and Window~$3$ is $\mathrm{int}(z^k, u') \in F$;
+  \item if $u = z^k$, player $\A$ plays $a_k = d$, making Window~$2$ equal $\mathrm{int}(z^k, z^{k-1} d) \in F$.
+\end{itemize}
+Thus $m_q^{(\A)}(2k; 2k + 2) \le U_q(k, k + 1) - 1$, and by the Shift Lemma $m_q(2k; 2k + 3) \le U_q(k, k + 1) - 1$. At $k = 2$ and $q \ge 3$, we have $|L| = \lceil q/2 \rceil \ge 2$ and $|R| = \lfloor q/2 \rfloor \ge 1$; choosing distinct $z, d \in L$ proves \eqref{eq:beat-Uq23}.
+\end{proof}
+
+Exhaustive verification (Section~\ref{sec:repro}) shows that the sufficient condition in Proposition~\ref{prop:even-deadline}(4) is nontrivial: $B_2^\circ(5)$ ($q = 2, k = 4$, $U_2(4, 5) = 10$) has $\alpha = 6$ with only $2$ maximum independent sets, neither satisfying the hypothesis. At the longer threshold $t = 2k$ ($h = k$, deadline $4k + 1$), exact binary enumeration for $k = 1, 2, 3$ yields strategic minima $m_2(2k; 4k + 1) = 1, 2, 4$ versus passive minima $U_2(k, 2k) = 2, 3, 4$, respectively.
+
+% ============================================================================
+\section{Bounded-memory transducers, periodicity, and delay-\texorpdfstring{$d$}{d} rules}\label{sec:memory}
+% ============================================================================
+
+Restricting $\A$ to an $s$-state response transducer $(r, \eta)$ imposes a uniform additive ceiling on the savings below both $U_q(k, t)$ and $N_q(k)$.
+
+\begin{theorem}[Finite-state memory barrier]\label{thm:s-state-barrier}
+For every $q \ge 2$, $s \ge 1$, and $t \ge k \ge 1$,
+\begin{equation}\label{eq:s-state-barrier}
+  0 \;\le\; U_q(k, t) - m_{q, s}(2k; 2t+1) \;\le\; \left\lfloor \frac{q s^2}{2} \right\rfloor,
+  \qquad\text{and}\qquad
+  m_{q, s}(2k) \;\ge\; N_q(k) - \left\lfloor \frac{q s^2}{2} \right\rfloor.
+\end{equation}
+In particular, for fixed $q \ge 2$ and any fixed $\delta > 0$, forcing a hit with $|F| \le (1 - \delta) N_q(k)$ requires $s \ge \sqrt{2 \delta N_q(k) / q} = \Omega(\sqrt{q^k / (qk)})$ memory states.
+\end{theorem}
+
+\begin{proof}
+Fix an $s$-state transducer $(r, \eta)$ and a winning target set $F \subseteq \Sigma^{2k}$, and form the projected set $P \subseteq \Sigma^k$ as in Theorem~\ref{thm:linear-deadline}, collecting all $\B$-letter projections of realized windows over all $\B$-streams of length~$t$ (or all infinite $\B$-streams at an unlimited deadline). Then $|P| \ge U_q(k, t)$ at deadline $2t + 1$, and $|P| \ge N_q(k)$ at an unlimited deadline.
+
+Suppose a word $w = w_1\cdots w_{2k} \in F$ occurs in both alignments. Let $x := w_1$, let $i \in \{0,\dots,s-1\}$ be the state immediately before processing $x$ in the $\B$-first play, and let $j \in \{0,\dots,s-1\}$ be the state immediately after emitting $x$ in the $\A$-first play (allowing $x$ to be $\A$'s free opening letter, in which case $j$ is the transducer's initial state). Then $w_2 = r(i, x)$ and the $\B$-first play transitions to $\eta(i, x)$. Swapping the roles of the two plays maps $z := (x, i, j) \in \Sigma \times \{0,\dots,s-1\}^2$ to
+\begin{equation}\label{eq:pair-map-T}
+  T(x, i, j) \;:=\; \bigl(r(i, x),\, j,\, \eta(i, x)\bigr),
+\end{equation}
+and the successive first coordinates of $z, Tz, \dots, T^{2k-1}z$ recover $w_1, \dots, w_{2k}$.
+
+Let $E_T \subseteq \Sigma^k$ be the set of $k$-words formed by the first coordinates of $(z, T^2 z, \dots, T^{2k-2} z)$ as $z$ ranges over all $q s^2$ triples, so $|E_T| \le q s^2$. Every word $w \in F$ occurring in both alignments has both its $\B$-first projection (starting at $z$) and its $\A$-first projection (starting at $Tz$) inside $E_T$. If $b$ words of $F$ occur in both alignments, they supply at most $\min(2b, |E_T|)$ distinct projections in $P$, while the remaining $|F| - b$ words supply at most $|F| - b$ projections. Therefore,
+\[
+  |P| - |F| \;\le\; \min\bigl(b,\, |E_T| - b\bigr) \;\le\; \left\lfloor \frac{|E_T|}{2} \right\rfloor \;\le\; \left\lfloor \frac{q s^2}{2} \right\rfloor.
+\]
+The constant-reply upper bound $m_{q,s}(2k; 2t + 1) \le U_q(k, t)$ holds already for $s = 1$.
+\end{proof}
+
+\subsection{Exact one-state baselines}
+
+Before analyzing general $s$-state transducers and binary two-state closures, we establish the exact one-state ($s = 1$) baselines across all alphabets and both word parities.
+
+\begin{proposition}[Exact one-state baselines for both parities]\label{prop:one-state-baseline}
+For every alphabet size $q \ge 2$,
+\begin{equation}\label{eq:one-letter-recall}
+\begin{aligned}
+  m_{q,1}(2k) &\;=\; N_q(k) - \lfloor q/2 \rfloor && (k \ge 2), \\
+  m_{q,1}^{(\A)}(2k+1) \;=\; m_{q,1}^{(\B)}(2k+1) &\;=\; m_{q,1}(2k+1) \;=\; N_q(k) && (k \ge 1).
+\end{aligned}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+\emph{Part 1: Even lengths $n = 2k$ ($k \ge 2$).}
+For the upper bound, take a minimum unavoidable set $D \subseteq \Sigma^k$ of size $N_q(k)$, which contains every constant word $c^k$. Fix an involution $f : \Sigma \to \Sigma$ having $\lfloor q/2 \rfloor$ disjoint transposed pairs $\{c, f(c)\}$ with $f(c) \neq c$. Form $D' \subseteq D$ by deleting one constant word $c^k$ from each transposed pair ($|D'| = N_q(k) - \lfloor q/2 \rfloor$), and set $F := \{\mathrm{int}(u, f(u)) : u \in D'\}$, where $f$ acts coordinatewise. Replying $f(x)$ to every $\B$-move $x$ (after an arbitrary opening letter when $\A$ starts) forces a hit: because $B_q(k) \setminus D$ is acyclic and the restored loops $c^k$ sit at distinct vertices $c^{k-1}$ ($k \ge 2$), any infinite $\B$-stream avoiding $D'$ eventually stays on some restored loop $c^k$, producing the shifted factor $\mathrm{int}(f(c)^k, c^k) = \mathrm{int}(f(c)^k, f(f(c))^k) \in F$.
+
+For the lower bound, fix any map $f : \Sigma \to \Sigma$ and evaluate $\B$-start against all $N_q(k)$ periodic streams $u^\infty$ ($[u] \in \mathcal{N}_q(k)$). A $2k$-word $w \in F$ uniquely determines $[u]$ in either alignment. If $w$ hits two distinct $k$-necklaces in opposite alignments, then $w_{2j} = f(w_{2j-1})$ ($1 \le j \le k$), $w_{2j+1} = f(w_{2j})$ ($1 \le j \le k - 1$), and periodicity forces $w_1 = f(w_{2k})$, so $w$ traces a directed cycle of $f$ of length dividing $2k$. An odd cycle yields a single necklace across both parities, while an even cycle yields at most one unordered pair of distinct necklaces regardless of phase. Because cycles of $f$ are vertex-disjoint, $f$ has at most $\lfloor q/2 \rfloor$ even cycles, so $|F| \ge N_q(k) - \lfloor q/2 \rfloor$.
+
+\emph{Part 2: Odd lengths $n = 2k + 1$ ($k \ge 1$).}
+For the upper bound, fix $z \in \Sigma$ and a minimum unavoidable set $D \subseteq \Sigma^k$. Setting $F := \{z u_1 z u_2 \cdots z u_k z : u \in D\}$ and playing $f \equiv z$ forces a hit from both starters, giving $m_{q,1}(2k + 1) \le N_q(k)$.
+
+For $k = 1$, we check $m_q(3) = q = N_q(1)$ directly in unrestricted play. Suppose $F \subseteq \Sigma^3$ forces a hit with $|F| = q - 1$. Its $2$-letter prefixes must force a hit at length~$2$, so by $m_q(2) = q - 1$ (proved in Proposition~\ref{prop:even-deadline}(2)) all $q - 1$ prefixes of $F$ are pairwise distinct. Put $P(s) := \{b \in \Sigma : sb \text{ is a prefix of } F\}$. If $|P(s)| \le q - 2$ for every $s \in \Sigma$, then from $\B$-start player $\B$ opens arbitrarily and, after each $\A$-move $s$ preceded by $r$, avoids both $P(s)$ and the at most one letter completing $rs$ into $F$, surviving indefinitely. Otherwise $|P(x)| = q - 1$ for a unique $x \in \Sigma$, with a unique missing letter $d \in \Sigma \setminus P(x)$. If $d \neq x$, then playing $d$ on every turn avoids $F$; if $d = x$, then replying $x$ whenever $\A$ plays $x$ and avoiding the at most one completion whenever $\A$ plays $s \neq x$ (where $P(s) = \emptyset$) avoids $F$. Thus $m_q^{(\B)}(3) \ge q$, and starter equivalence (Proposition~\ref{prop:biased-ac-reduction}(1) at $r_\A = r_\B = 1$) gives $m_{q,1}^{(\A)}(3) \ge m_q^{(\A)}(3) = q$.
+
+Now fix any $1$-state reply map $f : \Sigma \to \Sigma$ and assume $k \ge 1$ for $\B$-start and $k \ge 2$ for $\A$-start. For any periodic $\B$-stream $z^\infty$, let $W(z) \subseteq \Sigma^{2k+1}$ be the set of $(2k + 1)$-factors of the $\B$-start stream $z_1 f(z_1) z_2 f(z_2) \cdots$, and set $W(\mathcal{S}) := \bigcup_{[z] \in \mathcal{S}} W(z)$.
+
+If $w = w_1\cdots w_{2k+1} \in W(u) \cap W(v)$ for distinct $[u], [v] \in \mathcal{N}_q(k)$, then one alignment is $\B$-first (fixing $[u] = [w_1 w_3 \cdots w_{2k-1}]$ with $w_{2k+1} = w_1$) and the other is $\A$-first (fixing $[v] = [w_2 w_4 \cdots w_{2k}]$ with $w_1 = f(w_{2k})$). Hence $w_1 \to w_2 \to \cdots \to w_{2k} \to w_1$ traces a directed cycle $C$ of $f$ of length $L \mid 2k$. Odd $L$ would force $[u] = [v]$, so $L = 2r$ is even with $r \mid k$ and both $[u], [v]$ use only letters of $C$. Let $C_1, \dots, C_m$ be the pairwise disjoint even cycles of $f$ of lengths $2r_1, \dots, 2r_m$ with $r_j \mid k$. Partition $\mathcal{N}_q(k)$ into $\mathcal{N}(C_j, k) := \{[u] \in \mathcal{N}_q(k) : u \in C_j^k\}$ ($1 \le j \le m$) and $\mathcal{N}_{\mathrm{rest}} := \mathcal{N}_q(k) \setminus \bigsqcup_{j=1}^m \mathcal{N}(C_j, k)$, and set $\mathcal{N}(C_j, k + 1) := \{[z] \in \mathcal{N}_q(k + 1) : z \in C_j^{k+1}\}$.
+
+For any even alphabet size $p = 2r \ge 2$ identified with $\{0, \dots, p - 1\}$, map the lexicographically minimal representative $u$ of each $[u] \in \mathcal{N}_p(k)$ to $[0u] \in \mathcal{N}_p(k + 1)$. This map is injective: $0^k \mapsto 0^{k+1}$; every $0$-free word $u$ maps to a necklace with a single $0$ (recovering $0u$ as its unique rotation starting with $0$); and every mixed minimal representative $u$ starts with a longest cyclic $0$-run of $u$ and ends with a nonzero letter, so prepending $0$ creates a unique strictly longest cyclic $0$-run at the start of $0u$, recovering $u$ uniquely. The image misses all $2r - 1$ constant necklaces $[1^{k+1}], \dots, [(2r - 1)^{k+1}]$. Hence
+\begin{equation}\label{eq:even-necklace-shift}
+  N_{2r}(k + 1) - r \;\ge\; N_{2r}(k) + (2r - 1) - r \;=\; N_{2r}(k) + r - 1 \;\ge\; N_{2r}(k).
+\end{equation}
+
+In $\B$-start, the sets $W(\mathcal{N}_{\mathrm{rest}})$ and $W(\mathcal{N}(C_j, k) \cup \mathcal{N}(C_j, k + 1))$ ($1 \le j \le m$) are pairwise disjoint, since every word in $W(\mathcal{N}_{\mathrm{rest}})$ contains a full period of some $[u] \in \mathcal{N}_{\mathrm{rest}}$ and hence a letter outside every $C_j$. For a forcing target set $F \subseteq \Sigma^{2k+1}$, put $F_{\mathrm{rest}} := F \cap W(\mathcal{N}_{\mathrm{rest}})$ and $F_j := F \cap W(\mathcal{N}(C_j, k + 1))$. No word in $F_{\mathrm{rest}}$ hits two distinct necklaces of $\mathcal{N}_{\mathrm{rest}}$, so $|F_{\mathrm{rest}}| \ge |\mathcal{N}_{\mathrm{rest}}|$. On $\mathcal{N}(C_j, k + 1)$, bijectivity of $f|_{C_j}$ implies that any word hitting two distinct $(k + 1)$-necklaces satisfies $w_{i+1} = f(w_i)$ ($1 \le i \le 2k$) and pairs an even-indexed necklace of $C_j$ with an odd-indexed necklace of $C_j$. The induced bipartite graph has at most $r_j$ vertices per side, so its maximum matching has size at most $r_j$, yielding $|F_j| \ge N_{2r_j}(k + 1) - r_j \ge N_{2r_j}(k)$ by \eqref{eq:even-necklace-shift}. Summing gives $|F| \ge |\mathcal{N}_{\mathrm{rest}}| + \sum_{j=1}^m N_{2r_j}(k) = N_q(k)$.
+
+In $\A$-start ($k \ge 2$) with opening move $a_0 \in \Sigma$, playing a rotation $z'$ of $z^\infty$ adds the single opening window $W_0(z'[1..k]) := (a_0, z'_1, f(z'_1), \dots, z'_k, f(z'_k))$, which uniquely determines $z'[1..k]$, before $W(z)$. Define
+\begin{align*}
+  F_{\mathrm{rest}}^{\mathrm{tot}} &\;:=\; F \cap \bigl(W(\mathcal{N}_{\mathrm{rest}}) \cup \{W_0(u) : [u] \in \mathcal{N}_{\mathrm{rest}}\}\bigr), \\
+  F_j^{\mathrm{tot}} &\;:=\; F \cap \bigl(W(\mathcal{N}(C_j, k) \cup \mathcal{N}(C_j, k+1)) \cup \{W_0(u) : u \in C_j^k\}\bigr).
+\end{align*}
+These sets are pairwise disjoint: $W_0$ is injective, any $W_0(u) \in W(\mathcal{N}(C_j, k) \cup \mathcal{N}(C_j, k + 1))$ uses only letters in $C_j$ (so $u \in C_j^k$), and any $W_0(v) \in W(y)$ with $v \in C_j^k$ and $[y] \in \mathcal{N}_{\mathrm{rest}}$ is impossible in both $\A$-first alignment ($[y] = [v]$) and $\B$-first alignment (which forces $a_0 = f(v_k) \in C_j$ and $y \in C_j^k$). Every $[u] \in \mathcal{N}_{\mathrm{rest}}$ avoiding $F \cap W(\mathcal{N}_{\mathrm{rest}})$ requires $W_0(u) \in F$, and $W_0(u)$ cannot lie in $W(y)$ for any $[y] \in \mathcal{N}_{\mathrm{rest}}$ (which would force either $[y] = [u]$ or an even cycle $C_j$ containing $u$). Hence $|F_{\mathrm{rest}}^{\mathrm{tot}}| \ge |\mathcal{N}_{\mathrm{rest}}|$. For each $j \in \{1, \dots, m\}$:
+\begin{itemize}
+  \item If $a_0 \in C_j$, set $x_0 := f|_{C_j}^{-1}(a_0) \in C_j$. Every $[z] \in \mathcal{N}(C_j, k + 1)$ containing $x_0$ has a rotation $x_0 u$, and playing $(u x_0)^\infty$ from $\A$-start produces $W_0(u) \in W(z)$, so $[z]$ must be hit in steady state by $F_j^{\mathrm{tot}} \cap W(\mathcal{N}(C_j, k + 1))$. Because all double-covering words pair opposite-parity necklaces of $C_j$ while $x_0$ fixes one parity class, no two such necklaces share a word; via the injection $[u] \mapsto [x_0 u]$, $|F_j^{\mathrm{tot}}| \ge N_{2r_j}(k)$.
+  \item If $a_0 \notin C_j$, then $F_{j,\mathrm{st}} := F \cap W(\mathcal{N}(C_j, k) \cup \mathcal{N}(C_j, k + 1))$ and $F_{j,\mathrm{tr}} := F \cap \{W_0(u) : u \in C_j^k\}$ are disjoint. Put $K_j := \{u \in C_j^k : W_0(u) \in F_{j,\mathrm{tr}}\}$ ($|F_{j,\mathrm{tr}}| = |K_j|$). If $K_j \subseteq \{c^k : c \in C_j\}$, then since $k \ge 2$ every non-constant $(k + 1)$-necklace in $\mathcal{N}(C_j, k + 1)$ contains a $k$-factor outside $K_j$ and must be hit by $F_{j,\mathrm{st}}$; this gives $|F_{j,\mathrm{st}}| \ge N_{2r_j}(k + 1) - |K_j| - r_j$ and thus $|F_j^{\mathrm{tot}}| \ge N_{2r_j}(k + 1) - r_j \ge N_{2r_j}(k)$ by \eqref{eq:even-necklace-shift}. Otherwise $K_j$ contains a non-constant $u^* \in C_j^k$. Let $\mathcal{U}_j^{(k)} \subseteq \mathcal{N}(C_j, k)$ be the $k$-necklaces avoiding $F_{j,\mathrm{st}}$. Every $[u] \in \mathcal{U}_j^{(k)}$ has all its rotations in $K_j$, so $|K_j| \ge |\mathcal{U}_j^{(k)}| + 1$. Meanwhile, walking around $C_j$ pairs only a single unordered pair of $k$-necklaces (the even- and odd-indexed $r_j$-cycles repeated $k/r_j$ times), giving $|F_{j,\mathrm{st}}| \ge N_{2r_j}(k) - |\mathcal{U}_j^{(k)}| - 1$ and hence $|F_j^{\mathrm{tot}}| \ge N_{2r_j}(k)$.
+\end{itemize}
+Summing over the disjoint parts yields $|F| \ge |\mathcal{N}_{\mathrm{rest}}| + \sum_{j=1}^m N_{2r_j}(k) = N_q(k)$, proving $m_{q,1}^{(\A)}(2k + 1) = N_q(k)$.
+\end{proof}
+
+\subsection{Universal transducer periodicity}
+
+In Theorem~\ref{thm:transducer-periodicity} and Remark~\ref{rem:transducer-counterexample}, we index periodic word coordinates starting at~$0$, writing $v = (v_0, \dots, v_{k-1})$. For any $s$-state $q$-ary transducer $M = (r, \eta)$ and any finite word $y = y_0\cdots y_{\ell-1} \in \Sigma^\ell$, let $\delta_y : \{0, \dots, s - 1\} \to \{0, \dots, s - 1\}$ denote the composed state-transition map sending $i$ to the state reached after reading $y$ from~$i$, and let $\mathrm{per}(\delta_y)$ denote its periodic image (the set of states lying on a directed cycle of $\delta_y$).
+
+For each length $k \ge 2$, define the \emph{even steady-state period-$k$ dual-alignment graph} $G_{\mathrm{ss}}(M, k)$ on $\mathcal{N}_q(k)$ by joining two distinct necklaces $[u] \neq [v]$ whenever some seed $z = (x, i, j) \in Z := \Sigma \times \{0, \dots, s - 1\}^2$ generates via~\eqref{eq:pair-map-T} a $2k$-word $w^{(z)}_0\cdots w^{(z)}_{2k-1}$ whose even and odd projections $u := (w^{(z)}_0, w^{(z)}_2, \dots, w^{(z)}_{2k-2})$ and $v := (w^{(z)}_1, w^{(z)}_3, \dots, w^{(z)}_{2k-1})$ satisfy:
+\begin{enumerate}
+  \item $i \in \mathrm{per}(\delta_u)$ (so $w^{(z)}_0\cdots w^{(z)}_{2k-1}$ occurs in $\B$-first steady-state alignment on $u^\infty$);
+  \item there exists $j^* \in \mathrm{per}(\delta_v)$ with $\delta_v(j^*) = j$ such that $j' := \delta_{v[0..k-2]}(j^*)$ satisfies $r(j', v_{k-1}) = x$ (so $w^{(z)}_0\cdots w^{(z)}_{2k-1}$ occurs in $\A$-first steady-state alignment on $v^\infty$).
+\end{enumerate}
+Similarly, define the \emph{odd steady-state period-$k$ dual-alignment graph} $G_{\mathrm{ss}}^{\mathrm{odd}}(M, k)$ on $\mathcal{N}_q(k)$ by requiring in addition the length-$(2k + 1)$ boundary match $w^{(z)}_{2k} = w^{(z)}_0$ (so the $(2k + 1)$-word $w^{(z)}_0\cdots w^{(z)}_{2k}$ occurs in both alignments on $u^\infty$ and $v^\infty$). Because $|\mathcal{N}_q(k)| = N_q(k)$ grows exponentially with $k$, almost all vertices of $G_{\mathrm{ss}}(M, k)$ and $G_{\mathrm{ss}}^{\mathrm{odd}}(M, k)$ are isolated. Let $G_{\mathrm{ss}}^{\mathrm{act}}(M, k)$ and $G_{\mathrm{ss}}^{\mathrm{odd,act}}(M, k)$ denote their \emph{active (edge-induced) subgraphs} consisting of all edges and their incident vertices of degree at least~$1$, and write $\mu_{\mathrm{ss}}(M, k)$ and $\mu_{\mathrm{ss}}^{\mathrm{odd}}(M, k)$ for their maximum matching sizes.
+
+\begin{theorem}[Universal active-subgraph periodicity and all-$k \ge 2$ steady-state closures at $(3, 2)$ and $(2, 3)$]\label{thm:transducer-periodicity}
+Fix $q \ge 2$, $s \ge 1$, and an $s$-state $q$-ary transducer $M = (r, \eta)$ with $T$-map \eqref{eq:pair-map-T} on $Z$ ($|Z| = q s^2$). Let $p_{\max}(M)$ be the maximum preperiod of any $z \in Z$ under $T$, put $d_{\max}(M) := \lceil p_{\max}(M)/2 \rceil$, let $\{C_1, \dots, C_m\}$ be the directed cycles of $T$ on $Z$ with half-cycle periods $P_j := |C_j| / \gcd(|C_j|, 2)$ ($1 \le j \le m$), and define
+\begin{gather*}
+  P_{\mathrm{single}}(M) \;:=\; \max_{1 \le j \le m} P_j, \\
+  P_{\mathrm{pair}}(M) \;:=\; \max\Bigl(\{P_j : 1 \le j \le m\} \cup \bigl\{P_a + P_b - \gcd(P_a, P_b) : 1 \le a < b \le m\bigr\}\Bigr),
+\end{gather*}
+$D_s := \mathrm{lcm}(1, 2, \dots, s)$, and
+\begin{equation}\label{eq:transducer-period}
+\begin{gathered}
+  k_0(M) \;:=\; \max\bigl(2,\; 2 d_{\max}(M) + 2 P_{\mathrm{pair}}(M) - 1,\; d_{\max}(M) + (s - 1) P_{\mathrm{single}}(M) + 1\bigr), \\
+  L(M) \;:=\; D_s \cdot \mathrm{lcm}(P_1, \dots, P_m).
+\end{gathered}
+\end{equation}
+\begin{enumerate}
+  \item \emph{(Universal active-subgraph periodicity, all $q \ge 2, s \ge 1$.)} For every $k \ge k_0(M)$, the active subgraphs satisfy $G_{\mathrm{ss}}^{\mathrm{act}}(M, k + L(M)) \cong G_{\mathrm{ss}}^{\mathrm{act}}(M, k)$ and $G_{\mathrm{ss}}^{\mathrm{odd,act}}(M, k + L(M)) \cong G_{\mathrm{ss}}^{\mathrm{odd,act}}(M, k)$ via canonical isomorphisms preserving seed-to-edge incidence indexed by $Z$. Consequently,
+  \[
+    \mu_{\mathrm{ss}}(M, k + L(M)) \;=\; \mu_{\mathrm{ss}}(M, k)
+    \qquad\text{and}\qquad
+    \mu_{\mathrm{ss}}^{\mathrm{odd}}(M, k + L(M)) \;=\; \mu_{\mathrm{ss}}^{\mathrm{odd}}(M, k).
+  \]
+  \item \emph{(Exhaustive all-$k \ge 2$ steady-state closures.)} Exhaustive evaluation over $2 \le k \le k_0(M) + L(M) - 1$ across all transducers, combined with part~(1), certifies:
+  \begin{itemize}
+    \item at $(q, s) = (3, 2)$ ($46{,}656$ machines, $\max L = 60$, $\max(k_0 + L - 1) = 72$): the steady-state maximum is $\max_{M, k \ge 2} \mu_{\mathrm{ss}}(M, k) = 3$ (counts $0\!:\!22{,}678$, $1\!:\!20{,}792$, $2\!:\!2{,}946$, $3\!:\!240$), halving Theorem~\ref{thm:s-state-barrier}'s $\lfloor 3 \cdot 2^2 / 2 \rfloor = 6$;
+    \item at $(q, s) = (2, 3)$ ($46{,}656$ machines, $\max L = 396$, $\max(k_0 + L - 1) = 420$): the steady-state maximum is $\max_{M, k \ge 2} \mu_{\mathrm{ss}}(M, k) = 4$ (counts $0\!:\!24{,}342$, $1\!:\!18{,}888$, $2\!:\!2{,}892$, $3\!:\!450$, $4\!:\!84$), more than halving Theorem~\ref{thm:s-state-barrier}'s $\lfloor 2 \cdot 3^2 / 2 \rfloor = 9$.
+  \end{itemize}
+  Consequently, for every $k \ge 2$, every zero-transient $(3, 2)$-transducer requires $|F| \ge N_3(k) - 3$, and every zero-transient $(2, 3)$-transducer requires $|F| \ge N_2(k) - 4$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For each $z \in Z$, write $w^{(z)}_t := \pi_1(T^t z)$ ($t \ge 0$), split into even/odd sequences $u^{(z)}_m := w^{(z)}_{2m}$ and $v^{(z)}_m := w^{(z)}_{2m+1}$ ($m \ge 0$). Both $u^{(z)}_m$ and $v^{(z)}_m$ are purely periodic with period $P(z) = |C(z)|/\gcd(|C(z)|, 2)$ for all $m \ge d_{\max} := d_{\max}(M)$. Fix $k \ge k_0(M)$ and put $L := L(M)$.
+
+\emph{Step 1 (Transformation-monoid periodicity of steady-state and boundary predicates).}
+Every map $A : \{0, \dots, s - 1\} \to \{0, \dots, s - 1\}$ satisfies $A^{m + D_s} = A^m$ for all $m \ge s - 1$. Writing $k = d_{\max} + q_1 P + r_1$ and $k - 1 = d_{\max} + q_2 P + r_2$ ($0 \le r_1, r_2 < P := P(z)$), the state maps $\delta_{u^{(z)}[0..k-1]}$, $\delta_{v^{(z)}[0..k-1]}$, and $\delta_{v^{(z)}[0..k-2]}$ factor through powers with exponents $q_1 \ge q_2 \ge s - 1$ (since $k \ge d_{\max} + (s - 1) P_{\mathrm{single}} + 1$). Shifting $k \mapsto k + L$ shifts $q_1, q_2$ by $L / P$ (a multiple of $D_s$), leaving all three state maps unchanged. Because $k - 1 \ge d_{\max}$ and $P \mid L$, we also have $v^{(z)}_{k + L - 1} = v^{(z)}_{k - 1}$ and $u^{(z)}_{k + L} = u^{(z)}_k$. Thus both steady-state predicates~(1)--(2) and the odd boundary match $u^{(z)}_k = u^{(z)}_0$ are invariant under $k \mapsto k + L$.
+
+\emph{Step 2 (Two-direction Fine--Wilf invariance of all necklace equalities).}
+Let $a, b \in \{u^{(z)}, v^{(z)} : z \in Z\}$ have tail periods $P_1, P_2$, put $g := \gcd(P_1, P_2)$ (so $P_1 + P_2 - g \le P_{\mathrm{pair}}$), and let $\tilde{a}, \tilde{b}$ be their bi-infinite periodic extensions agreeing with $a, b$ for $m \ge d_{\max}$. We prove $[a[0..k-1]] = [b[0..k-1]] \iff [a[0..k+L-1]] = [b[0..k+L-1]]$.
+\begin{itemize}
+  \item \emph{($\Longrightarrow$).} Suppose $b[m] = a[(m + \sigma) \bmod k]$ for $0 \le m < k$, with $s_0 := k - \sigma$. If $\sigma = 0$, Fine--Wilf on $[d_{\max}, k - 1]$ yields $\tilde{a} = \tilde{b}$ and equality on $[0, k + L - 1]$. Otherwise $1 \le \sigma, s_0 \le k - 1$; the defect-free intervals $[d_{\max}, s_0 - 1]$ and $[s_0 + d_{\max}, k - 1]$ have total length at least $k - 2 d_{\max} \ge 2(P_1 + P_2 - g) - 1$, so at least one has length at least $P_1 + P_2 - g$. Applying Fine--Wilf \cite{FineWilf1965} on that arc extends the shift by $+L$ on the matching interval using $P_1, P_2 \mid L$.
+  \item \emph{($\Longleftarrow$).} Suppose $b[m] = a[(m + \sigma') \bmod (k + L)]$ with $s_0' := k + L - \sigma'$. If $\sigma' = 0$, restrict to $[0, k - 1]$. If $s_0' \le k - d_{\max}$ or $\sigma' \le k - d_{\max}$, contract the long arc by $-L$ using $P_1, P_2 \mid L$. Otherwise both $s_0', \sigma' > k - d_{\max}$, so both defect-free intervals $[d_{\max}, s_0' - 1]$ and $[s_0' + d_{\max}, k + L - 1]$ have length greater than $k - 2 d_{\max} \ge P_1 + P_2 - g$. By Fine--Wilf on both arcs, $\tilde{a}$ and $\tilde{b}$ are purely $g$-periodic with $\tilde{b}[m] = \tilde{a}[m + \sigma'] = \tilde{a}[m - s_0']$ for all $m \in \mathbb{Z}$. Since $k_0 \ge 2 d_{\max} + 2 P_{\mathrm{pair}} - 1 \ge 2 d_{\max} + 1$, we have $s_0', \sigma' > k - d_{\max} \ge d_{\max} + 1 > d_{\max}$, so every $m \in [0, d_{\max} - 1]$ satisfies $d_{\max} \le m + \sigma' < k + L$ and $d_{\max} \le m + s_0' < k + L$. Hence $b[m] = a[m + \sigma'] = \tilde{a}[m + \sigma'] = \tilde{b}[m]$ and $a[m] = b[m + s_0'] = \tilde{b}[m + s_0'] = \tilde{a}[m]$, giving $a = \tilde{a}$ and $b = \tilde{b}$ everywhere. Moreover, $\tilde{a}[m + \sigma'] = \tilde{a}[m - s_0']$ makes $\tilde{a}$ $(k + L)$-periodic and hence $k$-periodic (since $g \mid L$). Setting $\sigma := \sigma' \bmod g \in [0, g - 1] \subseteq [0, k - 1]$ (as $g \le P_{\mathrm{pair}} \le k$) yields $b[m] = \tilde{a}[m + \sigma] = a[(m + \sigma) \bmod k]$ for all $0 \le m < k$.
+\end{itemize}
+
+\emph{Step 3 (Active-subgraph isomorphism and matching invariance).}
+By Steps~1 and~2, the set of active seeds $Z_{\mathrm{act}}(M, k) \subseteq Z$ for $G_{\mathrm{ss}}^{\mathrm{act}}(M, k)$ and the odd active set $Z_{\mathrm{act}}^{\mathrm{odd}}(M, k) \subseteq Z$ for $G_{\mathrm{ss}}^{\mathrm{odd,act}}(M, k)$ are both invariant under $k \mapsto k + L$. Moreover, by Step~2, the correspondence $[a[0..k-1]] \mapsto [a[0..k + L - 1]]$ over $a \in \{u^{(z)}, v^{(z)} : z \in Z_{\mathrm{act}}(M, k)\}$ is a well-defined bijection between the vertex sets of $G_{\mathrm{ss}}^{\mathrm{act}}(M, k)$ and $G_{\mathrm{ss}}^{\mathrm{act}}(M, k + L)$ preserving every seed-indexed edge (and likewise in the odd case). Since removing isolated vertices preserves the maximum matching size, both $\mu_{\mathrm{ss}}(M, k)$ and $\mu_{\mathrm{ss}}^{\mathrm{odd}}(M, k)$ are periodic with period dividing $L(M)$ for all $k \ge k_0(M)$. Part~(2) follows by exhaustive evaluation (Section~\ref{sec:repro}, $473{,}600$ evaluations at $(3, 2)$ and $1{,}168{,}018$ at $(2, 3)$).
+\end{proof}
+
+\begin{remark}[Refutation of $\lfloor(q s^2 + q)/4\rfloor$ at $(q, s) = (3, 3)$]\label{rem:transducer-counterexample}
+Although Theorem~\ref{thm:transducer-periodicity}(2) shows that $\mu_{\mathrm{ss}}(M, k) \le \lfloor(q s^2 + q)/4\rfloor$ holds across all $(3, 2)$- and $(2, 3)$-transducers (giving maxima $3$ and $4$), this bound fails already at $(q, s) = (3, 3)$, where $\lfloor(3 \cdot 3^2 + 3)/4\rfloor = 7$. Define the $3$-state ternary transducer $M_3$ with next-state rows $\eta(0, \cdot) = (1, 1, 1)$, $\eta(1, \cdot) = (0, 2, 2)$, $\eta(2, \cdot) = (2, 0, 0)$ and output rows $r(0, \cdot) = (1, 2, 0)$, $r(1, \cdot) = (0, 0, 1)$, $r(2, \cdot) = (2, 1, 2)$ on inputs $(0, 1, 2)$. Iterating $T(x, i, j) = (r(i, x), j, \eta(i, x))$ from the eight seeds $(2,0,1)$, $(2,1,2)$, $(0,0,1)$, $(0,2,2)$, $(0,2,0)$, $(1,0,1)$, $(1,1,0)$, and $(2,1,0)$ yields eight $42$-step orbits whose $21$-letter projections $(u, v)$, shortened by one letter on $u^m, v^m$, form a matching of $8$ disjoint necklace pairs in $G_{\mathrm{ss}}^{\mathrm{act}}(M_3, k)$ for every $k = 21m - 1$ ($m \ge 1$). Replacing each letter $a \in \{0, 1, 2\}$ by $c$ copies $(a, h)$ lifts this to $\mu_{\mathrm{ss}} \ge 8c > \lfloor 30c / 4 \rfloor$ for every $(q, s) = (3c, 3)$ ($c \ge 1$). Exact verification of all $8$ shared trajectories and pairwise distinctness of the $16$ necklaces across all $m \ge 1$ is provided in the accompanying verification suite (Section~\ref{sec:repro}).
+\end{remark}
+
+\subsection{Exact two-state binary closures}
+
+At $s = 2$ over the binary alphabet, Theorem~\ref{thm:s-state-barrier} gives $m_{2,2}(2k) \ge N_2(k) - 4$. Combining Proposition~\ref{prop:one-state-baseline} and Theorem~\ref{thm:transducer-periodicity}(1) with all-$k$ analytical closures for the exceptional families, we collapse the entire additive slack and prove that two memory states confer zero advantage over one-letter replies at \emph{every} binary length, even and odd.
+
+\begin{lemma}[Binary necklace growth bounds]\label{lem:necklace-growth}
+We have $N_2(k + 1) \ge N_2(k) + 4$ for all $k \ge 5$, $N_2(k + 1) \ge N_2(k) + 6$ for all $k \ge 6$, and $N_2(k + 1) \ge N_2(k) + 10$ for all $k \ge 7$.
+\end{lemma}
+
+\begin{proof}
+As in the proof of Proposition~\ref{prop:one-state-baseline}, mapping the lexicographically minimal representative $u$ of each binary $k$-necklace $[u]$ to $[0u] \in \mathcal{N}_2(k + 1)$ is injective. Its image consists exclusively of $[0^{k+1}]$, $[0 1^k]$, and mixed $(k + 1)$-necklaces possessing a unique longest cyclic $0$-run of length at least~$2$. Direct evaluation gives $N_2(6) - N_2(5) = 14 - 8 = 6$ and $N_2(7) - N_2(6) = 20 - 14 = 6$. For every $k \ge 7$ ($m := k + 1 \ge 8$), the six $(k + 1)$-necklaces
+\[
+  1^m,\quad 0101^{m-3},\quad 01101^{m-4},\quad 010101^{m-5},\quad 001001^{m-5},\quad 0011001^{m-6}
+\]
+are pairwise distinct and lie outside the image of $[u] \mapsto [0u]$, proving the $+4$ and $+6$ bounds.
+
+For $+10$, direct evaluation gives $N_2(8) - N_2(7) = 16$ and $N_2(9) - N_2(8) = 24$. For $k \ge 9$, Burnside's lemma \eqref{eq:burnside} gives $N_2(k + 1) \ge \frac{2^{k+1}}{k+1}$ and $N_2(k) < \frac{2^k}{k} + 2^{k/2}$, whence $N_2(k + 1) - N_2(k) > g(k) - 2^{k/2}$ with $g(k) := \frac{(k - 1) 2^k}{k(k + 1)}$. At $k = 9$, $g(9) = \frac{2048}{45} > 45$ while $2^{9/2} < 23$, giving $g(9) - 2^{9/2} > 22 > 10$. For $k \ge 9$, $\frac{g(k+1)}{g(k)} = \frac{2k^2}{(k-1)(k+2)} > \frac{9}{5} > \sqrt{2}$, so $g(k) - 2^{k/2}$ increases strictly and stays above~$10$.
+\end{proof}
+
+\begin{theorem}[Exact two-state binary optimum for all lengths]\label{thm:two-state-exact}
+For every integer $k \ge 2$ and every integer $k' \ge 1$,
+\begin{equation}\label{eq:m22-exact}
+  m_{2,2}(2k) \;=\; N_2(k) - 1, \qquad\text{and}\qquad m_{2,2}(2k' + 1) \;=\; N_2(k').
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Throughout this proof, words $u = (u_0, \dots, u_{k-1})$ and game rounds $0, 1, \dots$ are $0$-indexed. Upper bounds $m_{2,2}(2k) \le m_{2,1}(2k) = N_2(k) - 1$ ($k \ge 2$) and $m_{2,2}(2k + 1) \le m_{2,1}(2k + 1) = N_2(k)$ ($k \ge 1$) follow from Proposition~\ref{prop:one-state-baseline}. For lower bounds, fix any binary $2$-state transducer $M = (r, \eta)$ and evaluate the game from $\B$-start with initial state $i_0 = 0$. There are $2^8 = 256$ such transducers, indexed by an integer $\mathrm{code} \in \{0, \dots, 255\}$ in which $(\eta(i, x), r(i, x))$ occupies bits $2(2i + x)$ and $2(2i + x) + 1$ (counting from least significant bit~$0$) for $(i, x) \in \{0, 1\}^2$.
+
+Partition all $256$ machines into four disjoint structural classes according to $\eta$:
+\begin{enumerate}
+  \item \emph{One-state reachable ($64$ machines: $\eta(0,0) = \eta(0,1) = 0$).} State~$1$ is unreachable from $i_0 = 0$, so Proposition~\ref{prop:one-state-baseline} gives $|F| \ge N_2(k) - 1$ (even) and $|F| \ge N_2(k)$ (odd).
+  \item \emph{Sink-$1$ ($48$ machines: $\eta(1,0) = \eta(1,1) = 1$, and $\eta(0,b) = 1$ for some $b \in \{0,1\}$).} Write $r_1(x) := r(1, x)$ and $\bar{b} := 1 - b$.
+  \item \emph{Reset-to-$0$ ($48$ machines: $\eta(1,0) = \eta(1,1) = 0$, not in Class~1).} Every steady-state cycle on any $u^\infty$ visits state~$0$, so rotating $u$ realizes all $N_2(k)$ steady-state cycles from $i_0 = 0$ with zero transient.
+  \item \emph{Mixed ($96$ machines: $\eta(1, x_0) = 1$, $\eta(1, \bar{x}_0) = 0$ for a unique $x_0 \in \{0,1\}$, not in Class~1).} Every necklace $[u] \neq [x_0^k]$ contains $\bar{x}_0$, and since $\eta(1, \bar{x}_0) = 0$, no steady-state cycle on $u^\infty$ can remain in state~$1$; hence every steady-state cycle visits state~$0$, and rotating $u$ to start at a state-$0$ position on its steady-state cycle runs from $i_0 = 0$ with zero transient. Only $[x_0^k]$ can exhibit a transient, and only when $\eta(0, x_0) = 1$ and $a := r(0, x_0) \neq r_1 := r(1, x_0)$.
+\end{enumerate}
+
+\medskip\noindent\textbf{Part I: Even lengths $n = 2k$ ($k \ge 2$).}
+For $k \in \{2, 3\}$, exact integer linear programming over periodic streams of periods $k$ and $k + 1$ (Section~\ref{sec:repro}) verifies $|F| \ge N_2(k) - 1$ ($2$ and $3$, respectively) across all $256$ machines, matching the unrestricted values $m_2(4) = 2$ and $m_2(6) = 3$. Assume henceforth that $k \ge 4$.
+
+\emph{Class 2 (Sink-$1$, $48$ machines).}
+\begin{itemize}
+  \item \emph{Subcase 2a: $r(0, b) = r_1(b)$ for some $b$ with $\eta(0, b) = 1$.} Every $k$-necklace $[u] \neq [\bar{b}^k]$ contains $b$; rotating $u$ to start with $b$, the periodic stream $u^\infty$ agrees identically with the $1$-state machine $r_1$ from round~$0$ onward. The only pair of distinct $k$-necklaces that can share a $2k$-word under $r_1$ is $\{0^k, 1^k\}$ (when $r_1 = \mathrm{flip}$). Because $\bar{b}^k$ is excluded, no word in $F$ covers two of these $N_2(k) - 1$ necklaces, forcing $|F| \ge N_2(k) - 1$.
+  \item \emph{Subcase 2b: $a := r(0, b) \neq r_1(b)$.} Assume for contradiction that $|F| \le N_2(k) - 2$. Partition $F = F_1 \sqcup F_0$, where $F_1$ consists of words occurring on steady-state $r_1$-cycles of period-$k$ streams and $t := |F_0|$. Let $U$ be the set of $k$-necklaces whose steady-state $r_1$-cycles avoid $F_1$, with $m := |U|$ and $c := |U \cap \{0^k, 1^k\}|$. Since at most $\{0^k, 1^k\}$ can share a word in $F_1$ (only when $r_1 = \mathrm{flip}$ and $c = 0$), we always have $2m - c \ge 2t + 2$.
+
+  For any rotation $\tilde{u}$ of any $[u] \in U$, playing $b \cdot \tilde{u}^\infty$ enters state~$1$ after round~$0$ and follows the $F$-free $r_1$-cycle of $\tilde{u}^\infty$, so any hit must occur in the first two windows:
+  \begin{align*}
+    W_1(\tilde{u}) &\;:=\; \bigl(b, a, \tilde{u}_0, r_1(\tilde{u}_0), \dots, \tilde{u}_{k-2}, r_1(\tilde{u}_{k-2})\bigr), \\
+    W_2(\tilde{u}) &\;:=\; \bigl(a, \tilde{u}_0, r_1(\tilde{u}_0), \dots, r_1(\tilde{u}_{k-2}), \tilde{u}_{k-1}\bigr).
+  \end{align*}
+  If $r_1 \in \{\mathrm{id}, \mathrm{flip}\}$ is bijective, select $2m - c \ge 2t + 2$ test streams $b \cdot \tilde{u}^\infty$ by taking one rotation ending in~$0$ and one ending in~$1$ for each non-constant $[u] \in U$, plus the unique rotation for each constant in $U$. Direct coordinate checking rules out $W_1(\tilde{u}), W_2(\tilde{u}) \in F_1$ universally. Each $w \in F_0$ matches $W_1(\tilde{u})$ for at most $2$ rotations and $W_2(\tilde{v})$ for at most~$1$, matching both only for the single word $bb(\bar{b}b)^{k-1}$ when $r_1 = \mathrm{flip}$ (hitting at most $3$ streams). Hence $F_0$ hits at most $2t + 1 < 2m - c$ streams, a contradiction.
+
+  If $r_1$ is constant (by symmetry, $r_1 \equiv 0$, so $a = 1$), then $m \ge t + 2$. Form $2m - 2|U \cap \{0^k\}| - |U \cap \{1^k\}| \ge 2t + 1$ test streams by taking two rotations for each non-constant $[u] \in U$, taking $1^k$ if in $U$, and omitting $0^k$. Because $0^k$ is omitted, $W_2(\tilde{u}) \notin F_1$, the sole candidate $W_1(0^{k-1}1) = 010^{2k-2}$ ($b = 0$) already lies on the steady-state cycle of $[0^{k-1}1] \in U$, and the sole overlap word $110^{2k-2}$ ($b = 1$) loses $0^k$ from its $W_1$-preimage. This leaves at most $2t < 2t + 1$ hits, a contradiction.
+\end{itemize}
+
+\emph{Classes 3 and 4: Modulo-$840$ reduction via Theorem~\ref{thm:transducer-periodicity}(1) ($144$ machines).}
+For any binary $2$-state machine, $|Z| = 8$, so each $T$-orbit has preperiod at most~$7$ ($d_{\max} \le 4$) and half-cycle period $P_j \in \{1, 2, 3, 4, 5, 7\}$, with $P_{\mathrm{pair}} \le 7$ and $D_2 = 2$. By Theorem~\ref{thm:transducer-periodicity}(1), $k_0(M) \le 21$ and $L(M) \mid \mathrm{lcm}(2, 4, 6, 8, 10, 14) = 840$, so both $\mu_{\mathrm{ss}}(M, k)$ and $\mu_{\mathrm{ss}}^{\mathrm{odd}}(M, k)$ are periodic in $k$ with period dividing $840$ for all $k \ge 21$.
+
+Exhaustive evaluation (Section~\ref{sec:repro}) over all $144$ machines of Classes~3 and~4 and all $k \in \{2, \dots, 860\}$, extended to all $k \ge 2$ by Theorem~\ref{thm:transducer-periodicity}(1), proves that \emph{only $8$ exceptional machines} can ever satisfy $\mu_{\mathrm{ss}}(M, k) \ge 2$:
+\begin{itemize}
+  \item \emph{Six period-$2$ clock machines} ($\eta(0, x) = 1$, $\eta(1, x) = 0$; $\mu_{\mathrm{ss}} \ge 2$ only at odd $k \ge 3$): Class~I ($2$ machines $\{45, 135\}$ with reply maps $\{\mathrm{id}, \mathrm{flip}\}$) and Class~II ($4$ machines $\{7, 37, 47, 167\}$ with reply maps $\{\mathrm{flip}, \mathrm{const}\}$).
+  \item \emph{Two $1$-step delayed flip machines} ($\mu_{\mathrm{ss}} \ge 2$ only when $3 \mid k$): codes $\{78, 177\}$, given by $(r(i, x), \eta(i, x)) = (1 - i, x)$ and $(i, 1 - x)$, both realizing $a_t = 1 - x_{t-1}$ after round~$0$.
+\end{itemize}
+
+Consider any machine $M$ in Classes~3 and~4 and any $k \ge 4$ with $\mu_{\mathrm{ss}}(M, k) \le 1$: this covers all $136$ non-exceptional machines at all $k \ge 4$, the $6$ clock machines at even $k \ge 4$, and $\{78, 177\}$ at $k \ge 4$ with $3 \nmid k$. Whenever $M$ has zero transient on every $k$-necklace, $\mu_{\mathrm{ss}}(M, k) \le 1$ immediately proves $|F| \ge N_2(k) - 1$. For mixed machines with a $1$-step transient on $x_0^\infty$ ($\eta(0, x_0) = \eta(1, x_0) = 1$, $\eta(1, \bar{x}_0) = 0$, $a := r(0, x_0) \neq r_1 := r(1, x_0)$), the two transient length-$2k$ windows are $w_1 := x_0 a (x_0 r_1)^{k-1}$ and $w_2 := a (x_0 r_1)^{k-1} x_0$. Projecting to $\B$-bits shows that only two steady-state necklaces $[u] \neq [x_0^k]$ can meet $w_1$ or $w_2$: $[\bar{x}_0 x_0^{k-1}]$ (where $\eta(0, x_0) = \eta(1, x_0) = 1$ forces state~$1$ entering $\bar{x}_0$, so $\eta(1, \bar{x}_0) = 0$ resets to state~$0$ and the following $x_0$ emits $a = \bar{x}_0 \neq x_0$, impossible for all $k \ge 3$), or $[x_0 \bar{x}_0^{k-1}]$ (where $k \ge 4$ requires $r(0, x_0) = x_0$, $r(1, x_0) = \bar{x}_0$, and $r(0, \bar{x}_0) = r(1, \bar{x}_0) = x_0$, pinning the exact $4$ machines $\{49, 53, 110, 111\}$). Every other transient mixed machine (including $\{78, 177\}$ when $3 \nmid k$) therefore creates no transient collisions with other $k$-necklaces, so $\mu_{\mathrm{ss}}(M, k) \le 1$ still forces $|F| \ge N_2(k) - 1$. For the $4$ pinned machines $\{49, 53, 110, 111\}$, the modulo-$840$ sweep and Theorem~\ref{thm:transducer-periodicity}(1) show that the sole steady-state pair at every $k \ge 4$ is $\{[0^k], [1^k]\}$; discarding $[x_0^k]$ eliminates both the transient and that sole pair, leaving $N_2(k) - 1$ pairwise disjoint zero-transient period-$k$ streams and immediately forcing $|F| \ge N_2(k) - 1$.
+
+To defeat the $8$ exceptional machines for all $k \ge 5$ analytically on period-$(k + 1)$ streams:
+\begin{enumerate}
+  \item \emph{Six period-$2$ clock machines (odd $k \ge 5$, even $m := k + 1 \ge 6$).} Let $E_2(m)$ count even-shift classes $[u]_{\mathrm{even}}$ of $\{0, 1\}^m$ (orbits under cyclic shift by~$2$); Burnside's lemma gives $E_2(m) \ge 2^{k+2}/(k + 1)$ and $E_2(6) = 24$. Every length-$2k$ window $w = w_0\cdots w_{2k-1}$ on a steady-state cycle $[u]_{\mathrm{even}}$ has one of four alignment types: $(\B, \mathrm{even})$, $(\B, \mathrm{odd})$, $(\A, \mathrm{even})$, or $(\A, \mathrm{odd})$. Each $\B$-type fixes $k = m - 1$ consecutive bits of $u$ (leaving $1$ bit free, covering at most $2$ classes), while each $\A$-type fixes $k = m - 1$ bits plus $w_0 = r_s(u_{\mathrm{miss}})$ (covering at most $1$ class if $r_s$ is bijective and at most $2$ if $r_s$ is constant).
+  \begin{itemize}
+    \item \emph{Class~I ($\{45, 135\}$, up to state-swap $r_0 = \mathrm{id}, r_1 = \mathrm{flip}$).} Here $(\B, \mathrm{even}) \cap (\B, \mathrm{odd}) = \emptyset$ and $(\A, \mathrm{even}) \cap (\A, \mathrm{odd}) = \emptyset$, so every word belongs to at most $2$ types. In each of the $4$ cross-player intersections $(\B, p) \cap (\A, q)$, the alternating reply equations uniquely determine $w_1, \dots, w_{2k-1}$ inductively from $w_0 \in \{0, 1\}$, yielding at most $2$ words per pair ($8$ words total), each covering at most $2 + 1 = 3$ classes (excess $\le 1$ over the baseline~$2$). Thus total multi-type excess is at most $8$.
+    \item \emph{Class~II ($\{7, 37, 47, 167\}$, up to state-swap and bit-complement $r_0 = \mathrm{flip}, r_1 \equiv 0$).} Equating $(\B, \mathrm{even})$ and $(\B, \mathrm{odd})$ forces $w_{2j+1} = 0$ and $1 - w_{2j} = 0$ for all $0 \le j < k$, yielding the single word $(10)^k$, which covers $\{[1^m]_{\mathrm{even}}, [1^k 0]_{\mathrm{even}}, [0 1^k]_{\mathrm{even}}\}$ ($3$ classes, excess~$1$). Equating $(\A, \mathrm{even})$ and $(\A, \mathrm{odd})$ forces $w_0 = 0$ and $(w_{2j+1}, w_{2j+2}) = (1, 0)$ for $0 \le j \le k - 2$, yielding only $(01)^k$ (covering only $\{[1^m]_{\mathrm{even}}, [1^k 0]_{\mathrm{even}}\}$, excess~$0$) and $(01)^{k-1}00$ (covering at most $1 + 2 = 3$ classes, excess~$\le 1$). For $k \ge 5$, none of these three words lies in a third type ($(10)^k$ has $w_0 = w_2 = 1 \neq 0$, violating both $\A$-types; $(01)^k$ and $(01)^{k-1}00$ have $w_1 = w_3 = 1 \neq 0$, violating both $\B$-types), so every multi-type word belongs to exactly two types. Among the $4$ cross-player pairs, the two pairs with $(\A, \mathrm{even})$ yield at most $2$ words each of coverage $\le 2 + 1 = 3$ (excess $\le 2$ each), while the two pairs with $(\A, \mathrm{odd})$ force $w_0 = 0$, yielding at most $1$ word each of coverage $\le 2 + 2 = 4$ (excess $\le 2$ each). Total multi-type excess is at most $1 + 1 + 2 + 2 + 2 + 2 = 10$.
+  \end{itemize}
+  Hence $E_2(k + 1) \le 2|F| + 10$ for every odd $k \ge 5$. At $k = 5$, $\lceil (24 - 10)/2 \rceil = 7 = N_2(5) - 1$; for odd $k \ge 7$, $N_2(k) \le \frac{2^k}{k} + 2^{\lfloor k/3 \rfloor}$ gives
+  \begin{equation}\label{eq:clock-excess-gap}
+    \frac{E_2(k+1) - 10}{2} - N_2(k) \;\ge\; \frac{(k-1)2^k}{k(k+1)} - 2^{\lfloor k/3 \rfloor} - 5 \;>\; 0.
+  \end{equation}
+  \item \emph{Two delayed flip machines ($\{78, 177\}$, $3 \mid k$, $k \ge 6$).} All $N_2(k + 1) - 1$ period-$(k + 1)$ necklaces except the single constant $[c^{k+1}]$ with $\eta(0, c) = 1$ start in steady state from $i_0 = 0$. On any such stream $u^\infty$, a $\B$-first $2k$-window fixes $u_0, \dots, u_{k-1}$ and $w_1 = 1 - u_k$ (pinning $[u]$ uniquely), while an $\A$-first $2k$-window fixes $v_0, \dots, v_{k-1}$ and $w_2 = 1 - v_k$ (pinning $[v]$ uniquely) and must satisfy $w_0 = 1 - v_{k-1} = 1 - w_{2k-1}$. Equating $\B$-first ($w_{2t+1} = 1 - w_{2t-2}$) and $\A$-first ($w_{2t+2} = 1 - w_{2t-1}$) forces $w_{j+3} = 1 - w_j$ for all $0 \le j \le 2k - 4$ (period~$6$, at most $2^3 = 8$ words): $(01)^k, (10)^k$ pair $\{[0^{k+1}], [1^{k+1}]\}$ (one excluded), and when $3 \mid k$ we have $2k \equiv 0 \pmod 6$, so $w_0 = 1 - w_{2k-1} = w_2$ selects only the two words $(000111)^{k/3}$ and $(111000)^{k/3}$ among the $6$ shifts of $(000111)^\infty$. By Lemma~\ref{lem:necklace-growth}, $|F| \ge (N_2(k + 1) - 1) - 2 = N_2(k + 1) - 3 \ge N_2(k) + 1 > N_2(k) - 1$.
+\end{enumerate}
+
+\medskip\noindent\textbf{Part II: Odd lengths $n = 2k + 1$ ($k \ge 1$).}
+For $k \in \{1, \dots, 5\}$, exhaustive verification (Section~\ref{sec:repro}) certifies $|F| \ge N_2(k)$ (including $m_{2,2}(11) = 8 = N_2(5)$) across all $256$ $\B$-start machines via exact periodic hitting-set packing and rooted counterexample-guided abstraction refinement on the reachable automaton ($0$ counterexamples). Assume henceforth that $k \ge 6$.
+
+\emph{Class 2 (Sink-$1$, $48$ machines).}
+\begin{itemize}
+  \item \emph{Subcase 2-bij-a ($14$ machines: $r_1 \in \{\mathrm{id}, \mathrm{flip}\}$, $r(0, b) = r_1(b)$ for some $b$ with $\eta(0, b) = 1$).} Test all $N_2(k + 1) - 1$ period-$(k + 1)$ necklaces except $[\bar{b}^{k+1}]$, rotating each to start with $b$. The sole possible double-covered pair $\{0^{k+1}, 1^{k+1}\}$ contains the excluded $[\bar{b}^{k+1}]$, forcing $|F| \ge N_2(k + 1) - 1 \ge N_2(k)$.
+  \item \emph{Subcase 2-bij-b ($10$ machines: $r_1 \in \{\mathrm{id}, \mathrm{flip}\}$, $a := r(0, b) \neq r_1(b)$ for every $b$ with $\eta(0, b) = 1$).} Fix $b$ with $\eta(0, b) = 1$ and assume $|F| \le N_2(k) - 1$. Partition $F = F_1 \sqcup F_0$, where $F_1$ consists of steady-state $r_1$-cycle words on period-$(k + 1)$ streams and $t := |F_0|$, and let $U \subseteq \mathcal{N}_2(k + 1)$ be the $F_1$-free necklaces ($m := |U|$). By Lemma~\ref{lem:necklace-growth}, $m \ge N_2(k + 1) - |F_1| - 1 \ge t + 4$, so $U' := U \setminus \{[b^{k+1}], [\bar{b}^{k+1}]\}$ satisfies $|U'| \ge t + 2 > t$. Each $[u] \in U'$ has a rotation $\tilde{u}$ ending in $\bar{b}$. Direct coordinate checking shows both transient windows $W_1(\tilde{u}), W_2(\tilde{u})$ of $b \cdot \tilde{u}^\infty$ avoid $F_1$ and never collide across $U'$, so each $w \in F_0$ hits at most $1$ stream of $U'$, yielding at most $t < |U'|$ hits, a contradiction.
+  \item \emph{Subcase 2-const-a ($14$ machines: by symmetry $r_1 \equiv 0$, $r(0, b) = 0$ for some $b$ with $\eta(0, b) = 1$).} All $N_2(k) - 1$ period-$k$ necklaces except $[\bar{b}^k]$ start with $b$ and run identically to $r_1 \equiv 0$. Adjoining $b \cdot \bar{b}^\infty$, whose sole non-steady-state window $b 0 (\bar{b} 0)^{k-1} \bar{b}$ avoids all period-$k$ streams under $r_1 \equiv 0$, gives $N_2(k)$ pairwise disjoint test streams.
+  \item \emph{Subcase 2-const-b ($10$ machines: by symmetry $r_1 \equiv 0$, $r(0, b) = 1$ for every $b$ with $\eta(0, b) = 1$).} Assume $|F| \le N_2(k) - 1$, partition $F = F_1 \sqcup F_0$ ($F_1$ = steady-state period-$k$ words under $r_1 \equiv 0$, $t := |F_0|$), and let $U \subseteq \mathcal{N}_2(k)$ be the $F_1$-free necklaces ($m := |U| \ge t + 1$). Both transient windows of $b \cdot \tilde{u}^\infty$ uniquely recover $\tilde{u}$ and avoid $F_1$ and mutual collisions for $\tilde{u} \neq 0^k$. Unless $U = \{0^k\}$ ($t = 0$) or $U = \{0^k, 1^k\}$ ($t = 1$), distinct rotations of $U \setminus \{0^k\}$ supply at least $t + 1$ streams with at most $1$ hit per $w \in F_0$, a contradiction. In the remaining two cases, the auxiliary stream $b \cdot 1 \cdot 0^\infty$ avoids $F_1$ in steady state, and its three transient windows ($b110^{2k-2}$, $110^{2k-1}$, and $10^{2k}$) avoid $F_1$ (by $r_1 \equiv 0$ and $w_0 \neq w_{2k}$) and contain at most $3$ ones (versus at least $k + 1 \ge 4$ on $b \cdot 1^\infty$), a contradiction.
+\end{itemize}
+
+\emph{Classes 3 and 4: Odd modulo-$840$ sweep, all-$k$ transient analysis, and five exceptional families ($144$ machines).}
+Among these $144$ machines, $36$ are functionally $1$-state ($|F| \ge N_2(k)$ by Proposition~\ref{prop:one-state-baseline}). On the remaining $108$ genuine $2$-state machines, Theorem~\ref{thm:transducer-periodicity}(1) makes $G_{\mathrm{ss}}^{\mathrm{odd,act}}(M, k)$ periodic with period dividing $840$ for all $k \ge 21$. Exhaustive evaluation over $k \in \{4, \dots, 860\}$ (Section~\ref{sec:repro}), extended to all $k \ge 4$ by Theorem~\ref{thm:transducer-periodicity}(1), isolates $68$ zero-pair machines ($\mu_{\mathrm{ss}}^{\mathrm{odd}}(M, k) = 0$ for all $k \ge 4$) and exactly $40$ exceptional machines.
+
+We first settle all $96$ mixed-machine transients on $x_0^\infty$ analytically for every $k \ge 4$. When $\eta(0, x_0) = \eta(1, x_0) = 1$, $\eta(1, \bar{x}_0) = 0$, and $a := r(0, x_0) \neq r_1 := r(1, x_0)$, the two transient length-$(2k + 1)$ windows are $w_1 := x_0 a (x_0 r_1)^{k-1} x_0$ and $w_2 := a (x_0 r_1)^{k-1} x_0 r_1$. For $w_2$, $w_2[0] = a \neq r_1 = w_2[2k]$ rules out $\B$-first alignment on any period-$k$ stream, while $\A$-first alignment projects to the excluded necklace $[x_0^k]$. For $w_1$, $\B$-first alignment projects to $[x_0^k]$ (excluded), and $\A$-first alignment projects to $v := a r_1^{k-1}$ with required outputs $x_0^{k+1}$. If $(a, r_1) = (\bar{x}_0, x_0)$, then on $v^\infty = (\bar{x}_0 x_0^{k-1})^\infty$ the preceding $x_0$ forces state~$1$ entering $\bar{x}_0$, so $\eta(1, \bar{x}_0) = 0$ resets to state~$0$ and the next $x_0$ emits $a = \bar{x}_0 \neq x_0 = w_1[2]$, impossible for all $k \ge 3$. If $(a, r_1) = (x_0, \bar{x}_0)$, then on $v^\infty = (x_0 \bar{x}_0^{k-1})^\infty$ ($k \ge 4$), reading $x_0$ forces state~$1$, the first $\bar{x}_0$ emits $r(1, \bar{x}_0)$ and resets to state~$0$, and the second $\bar{x}_0$ emits $r(0, \bar{x}_0)$; matching $w_1$ therefore requires $r(0, \bar{x}_0) = r(1, \bar{x}_0) = x_0$, which pins the exact $4$ machines $\{49, 53, 110, 111\}$ (all belonging to family~(5) below, with sole steady-state pair $\{0^k, 1^k\}$ for all $k \ge 4$ by the modulo-$840$ sweep). Consequently, none of the $68$ zero-pair machines is pinned by a transient, giving $|F| \ge N_2(k)$ directly for all $68$ machines and all $k \ge 4$.
+
+The $40$ exceptional machines are resolved analytically across five families for all $k \ge 6$:
+\begin{enumerate}
+  \item \emph{$16$ parity-counter machines} ($\eta(i, x) = i \oplus x$ or $i \oplus (1 - x)$): applying bit-complementation $x \mapsto 1 - x$ in the second case, assume $\eta(i, x) = i \oplus x$ (toggling on~$1$; note $\eta(0, 0) = 0$, so all period-$k$ streams are zero-transient from $i_0 = 0$). Since the machine is genuinely $2$-state, $r(0, x^*) \neq r(1, x^*)$ for some $x^* \in \{0, 1\}$. Every primitive mixed even-weight $k$-necklace $[u]$ has $\delta_u = \mathrm{id}$, giving two opposite-state steady-state orbits on $u^\infty$; because $u$ contains~$1$, the state-$0$ orbit visits state~$1$, so rotating $u$ realizes both orbits from $i_0 = 0$ with zero transient. By primitivity, the $k$ displayed input bits of any $(2k + 1)$-window fix the cyclic shift of $u$ uniquely, so the two orbits disagree in output at $x^*$ and are disjoint in same alignment. Across all period-$k$ cycles combined, at most $|Z| = 8$ cross-alignment words exist. Subtracting at most $2$ constant words and fewer than $2^{\lfloor k/2 \rfloor + 1}$ non-primitive words from the $2^{k-1}$ even-weight words gives at least $(2^{k-1} - 2 - 2^{\lfloor k/2 \rfloor + 1})/k \ge 11.75$ (so at least $12 > 8$) extra cycles for every $k \ge 8$, yielding $|F| \ge N_2(k) + 12 - 8 > N_2(k)$ (and $k \in \{6, 7\}$ are certified directly in Section~\ref{sec:repro}).
+  \item \emph{$6$ period-$2$ clock machines} ($\{7, 37, 45, 47, 135, 167\}$): odd $k \ge 7$ follows immediately by $2k$-prefix truncation from~\eqref{eq:clock-excess-gap} in Part~I. For even $k \ge 8$, both shift-parity cycles of any $k$-word $u$ start in steady state from $i_0 = 0$. In both Class~I and Class~II, whenever the counts $c_0(u)$ and $c_1(u)$ of $1$s on even and odd positions of $u$ differ, the two shift-parity cycles have strictly different output Hamming weights per length-$k$ period. Since every length-$(2k + 1)$ window displays a full length-$k$ output period ($W[1], W[3], \dots, W[2k-1]$ in $\B$-first; $W[2], W[4], \dots, W[2k]$ in $\A$-first), the two cycles are disjoint in same alignment. There are $2^k - \binom{k}{k/2}$ words with $c_0(u) \neq c_1(u)$, giving at least $(2^k - \binom{k}{k/2})/k \ge 23.25$ (so at least $24 > 8$) extra cycles for every even $k \ge 8$ versus at most $|Z| = 8$ cross-alignment words (and $k = 6$ is certified directly in Section~\ref{sec:repro}).
+  \item \emph{$2$ delayed-flip machines} (codes $\{78, 177\}$): on the $N_2(k + 1) - 1$ zero-transient period-$(k + 1)$ necklaces (excluding $[c^{k+1}]$ with $\eta(0, c) = 1$), a $\B$-first $(2k + 1)$-window displays all $k + 1$ bits of $[u]$ and requires $w_1 = 1 - w_{2k}$, while an $\A$-first window fixes $v_0, \dots, v_{k-1}$ and $w_2 = 1 - v_k$ (pinning $[v]$) and requires $w_0 = 1 - w_{2k-1}$. As in Part~I, equating alignments forces $w_{j+3} = 1 - w_j$; $(01)^\infty, (10)^\infty$ involve the excluded constant, while the two boundary equations $w_1 = 1 - w_{2k}$ and $w_0 = 1 - w_{2k-1}$ hold for shifts of $(000111)^\infty$ only when $2k \equiv 4 \pmod 6$ ($3 \mid (k + 1)$), pairing solely $\{[(001)^{(k+1)/3}], [(011)^{(k+1)/3}]\}$. Thus the matching size is at most~$1$ for every $k \ge 6$, and Lemma~\ref{lem:necklace-growth} gives $|F| \ge (N_2(k + 1) - 1) - 1 \ge N_2(k) + 4 > N_2(k)$.
+  \item \emph{$4$ bijective-$\{\mathrm{id}, \mathrm{flip}\}$ machines} (codes $\{41, 44, 151, 199\}$): up to state-swap and bit-complement, all four are isomorphic to code~$41$ ($r_0 = \mathrm{id}$, $r_1 = \mathrm{flip}$, $\eta(0, 0) = 1$, $\eta(0, 1) = \eta(1, 0) = \eta(1, 1) = 0$). Every non-constant $(k + 1)$-necklace contains $10$, so its steady-state cycle visits both states $0$ and $1$ and has state period~$1$ (as input~$1$ resets to state~$0$); hence all $N_2(k + 1) - 2$ non-constant $(k + 1)$-necklaces run from $i_0 = 0$ with zero transient in all four machines. A $\B$-first $(2k + 1)$-window displays all $k + 1$ input bits (fixing $[u]$ uniquely). In an $\A$-first window $W$, $r_s(x) = x \oplus s$ reveals every state $s_t = v_t \oplus y_t$ ($0 \le t \le k - 1$), hence $s_k = \eta(s_{k-1}, v_{k-1})$ and $v_k = W[0] \oplus s_k$ (fixing $[v]$ uniquely). Since at most $|Z| = 8$ cross-alignment words exist across all period-$(k + 1)$ cycles, Lemma~\ref{lem:necklace-growth} yields $|F| \ge (N_2(k + 1) - 2) - 8 = N_2(k + 1) - 10 \ge N_2(k)$ for all $k \ge 7$ (and $|F| \ge 17 > 14 = N_2(6)$ is certified at $k = 6$ in Section~\ref{sec:repro}).
+  \item \emph{$12$ $\{\mathrm{flip}, \mathrm{const}\}$ machines} (three $4$-machine orbits under state-swap and bit-complementation): by the modulo-$840$ sweep and Theorem~\ref{thm:transducer-periodicity}(1), all $12$ have $\mu_{\mathrm{ss}}^{\mathrm{odd}}(M, k) \le 1$ for every $k \ge 4$. Because every witness cycle below visits both states $0$ and $1$, it admits a zero-transient rotation from $i_0 = 0$ across the entire $4$-machine orbit; we establish all-$k \ge 5$ disjointness on each canonical representative:
+  \begin{itemize}
+    \item \emph{Class~A ($\{33, 46, 71, 183\}$, canonical code~$33$: $r(1, 0) = 1$, $r = 0$ otherwise; $\eta(0, 0) = 1$, $\eta = 0$ otherwise).} All four machines have zero transient on every period-$k$ necklace. In steady state, code~$33$ outputs~$1$ iff $x_t = 0$ ends an even-length $0$-run after~$1$; in particular, (L1)~every $00$ in an input stream produces at least one output~$1$, and (L2)~whenever $v_t = 1$ or $v_{t-1} = 1$, output is~$0$. Take witness $x = 0^k 1$ (output $y = (01)^{\lfloor k/2 \rfloor} 0^{1 + (k \bmod 2)}$). For any $(2k + 1)$-window $W$ of its steady-state stream $S_A$: in same alignment, deleting one bit of $0^k 1$ either fails $W[0] = W[2k]$, yields $u = 0^k$ (whose alternating output $(01)^\infty$ lacks the consecutive output $00$ at $y_k y_0$), or yields $[u] = [0^{k-1}1]$ (where the output immediately before the unique~$1$ lies in $W$ and flips parity from $\Ind{2 \mid k}$ to $\Ind{2 \mid (k-1)}$). In opposite alignment ($v$ from $y$, output from $x$), the two windows where $x_k = 1$ is omitted or sits at $W[0]$ have all $k$ interior outputs equal to~$0$ while $v$ contains $y_k y_0 = 00$, violating~(L1); in every other window, $x_k = 1$ pairs as output of $y_{k-1}$, violating~(L2) for even $k$ ($y_{k-1} = 1$) and for odd $k$ when $y_{k-2} = 1$ precedes $y_{k-1} = 0$, while the sole remaining odd-$k$ shift starting at $x_{k-1}$ gives $v = 000(10)^{(k-3)/2}$ with outputs $x_0 = x_1 = 0$ on $y_k y_0 = 00$, violating~(L1). Thus $S_A$ is disjoint from all period-$k$ streams, forcing $|F| \ge (N_2(k) + 1) - 1 = N_2(k)$.
+    \item \emph{Class~B ($\{6, 53, 111, 163\}$, canonical code~$6$: $r(0, 0) = 1$, $r = 0$ otherwise; $\eta(0, 1) = 1$, $\eta = 0$ otherwise).} In steady state, code~$6$ outputs~$1$ iff $x_t = 0$ follows an even-length $1$-run; in particular, (M1)~$v_t = 1 \implies r(v)_t = 0$, and (M2)~every $00$ in $v$ outputs~$1$ on its second~$0$. Take witness $x = 1 0 1^{k-2} 0$ (rotation of $010 1^{k-2}$; output $y = 0^{k+1}$ for odd $k$ and $y = 0^k 1$ for even $k$). In same alignment, dropping a~$1$ from $1^{k-2}$ yields $[u] = [10 1^{k-3}0]$ and flips the output on the second~$0$ (which lies in $W$); dropping the isolated~$1$ yields $[u] = [00 1^{k-2}]$, forcing output~$1$ on $x_1 = 0$ (the second~$0$ of $00$ in $[u]$, versus $y_1 = 0$ in $y$) by~(M2); and dropping a~$0$ yields $[u] = [0 1^{k-1}]$, whose single~$0$ outputs $\Ind{2 \nmid k}$ (contradicting $y = 0^{k+1}$ for odd $k$ and the presence of $1$ in $y = 0^k 1$ for even $k$). In opposite alignment: for odd $k$, $v = 0^k$ outputs $1^\infty$ while every length-$k$ factor of $x$ contains~$0$; for even $k$, $\B$-first windows of $S_B$ show all $k + 1$ bits of $x$ (every cyclic linearization of $x$ contains $101$, absent from the outputs $1^\infty$ of $0^\infty$ and $(00 1^{k-2})^\infty$ of $[0^{k-1}1]$), while $\A$-first windows require $y_j = y_{j+k} = 0$ ($1 \le j \le k - 1$), pairing $y_k = 1$ with output $x_0 = 1$ and violating~(M1). Thus $S_B$ is disjoint from every period-$k$ steady-state stream. For the zero-transient machines $\{6, 163\}$ ($\mu_{\mathrm{ss}}^{\mathrm{odd}} \le 1$), adjoining $S_B$ gives $|F| \ge (N_2(k) + 1) - 1 = N_2(k)$; for the pinned mixed machines $\{53, 111\}$, whose sole steady-state pair is $\{[0^k], [1^k]\}$, discarding $[x_0^k]$ leaves $N_2(k) - 1$ pairwise disjoint zero-transient period-$k$ streams, and adjoining $S_B$ yields $N_2(k)$ pairwise disjoint zero-transient streams, forcing $|F| \ge N_2(k)$.
+    \item \emph{Class~C ($\{49, 70, 110, 179\}$, canonical code~$49$: $r(1, 0) = 1$, $r = 0$ otherwise; $\eta(\cdot, 0) = 1$, $\eta(\cdot, 1) = 0$).} In steady state, $r(x)_t = \Ind{x_{t-1} = 0 \land x_t = 0}$; in particular, $(v_t, r_t) = (1, 1)$ is impossible. When $3 \nmid k$, take witness $(001)^\infty$ (interleaved $(000110)^\infty$). Every $(2k + 1)$-window ($2k + 1 \ge 11$) contains $(y_1, x_2) = (1, 1)$, ruling out opposite alignment; in same alignment, because $3 \nmid k$, comparing $u_{k-1} u_0$ (or $u_{k-2} u_{k-1}$) with $(001)^\infty$ always disagrees on the output bit at $u_0$ or $W[0]$. When $k = 3m \ge 6$, replace the single necklace $u^* = [(001)^m]$ by the pair $T_1 := 0(001)^m$ (stream $(00010110(000110)^{m-1})^\infty$, unique defect $0101$) and $T_2 := (001)^m 1$ (stream $((000110)^m 10)^\infty$, unique defect $1010$). Every $(2k + 1)$-window ($2k + 1 \ge 13$) of $S(T_1)$ or $S(T_2)$ contains an interior $(y, x) = (1, 1)$ pair, ruling out opposite alignment. In same alignment, deleting coordinate $w_{j-1}$ from $T_1$ or $T_2$ preserves the boundary outputs $\Ind{w_{j-2} = 0 \land w_{j-1} = 0} = \Ind{w_{j-3} = 0 \land w_{j-2} = 0}$ and $\Ind{w_{j-1} = 0 \land w_j = 0} = \Ind{w_{j-2} = 0 \land w_j = 0}$ (and $w_j = w_{j-1}$ in $\B$-first) only if $w_{j-1}$ lies inside the unique $000$ of $T_1$ or $11$ of $T_2$, yielding solely $[u] = u^*$. Moreover, $0101$ never occurs in $S(T_2)$ and $1010$ never occurs in $S(T_1)$; omitting one bit from the $4$-bit defect yields four $0101$-free windows of $T_1$ and four $1010$-free windows of $T_2$, with $(\text{prefix}_4, \text{suffix}_4)$ lying respectively in
+    \begin{align*}
+      T_1\colon&\quad \bigl\{(1011, 1000),\; (0110, 0000),\; (1100, 0001),\; (1000, 0010)\bigr\}, \\
+      T_2\colon&\quad \bigl\{(0001, 1101),\; (0100, 0001),\; (1000, 0011),\; (0000, 0110)\bigr\},
+    \end{align*}
+    which are pairwise disjoint for every $m \ge 2$. For the zero-transient machines $\{70, 179\}$ ($\mu_{\mathrm{ss}}^{\mathrm{odd}} \le 1$), adjoining $(001)^\infty$ (when $3 \nmid k$) or replacing $u^*$ by $S(T_1)$ and $S(T_2)$ (when $3 \mid k$) yields $N_2(k) + 1$ zero-transient streams with at most one shared pair, forcing $|F| \ge N_2(k)$. For the pinned mixed machines $\{49, 110\}$, whose sole steady-state pair is $\{[0^k], [1^k]\}$, discarding $[x_0^k]$ leaves $N_2(k) - 1$ pairwise disjoint zero-transient period-$k$ streams (retaining the non-constant necklace $u^*$ when $3 \mid k$); adjoining the orbit image of $(001)^\infty$ (when $3 \nmid k$) or replacing $u^*$ by $S(T_1)$ and $S(T_2)$ (when $3 \mid k$) yields $N_2(k)$ pairwise disjoint zero-transient streams, forcing $|F| \ge N_2(k)$. \qedhere
+  \end{itemize}
+\end{enumerate}
+\end{proof}
+
+Table~\ref{tab:two-state-map} summarizes the exact division between finite computer-verified ranges and all-$k$ analytical closures in Theorems~\ref{thm:transducer-periodicity} and~\ref{thm:two-state-exact}.
+
+\begin{table}[htbp]
+\centering
+\caption{Proof-reduction and checked-range map for Theorems~\ref{thm:transducer-periodicity} and~\ref{thm:two-state-exact}, separating exact finite enumerations from all-$k$ analytical proofs.}
+\label{tab:two-state-map}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{3.8cm} >{\raggedright\arraybackslash}p{5.5cm} >{\raggedright\arraybackslash}p{5.8cm} @{}}
+\toprule
+Component / family & Finite computer-verified range & All-$k$ analytical closure \\
+\midrule
+Active-subgraph periodicity (Thm.~\ref{thm:transducer-periodicity}) & $(3,2)$: $46{,}656$ machines, $2 \le k \le 72$; $(2,3)$: $46{,}656$ machines, $2 \le k \le 420$ & Periodicity of $G_{\mathrm{ss}}^{\mathrm{act}}$ and $G_{\mathrm{ss}}^{\mathrm{odd,act}}$ for all $k \ge k_0(M)$ (Thm.~\ref{thm:transducer-periodicity}(1)) \\
+Small-$k$ base cases (Thm.~\ref{thm:two-state-exact}) & All $256$ machines: even $k \in \{2, 3\}$; odd $k \in \{1, \dots, 5\}$ ($m_{2,2}(11) = 8$) & Reduced to $k \ge 4$ (even) and $k \ge 6$ (odd) \\
+Classes~1--2 ($64 + 48$ machines) & Partition counts only (no finite check required beyond base cases) & Prop.~\ref{prop:one-state-baseline} (Class~1); Subcases~2a/2b and 2-bij/2-const (Class~2, all $k \ge 4$ / $k \ge 6$) \\
+Classes~3--4 mod-$840$ sweep ($144$ machines) & Even $k \in \{2, \dots, 860\}$ ($8$ exceptions); odd $k \in \{4, \dots, 860\}$ ($40$ exceptions) & Thm.~\ref{thm:transducer-periodicity}(1) ($k_0 \le 21$, $L \mid 840$) extends the even sweep to all $k \ge 2$ and the odd sweep to all $k \ge 4$ \\
+Mixed transients ($96$ machines) & Sanity-checked on $2 \le k \le 60$ (even) and $5 \le k \le 60$ (odd) & Analytic proof for all $k \ge 4$ pinning only $\{49, 53, 110, 111\}$ \\
+Even exceptions ($6$ clock, $2$ delay) & None required for $k \ge 5$ (sanity-checked: clock $k \in \{5, 7\}$, delay $k \in \{6, 9\}$) & Analytic $E_2(k+1)$ excess $\le 10$ (odd $k \ge 5$) and period-$6$ boundary $w_0 = w_2$ ($3 \mid k$, $k \ge 6$) \\
+Odd exceptions: $16$ parity, $6$ clock, $4$ bij-$\{\mathrm{id},\mathrm{flip}\}$ & Boundary checks: parity $k \in \{6, 7\}$; clock $k = 6$; bij-$\{\mathrm{id},\mathrm{flip}\}$ $k = 6$ & Analytic orbit-splitting / state-recovery bounds for $k \ge 8$ (parity, even clock), odd $k \ge 7$ (clock), and $k \ge 7$ (bij-$\{\mathrm{id},\mathrm{flip}\}$) \\
+Odd exceptions: $12$ $\{\mathrm{flip},\mathrm{const}\}$ & Sanity-checked on $k \in \{5, \dots, 60\}$ & Complete all-$k \ge 5$ analytic proofs for Classes~A, B, and C (including $T_1, T_2$ for $k = 3m \ge 6$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+\FloatBarrier
+
+\subsection{Rooted nonlinear delay-\texorpdfstring{$d$}{d} suffix rules}
+
+Returning to our default $1$-based indexing for rounds $t = 1, 2, \dots$ and strings $y = (y_1, \dots, y_m)$, we next analyze memory rules whose reply depends on a sliding window of $d + 1$ consecutive moves of $\B$.
+
+\begin{theorem}[Full rooted-game bound for nonlinear finite-window delay-$d$ suffix rules]\label{thm:delay-d-rooted}
+Fix $q \ge 2$ and $d \ge 1$, and let $g : \Sigma^{d+1} \to \Sigma$ be any function such that for every $(u_1, \dots, u_d) \in \Sigma^d$, the map $z \mapsto g(z, u_1, \dots, u_d)$ is a bijection on $\Sigma$. Suppose $\A$ plays an arbitrary (possibly adaptive, full-history) strategy during rounds $t = 1, \dots, d$ (plus an arbitrary opening symbol $a_0 \in \Sigma$ in $\A$-start) and thereafter plays $a_t = g(x_{t-d}, \dots, x_t)$ ($t \ge d + 1$). Set $C(q, d) := \frac{q^{d+1} - q}{q - 1} = \sum_{j=1}^d q^j$.
+\begin{enumerate}
+  \item \emph{(Even length $n = 2k$, $1 \le d \le k - 1$.)} Any forcing target set $F \subseteq \Sigma^{2k}$ in the full rooted game satisfies
+  \begin{equation}\label{eq:delay-d-even}
+  \begin{aligned}
+    |F| &\;\ge\; \left\lceil \frac{q^{k+d+1}}{(q+1)\bigl(k + d + 1 + C(q, d)\bigr)} \right\rceil && (\text{$\B$-start}), \\
+    |F| &\;\ge\; \left\lceil \frac{q^{k+d+1}}{(q+1)(k + d + 1) + q^{d+1} + (q+1)C(q, d)} \right\rceil && (\text{$\A$-start}),
+  \end{aligned}
+  \end{equation}
+  both asymptotic to $\frac{q^{d+1}}{q + 1} N_q(k)$ as $k \to \infty$ (exceeding $N_q(k)$ by a factor growing exponentially in the delay~$d$, constant in~$k$ for fixed $q$ and $d$).
+  \item \emph{(Odd length $n = 2k + 1$, $1 \le d \le k$.)} Any forcing target set $F \subseteq \Sigma^{2k+1}$ in the full rooted game satisfies
+  \begin{equation}\label{eq:delay-d-odd}
+  \begin{aligned}
+    |F| &\;\ge\; \left\lceil \frac{q^{k+d+1}}{2\bigl(k + d + 1 + C(q, d)\bigr)} \right\rceil && (\text{$\B$-start}), \\
+    |F| &\;\ge\; \left\lceil \frac{q^{k+d+1}}{2(k + d + 1) + q^{d+1} + 2 C(q, d)} \right\rceil && (\text{$\A$-start}),
+  \end{aligned}
+  \end{equation}
+  both asymptotic to $\frac{q^{d+1}}{2} N_q(k)$ as $k \to \infty$ (again exceeding $N_q(k)$ by a factor growing exponentially in~$d$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Set $m := k + d + 1$ and test $F$ against all $q^m$ ordered strings $y = (y_1, \dots, y_m) \in \Sigma^m$ via the rooted periodic $\B$-stream $x_t := y_{((t-1) \bmod m) + 1}$ ($t \ge 1$). Whenever a window $w \in F$ exhibits a contiguous $\B$-block $(x_\alpha, \dots, x_\beta)$ together with all rule-governed replies $a_j = g(x_{j-d}, \dots, x_j)$ for $j \in \{\gamma, \dots, \alpha + d - 1\}$ with $d + 1 \le \gamma \le \alpha + d - 1 \le \beta$, bijectivity of $g$ in its first coordinate recovers $x_{\alpha-1}, \dots, x_{\gamma - d}$ inductively for $j = \alpha + d - 1, \dots, \gamma$, solely from $w$ and $g$.
+
+(1) \emph{Even length $n = 2k$ ($1 \le d \le k - 1$).} In $\B$-start, a $\B$-first window starting at $x_t$ shows $(x_t, \dots, x_{t+k-1})$ and replies $(a_t, \dots, a_{t+k-1})$, while an $\A$-first window starting at $a_t$ shows $(x_{t+1}, \dots, x_{t+k})$ and replies $(a_t, \dots, a_{t+k-1})$. Since $d \le k - 1$, all rule-governed replies $a_j$ ($j \ge d + 1$) up to $t + d - 1$ (resp.\ $t + d$) lie inside the window. For transient windows ($1 \le t \le d$), backward inversion recovers $(x_1, \dots, x_{t-1})$ in $\B$-first alignment (pinning $(y_1, \dots, y_{k+t-1})$ and leaving at most $q^{d+2-t}$ strings) and recovers $(x_1, \dots, x_t)$ in $\A$-first alignment (pinning $(y_1, \dots, y_{k+t})$ and leaving at most $q^{d+1-t}$ strings), totaling at most $(q + 1) C(q, d)$ strings. For steady-state windows ($t \ge d + 1$), backward inversion recovers a contiguous $\B$-block of length $k + d = m - 1$ in $\B$-first alignment ($m$ phases times $q$ free letters, at most $mq$ strings) and of length $k + d + 1 = m$ in $\A$-first alignment (at most $m$ strings), totaling at most $(q + 1) m$. In $\A$-start, the extra opening window starting at $a_0$ displays $(x_1, \dots, x_k)$, adding at most $q^{d+1}$ strings.
+
+(2) \emph{Odd length $n = 2k + 1$ ($1 \le d \le k$).} In $\B$-start, a $\B$-first window starting at $x_t$ displays $(x_t, \dots, x_{t+k})$ and replies $(a_t, \dots, a_{t+k-1})$, while an $\A$-first window starting at $a_t$ displays $(x_{t+1}, \dots, x_{t+k})$ and replies $(a_t, \dots, a_{t+k})$. Both transient alignments ($1 \le t \le d$) therefore recover $(y_1, \dots, y_{k+t})$, yielding at most $2 C(q, d)$ strings in total, while both steady-state alignments ($t \ge d + 1$) recover a full length-$m$ block, yielding at most $2m$ strings in total. In $\A$-start, the opening window starting at $a_0$ again adds at most $q^{d+1}$ strings.
+\end{proof}
+
+\begin{remark}[Optimality of period $m = k + d + 1$ and crossover thresholds]\label{rem:delay-d-crossovers}
+Any larger period $m > k + d + 1$ strictly weakens \eqref{eq:delay-d-even}--\eqref{eq:delay-d-odd}, so $m = k + d + 1$ is uniquely optimal. Exact crossover thresholds $k_0(q, d)$ above which the full rooted $\B$-start bound strictly exceeds $N_q(k)$ occur rapidly: at $(2, 1)$, $k \ge 13$ (even, $643 > 632$) and $k \ge 7$ (odd, $24 > 20$); at $(2, 2)$, $k \ge 7$ (even) and $k \ge 5$ (odd); at $(3, 1)$, $k \ge 5$ (even) and $k \ge 3$ (odd); and at $(4, 1)$, $k \ge 4$ (even) and $k \ge 1$ (odd).
+\end{remark}
+
+% ============================================================================
+\section{Biased \texorpdfstring{$(r_\A : r_\B)$}{(rA : rB)} turn ratios and mixed-length target sets}\label{sec:biased-mixed}
+% ============================================================================
+
+Having analyzed move deadlines and memory restrictions in strictly alternating play, we now relax the $1 : 1$ turn structure to biased $(r_\A : r_\B)$ block alternation and mixed-length target sets. Fix $r_\A, r_\B \ge 1$ with round length $R := r_\A + r_\B \ge 2$, where $\A$ appends $a^{(t)} \in \Sigma^{r_\A}$ and $\B$ appends $b^{(t)} \in \Sigma^{r_\B}$ alternately from starter $\A$ or $\B$, and consider arbitrary finite or infinite target sets $F \subseteq \Sigma^+$. Write $m_q(n; r_\A, r_\B)$ for the fixed-length minimum and $m_{q,1}(n; r_\A, r_\B)$ when $\A$ replies via a memoryless map $f : \Sigma^{r_\B} \to \Sigma^{r_\A}$.
+
+\subsection{Exact attractors, prefix simplification, and block-necklace brackets}
+
+\begin{proposition}[Biased starter equivalence and exact mixed-length attractors]\label{prop:biased-ac-reduction}
+Fix $q \ge 2$, $r_\A, r_\B \ge 1$, and any nonempty finite target set $F \subseteq \Sigma^+$ (possibly of mixed word lengths) with $L := \max_{w \in F} |w|$.
+\begin{enumerate}
+  \item \emph{(Universal starter equivalence.)} $F$ forces a hit in the $\A$-start $(r_\A : r_\B)$ game if and only if it forces a hit in the $\B$-start $(r_\A : r_\B)$ game; in particular, $m_q^{(\A)}(n; r_\A, r_\B) = m_q^{(\B)}(n; r_\A, r_\B) = m_q(n; r_\A, r_\B)$ for all $n \ge 1$ (with $m_q(n; r_\A, r_\B) = 1$ for $1 \le n \le r_\A$).
+  \item \emph{(Exact Aho--Corasick characterization.)} Let $\mathcal{Q}_F$ be the set of proper prefixes of $F$ with Aho--Corasick transition $\delta : (\mathcal{Q}_F \cup \{\mathrm{HIT}\}) \times \Sigma \to \mathcal{Q}_F \cup \{\mathrm{HIT}\}$ \cite{AhoCorasick1975}, where $\mathrm{HIT}$ is absorbing ($\delta(\mathrm{HIT}, c) := \mathrm{HIT}$ for all $c \in \Sigma$) and $\delta^*$ denotes its extension to $\Sigma^*$. Let $W_\A^{\mathrm{AC}}(F) \subseteq \mathcal{Q}_F$ be the greatest fixed point of
+  \[
+    u \in W \;\Longleftrightarrow\; \forall a \in \Sigma^{r_\A},\; \bigl(\delta^*(u, a) \neq \mathrm{HIT}\bigr) \text{ and } \exists b \in \Sigma^{r_\B} \text{ with } \delta^*(u, ab) \in W.
+  \]
+  Then $F$ forces a hit (from both starters) if and only if $W_\A^{\mathrm{AC}}(F) = \emptyset$.
+  \item \emph{(Exact $(L - 1 - r_\A)$-state reduction.)} If $L \ge r_\A + 1$, let $P_{r_\A}(F) := \{u \in \Sigma^{L-1} : \exists a \in \Sigma^{r_\A} \text{ such that } ua \text{ contains a factor in } F\}$, and let $S(F) \subseteq \Sigma^{L - 1 - r_\A}$ be the greatest fixed point of
+  \[
+    v \in S \;\Longleftrightarrow\; \forall a \in \Sigma^{r_\A},\; \exists b \in \Sigma^{r_\B} \text{ with } \suf_{L-1-r_\A}(vab) \in S,\; \suf_{L-1}(vab) \notin P_{r_\A}(F),
+  \]
+  and no factor of $vab$ ending inside $b$ lies in $F$. Then $F$ forces a hit if and only if $S(F) = \emptyset$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) From an $\A$-start avoiding strategy $\tau_\A$, fix any virtual opening block $a_0 \in \Sigma^{r_\A}$, let $\B$ open with $b_0 := \tau_\A(a_0)$, and thereafter simulate $\tau_\A$ after virtual prefix $a_0$; every resulting $\B$-start play $b_0 a^{(1)} b^{(1)} \cdots$ is a suffix of the $F$-free $\A$-start play $a_0 b_0 a^{(1)} b^{(1)} \cdots$. Conversely, from a $\B$-start avoiding strategy $\tau_\B$, player $\B$ wins from $\A$-start by dropping $\tau_\B$'s opening move $b^* := \tau_\B(\eps)$ and playing $\tau_\B$ after virtual prefix $b^*$. The same two simulations apply verbatim to infinite target sets $F$. If $\min_{w \in F} |w| \le r_\A$, player $\A$ spells a shortest word in $F$ on its first turn.
+
+(2) If $W_\A^{\mathrm{AC}}(F) = \emptyset$, then $\eps \notin W_\A^{\mathrm{AC}}(F)$, so $\A$ wins from $\A$-start (and both starters by~(1)). Conversely, any $u_0 \in W_\A^{\mathrm{AC}}(F)$ supplies an $F$-avoiding $\A$-start $\B$-strategy pretending unobserved prefix $u_0$.
+
+(3) Define $W_\A \subseteq \Sigma^{L-1}$ as the greatest fixed point of $u \in W_\A \iff u \notin P_{r_\A}(F)$ and $\forall a \in \Sigma^{r_\A}, \exists b \in \Sigma^{r_\B}$ with no factor of $uab$ ending inside $b$ belonging to $F$ and $\suf_{L-1}(uab) \in W_\A$; thus $F$ forces a hit if and only if $W_\A = \emptyset$. Every length-$\le L$ factor of $uab$ ending inside $b$ lies inside $\suf_{L-1-r_\A}(u) \cdot ab$, and $\suf_{L-1}(uab) = \suf_{L-1}(\suf_{L-1-r_\A}(u) \cdot ab)$ since $(L - 1 - r_\A) + r_\A + r_\B \ge L$. Thus $U := \{u \in \Sigma^{L-1} \setminus P_{r_\A}(F) : \suf_{L-1-r_\A}(u) \in S(F)\} \subseteq W_\A$ and $\{\suf_{L-1-r_\A}(u) : u \in W_\A\} \subseteq S(F)$. Whenever $S(F) \neq \emptyset$, picking $v \in S(F)$, any $a \in \Sigma^{r_\A}$, and $b \in \Sigma^{r_\B}$ from the definition of $S(F)$ gives $\suf_{L-1}(vab) \in U$, so $U \neq \emptyset$; hence $S(F) = \emptyset \iff W_\A = \emptyset$.
+\end{proof}
+
+\begin{theorem}[Sharp prefix-simplification dichotomy and $(r_\A + 1)$-step bootstrap equivalence]\label{thm:biased-prefix-dichotomy}
+Fix $q \ge 2$ and $r_\A \ge 1$.
+\begin{enumerate}
+  \item \emph{(Universal constructive prefix-simplification for $r_\B = 1$.)} Let $r_\B = 1$, and let $F \subseteq \Sigma^{\ge 2}$ be any finite forcing target set (fixed-length or mixed-length). For each $x \in \Sigma^{\ell - 1}$ ($\ell \ge 2$), let $m(x) := |\{b \in \Sigma : xb \in F\}|$ count the words of $F$ with $(\ell - 1)$-prefix $x$. Whenever $F$ contains two distinct words $e b_1, e b_2$ sharing an $(\ell - 1)$-prefix $e \in \Sigma^{\ell - 1}$ ($\ell \ge 2, b_1 \neq b_2$), pick $i \in \{1, 2\}$ with $e' := \suf_{\ell - 1}(e b_i) \neq e$. Removing $e b_i$ (if $e'$ is already the $(\ell - 1)$-prefix of a length-$\ell$ word in $F$) or replacing $e b_i$ by $e' c$ for any $c \in \Sigma$ otherwise yields a forcing target set $F'$ of size $|F'| \le |F|$ strictly reducing $\sum_{\ell \ge 2} \sum_{x \in \Sigma^{\ell-1}} \max(0, m(x) - 1)$. Iterating produces a $(|w| - 1)$-\emph{prefix-simple} forcing target set (no two words of the same length $\ell$ share an $(\ell - 1)$-prefix) of size at most $|F|$ whose word lengths lie in those of $F$.
+  \item \emph{(Exact $(r_\A + 1)$-step bootstrap percolation on $B_q(n - 1)$ for $r_\B = 1$.)} For every fixed length $n \ge r_\A + 1$, $m_q(n; r_\A, 1)$ equals the minimum size of $T \subseteq E(B_q(n - 1)) = \Sigma^{n-1}$ emptying $S = \Sigma^{n - 1 - r_\A}$ under repeated deletion of $v \in S$ whenever some $a \in \Sigma^{r_\A}$ ($e_1 := va$, $w := \suf_{n-2}(va)$) satisfies
+  \[
+    \bigl|\bigl\{b \in \Sigma : \suf_{n-1-r_\A}(vab) \in S \text{ and } wb \notin P_{r_\A}(T)\bigr\}\bigr| \;\le\; \Ind{e_1 \in T},
+  \]
+  where $P_{r_\A}(T) := \{u \in \Sigma^{n-1} : \exists j \in \{1, \dots, r_\A\},\; \suf_{n-j}(u) \in \mathrm{Pref}_{n-j}(T)\}$ and $\mathrm{Pref}_r(T)$ denotes the set of length-$r$ prefixes of words in $T$.
+  \item \emph{(Failure for $r_\B \ge 2$.)} When $r_\B \ge 2$, single-word prefix shifting fails: at $(q, n, r_\A, r_\B) = (2, 4, 1, 2)$, $F = \{0001, 0110, 0111\}$ forces a hit ($m_2(4; 1, 2) = 3$), whereas replacing $0110$ by $1100$ yields $F' = \{0001, 0111, 1100\}$, which fails to force a hit.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) If $\min_{w \in F} |w| \le r_\A$, then $F'$ retains a word of length at most $r_\A$ (namely $e b_{3-i}$ if $|e b_i| \le r_\A$, or an untouched shortest word otherwise) and forces a hit on round~$1$. Assume henceforth that $L := \max_{w \in F} |w| \ge \min_{w \in F} |w| \ge r_\A + 1$, and suppose $W'_\A := W_\A(F') \subseteq \Sigma^{L-1}$ is nonempty. Pick $u_0 \in W'_\A$ and simulate $\B$'s $F'$-avoiding strategy from virtual prefix $u_0$. Given $u \in W'_\A$ and any $a = a_1\cdots a_{r_\A} \in \Sigma^{r_\A}$, no factor of $ua$ ending inside $a$ lies in $F$ (if $e b_i$ ended at $a_t$, replacing $a_t$ by $b_{3-i}$ would put $e b_{3-i} \in F'$ inside $ua'$, contradicting $u \notin P_{r_\A}(F')$). Next, $W'_\A$ supplies $b \in \Sigma$ avoiding $F'$ and moving to $u' := \suf_{L-1}(uab) \in W'_\A$. Because $r_\B = 1$, the sole possible factor of $F \setminus F' = \{e b_i\}$ ending at $b$ would yield $\suf_{\ell-1}(u') = e'$, enabling $\A$ to complete $e' c \in F'$ via $c 0^{r_\A - 1}$, contradicting $u' \notin P_{r_\A}(F')$. Thus $\B$ avoids $F$ forever, a contradiction.
+
+(2) By part~(1), any minimum forcing set $F \subseteq \Sigma^n$ may be taken $(n - 1)$-prefix-simple, so $F = \{t\,b^*(t) : t \in T\}$ for $T := \mathrm{Pref}_{n-1}(F) \subseteq \Sigma^{n-1}$ and some map $b^* : T \to \Sigma$. For any $u \in \Sigma^{n-1}$ and $a \in \Sigma^{r_\A}$, every $n$-factor of $ua$ ending at position $j \in \{1, \dots, r_\A\}$ inside $a$ begins with $\suf_{n-j}(u)$, so $P_{r_\A}(F) = P_{r_\A}(T)$ depends only on $T$. Moreover, in Proposition~\ref{prop:biased-ac-reduction}(3), each $e_1 = va \in \Sigma^{n-1}$ uniquely determines $(v, a)$ and $\suf_{n-1}(vab) = wb$, while the condition $vab \notin F$ excludes at most one letter $b = b^*(e_1)$ when $e_1 \in T$. Assigning $b^*(e_1)$ to forbid any single surviving $b$ upon deleting $v \in S$ makes Proposition~\ref{prop:biased-ac-reduction}(3) equivalent to the stated bootstrap rule.
+
+(3) For $F = \{0001, 0110, 0111\}$, whenever $\A$ leaves suffix $011$ before $\B$'s turn, $\B$'s first bit completes $0110$ or $0111$. Whenever $\A$ leaves suffix $000$, any $\B$-block containing~$1$ completes $0001$ immediately, while $00$ leaves $000$ for $\A$ to play~$1$. From $\A$-start, player $\A$ opens with~$0$. If $\B$ replies $00$ or $11$, player $\A$ hits immediately ($0001$ or $0110$); if $\B$ replies $01$, player $\A$ plays~$1$ to leave $011$; if $\B$ replies $10$, player $\A$ plays~$1$ (giving $0101$), after which $10$ or $11$ hits $0110$/$0111$, $01$ allows $\A$ to play~$1$ leaving $011$, and $00$ allows $\A$ to play~$0$ leaving $000$. Thus $F$ forces a hit (exact Aho--Corasick computation in Section~\ref{sec:repro} confirms $m_2(4; 1, 2) = 3$). By contrast, for $F' = \{0001, 0111, 1100\}$, player $\B$ avoids $F'$ indefinitely from either starter by playing the constant block $01$ on every turn: every $4$-factor of any resulting play lies in $\{0010, 0011, 1010, 1011, 0100, 0110, 1001, 1101\}$, which is disjoint from $F'$.
+\end{proof}
+
+\begin{theorem}[Generalized block-necklace bracket and cyclic-group online upper bound]\label{thm:biased-bracket}
+Fix $q \ge 2$, $r_\A, r_\B \ge 1$, $R := r_\A + r_\B$, and write $n = kR + s$ with $k \ge 1$ and $0 \le s \le R - 1$. For each phase $\phi \in \{0, \dots, R - 1\}$, put $b(\phi) := |\{j \in \{0, \dots, s - 1\} : (\phi + j) \bmod R \ge r_\A\}|$. Then
+\begin{equation}\label{eq:biased-bracket}
+  \max\!\left\{\left\lceil \frac{N_{q^{r_\B}}(k)}{R} \right\rceil,\;
+               \left\lceil \frac{N_{q^{r_\B}}(k + 1)}{\sum_{\phi=0}^{R-1} q^{r_\B - b(\phi)}} \right\rceil\right\}
+  \;\le\; m_q(kR + s;\; r_\A, r_\B)
+  \;\le\;
+  \begin{cases}
+    N_{q^{r_\B}}(k), & 0 \le s \le r_\A, \\
+    q^{s - r_\A} N_{q^{r_\B}}(k), & r_\A < s < R.
+  \end{cases}
+\end{equation}
+Moreover, when $r_\B = 1$ and $s = 0$:
+\begin{enumerate}
+  \item $\lceil N_q(k)/R \rceil$ is exact in the \emph{offline (disclosed-stream) game}, where $\B$'s entire infinite sequence of moves is revealed to $\A$ before play begins;
+  \item for every $k \ge 2$, a memoryless one-block reply $f : \Sigma \to \Sigma^{r_\A}$ achieves
+  \begin{equation}\label{eq:biased-cyclic-ub}
+    m_q(kR;\; r_\A, 1) \;\le\; m_{q,1}(kR;\; r_\A, 1) \;\le\; N_q(k) - \left(q - \left\lceil \frac{q}{R} \right\rceil\right)
+  \end{equation}
+  within a physical deadline of $O(k^3)$ letters for fixed $q$ and $r_\A$ (reducing to $N_q(k) - \lfloor q/2 \rfloor$ at $r_\A = 1$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Treat $\B$'s moves as symbols over $\Gamma := \Sigma^{r_\B}$ ($Q := q^{r_\B}$). Testing against periodic $k$-block and $(k + 1)$-block $\B$-streams gives the lower bounds in \eqref{eq:biased-bracket}, while interleaving a minimum unavoidable set $D \subseteq \Gamma^k$ ($|D| = N_Q(k)$) with constant $0^{r_\A}$ replies gives the upper bounds.
+
+(1) For $r_\B = 1$ and $s = 0$, each $w = w_1\cdots w_{kR} \in F$ has $R$ phase-$R$ projections $\pi_\phi(w) := (w_{\phi+1}, w_{\phi+1+R}, \dots, w_{\phi+1+(k-1)R}) \in \Sigma^k$ ($0 \le \phi \le R - 1$). Every occurrence of $w$ in a play contains $k$ consecutive $\B$-moves matching $\pi_\phi(w)$ for some $\phi$. Put $\Pi(F) := \bigcup_{w \in F} \{\pi_0(w), \dots, \pi_{R-1}(w)\}$, so $|\Pi(F)| \le R|F|$. If $\Pi(F)$ is avoidable, an infinite $\Pi(F)$-free word avoids $F$ even when disclosed in advance; hence $|\Pi(F)| \ge N_q(k)$ by Mykkeltveit's theorem and $|F| \ge \lceil N_q(k)/R \rceil$. Conversely, partition a minimum unavoidable set $D \subseteq \Sigma^k$ ($|D| = N_q(k)$) into $\lceil N_q(k)/R \rceil$ $R$-tuples (repeating elements in the final tuple if $R \nmid N_q(k)$) and interleave each $R$-tuple $(u^{(0)}, \dots, u^{(R-1)})$ into a word $w \in \Sigma^{kR}$ with $\pi_\phi(w) = u^{(\phi)}$. Every suffix of a disclosed infinite $\B$-stream contains some $u \in D$; picking an occurrence late enough to accommodate its assigned phase $\phi$, player $\A$ fills the complementary $r_\A$ symbols in each round to complete the corresponding $w \in F$.
+
+(2) For \eqref{eq:biased-cyclic-ub} ($r_\B = 1, s = 0, k \ge 2$), let $D \subseteq \Sigma^k$ be Mykkeltveit's minimum unavoidable set ($|D| = N_q(k)$), whose maximum $D$-avoiding word length $H_D$ (in letters) satisfies $H_D = O(k^3)$ for fixed $q$ by \cite[Theorem~3]{ZhengKingsfordMarcais2021}. Partition $\Sigma$ into $m := \lceil q/R \rceil$ groups $G_j = \{c_0, \dots, c_{s_j-1}\}$ of sizes $1 \le s_j \le R$, and put $Z_j := (c_0, \dots, c_{s_j-1}, c_0, \dots, c_0) \in \Sigma^R$ ($0$-indexed). Define $f(c_i) := (Z_j[(i + 1)\bmod R], \dots, Z_j[(i + r_\A)\bmod R])$, delete $c_1^k, \dots, c_{s_j-1}^k$ from $D$ to form $D'$ ($|D'| = N_q(k) - (q - \lceil q/R \rceil)$), and set $F := \{u_1 f(u_1) \cdots u_k f(u_k) : u \in D'\}$. Because $B_q(k) \setminus D$ is acyclic and the restored loops $c_i^k$ ($1 \le i \le s_j - 1$) sit at distinct vertices $c_i^{k-1}$ ($k \ge 2$), each block $c_i f(c_i)$ is the cyclic shift of $Z_j$ starting at index~$i$. Hence two consecutive traversals of a restored loop ($c_i^{k+1}$ in $\B$'s stream) produce $(c_i f(c_i))^{k+1}$, which contains $Z_j^k = (c_0 f(c_0))^k \in F$. Deleting the at most one loop traversal at each visited restored vertex drops $\B$'s move count by at most $q - \lceil q/R \rceil$, forcing a hit within at most $R(H_D + q - \lceil q/R \rceil + 1) + r_\A = O(k^3)$ letters from either starter.
+\end{proof}
+
+\subsection{Exact length-\texorpdfstring{$(r_\A + 1)$}{(rA + 1)} thresholds and Zimin words}
+
+Combining the singleton-state bootstrap characterization of Theorem~\ref{thm:biased-prefix-dichotomy}(2) with a sharp border-capacity bound settles $m_q(r_\A + 1;\; r_\A, 1)$ exactly for all $q \ge 2 r_\A$ (including $m_q(3;\; 2, 1)$ for every $q \ge 2$) and pins down the exact single-word forcing threshold via Zimin words.
+
+\begin{lemma}[Zimin border-capacity bound]\label{lem:zimin-border}
+For any word $u = u_1\cdots u_\ell \in \Sigma^\ell$ ($\ell \ge 0$), let $\mathrm{Bord}(u) := \{0 \le b < \ell : u[1..b] = u[\ell - b + 1..\ell]\}$ be its set of proper border lengths (empty when $\ell = 0$), and let $c(u) := |\{u_{b + 1} : b \in \mathrm{Bord}(u)\}|$ count the distinct letters immediately following proper borders of $u$. Then
+\begin{equation}\label{eq:zimin-border}
+  \ell \;\ge\; 2^{c(u)} - 1,
+  \qquad\text{equivalently}\qquad
+  c(u) \;\le\; \lfloor \log_2(\ell + 1) \rfloor.
+\end{equation}
+Equality holds for every $d \ge 0$ on the Zimin word $Z_d$ \cite{Zimin1982} of length $2^d - 1$ defined by $Z_0 := \eps$ and $Z_d := Z_{d - 1}\cdot (d - 1)\cdot Z_{d - 1}$ ($d \ge 1$) over $\{0, \dots, d - 1\}$, which satisfies $c(Z_d) = d$.
+\end{lemma}
+
+\begin{proof}
+We prove $\ell \ge 2^{c(u)} - 1$ by strong induction on $\ell \ge 0$ (trivial at $\ell = 0$, where $c(\eps) = 0$). For $\ell \ge 1$, put $b := \max \mathrm{Bord}(u) \in \{0, \dots, \ell - 1\}$ and $v := u[1..b]$. Every proper border length of $u$ strictly below $b$ is a proper border length of $v$ and vice versa, so $\mathrm{Bord}(u) = \mathrm{Bord}(v) \cup \{b\}$ and $c(u) \le c(v) + 1$. If $c(u) = c(v)$, the induction hypothesis on $v$ gives $\ell > b \ge 2^{c(v)} - 1 = 2^{c(u)} - 1$. Otherwise $c(u) = c(v) + 1$, so $u_{b + 1} \notin \{v_{b' + 1} : b' \in \mathrm{Bord}(v)\}$. If $\ell \le 2b$, then $p := \ell - b \in \{1, \dots, b\}$ is a period of $u$ and hence of $v$, making $b' := b - p \in \{0, \dots, b - 1\}$ a proper border length of $v$ with $u_{b + 1} = u_{b + 1 - p} = v_{b' + 1}$, a contradiction. Thus $\ell \ge 2b + 1 \ge 2(2^{c(v)} - 1) + 1 = 2^{c(u)} - 1$. Induction on $d$ shows $|Z_d| = 2^d - 1$ and $\mathrm{Bord}(Z_d) = \{2^j - 1 : 0 \le j \le d - 1\}$ with letter $j$ at position $2^j$, giving $c(Z_d) = d$.
+\end{proof}
+
+\begin{theorem}[Exact $k = 1$ biased $(r_\A : 1)$ thresholds and Zimin single-target dichotomy]\label{thm:biased-k1-zimin}
+For every alphabet size $q \ge 2$ and every bias $r_\A \ge 1$:
+\begin{enumerate}
+  \item \emph{(Universal bounds.)}
+  \begin{equation}\label{eq:biased-k1-lb}
+    \max\!\left(q - r_\A,\;\;
+            1 + \left\lceil \frac{q - 1 - \lfloor \log_2(r_\A + 1) \rfloor}{\lfloor \log_2 r_\A \rfloor + 1} \right\rceil\right)
+    \;\le\; m_q(r_\A + 1;\; r_\A, 1)
+    \;\le\; \max\!\left(\left\lceil \frac{q}{2} \right\rceil,\; q - r_\A\right),
+  \end{equation}
+  where the upper bound is achieved within at most $2 r_\A + 2$ letters by the suffix-chaining target set $F_{\mathrm{chain}}(r_\A, q)$ below.
+  \item \emph{(Exact closed form for $q \ge 2 r_\A$ and all-$q$ classification of $m_q(3;\; 2, 1)$.)} For every $r_\A \ge 1$ and every $q \ge 2 r_\A$, $m_q(r_\A + 1;\; r_\A, 1) = q - r_\A$. In particular, $m_q(3;\; 2, 1) = \max(\lceil q/2 \rceil, q - 2)$ for every $q \ge 2$ (so $m_q(3;\; 2, 1) = q - 2$ for all $q \ge 4$).
+  \item \emph{(Exact single-target forcing threshold.)}
+  \[
+    m_q(r_\A + 1;\; r_\A, 1) \;=\; 1 \;\Longleftrightarrow\; r_\A \;\ge\; 2^{q - 1} - 1.
+  \]
+  Whenever $r_\A \ge 2^{q - 1} - 1$, the single word $F = \{Z_{q - 1}\cdot(q - 1)\cdot 0^{r_\A - (2^{q - 1} - 1)}\}$ forces a hit from both starters within $2 r_\A + 2$ letters, strictly beating the suffix-chaining upper bound whenever $q \ge 3$ and $r_\A \ge 2^{q - 1} - 1$ (starting at $(q, r_\A) = (3, 3)$ with $F = \{0102\}$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+At $n = r_\A + 1$, Theorem~\ref{thm:biased-prefix-dichotomy}(2) reduces forcing to emptying the singleton state set $S = \Sigma^0 = \{\eps\}$. Specifically, a set $T \subseteq \Sigma^{r_\A}$ witnesses a forcing target set of size $|T|$ if and only if there exists $a = a_1\cdots a_{r_\A} \in \Sigma^{r_\A}$ (with $w := a_2\cdots a_{r_\A}$) such that $|C(a, T)| + \Ind{a \in T} \ge q$, where $s_l := \suf_l(w) = a_{r_\A - l + 1}\cdots a_{r_\A}$ ($0 \le l \le r_\A - 1$, $s_0 := \eps$) and
+\[
+  C(a, T) \;:=\; \bigcup_{t \in T} C(a, \{t\}),
+  \qquad
+  C(a, \{t\}) \;:=\; \bigl\{t_{l + 1} : 0 \le l \le r_\A - 1,\; \mathrm{Pref}_l(t) = s_l\bigr\}.
+\]
+
+(1) \emph{Lower bounds.} Fix $T \subseteq \Sigma^{r_\A}$ and $a \in \Sigma^{r_\A}$ with $|C(a, T)| + \Ind{a \in T} \ge q$. For each $t \in T$, let $l^*(t) \in \{0, \dots, r_\A - 1\}$ be maximal with $\mathrm{Pref}_l(t) = s_l$ (well-defined since $l = 0$ always matches), and put $b(t) := t_{l^*(t) + 1}$. Every $l < l^*(t)$ with $\mathrm{Pref}_l(t) = s_l$ has $t_{l + 1} \in \{a_2, \dots, a_{r_\A}\}$, so $C(a, T) \subseteq \{b(t) : t \in T\} \cup \{a_2, \dots, a_{r_\A}\}$, giving $q \le |T| + r_\A$, i.e., $|T| \ge q - r_\A$. Moreover, every such $l < l^*(t)$ lies in $\mathrm{Bord}(s_{l^*(t)})$, so Lemma~\ref{lem:zimin-border} applied to $s_{l^*(t)}$ (of length at most $r_\A - 1$) gives $|C(a, \{t\})| \le \lfloor \log_2 r_\A \rfloor + 1$. If $a \in T$, Lemma~\ref{lem:zimin-border} applied to $a$ gives $|C(a, \{a\})| \le \lfloor \log_2(r_\A + 1) \rfloor$. Summing per-word capacities yields $q \le (\lfloor \log_2(r_\A + 1) \rfloor + 1) + (|T| - 1)(\lfloor \log_2 r_\A \rfloor + 1)$, proving the lower bound in~\eqref{eq:biased-k1-lb}.
+
+\emph{Upper bound.} Set $k_0 := \min(r_\A, \lfloor q/2 \rfloor)$ and define the suffix-chaining set
+\[
+  F_{\mathrm{chain}}(r_\A, q) \;:=\;
+  \bigl\{(j, j + 1, \dots, k_0 - 1, k_0 + j, 0^{r_\A - k_0 + j}) : 0 \le j \le k_0 - 1\bigr\}
+  \cup \bigl\{(y, 0^{r_\A}) : 2 k_0 \le y \le q - 1\bigr\}
+\]
+of size $q - k_0 = \max(\lceil q/2 \rceil, q - r_\A)$ (with $0^0 = \eps$ when $r_\A = k_0$ and $j = 0$). From $\A$-start, player $\A$ plays $(0^{r_\A - k_0}, 0, 1, \dots, k_0 - 1)$ on round~$1$. On round~$2$, after $\B$ plays $y$, player $\A$ appends $(j + 1, \dots, k_0 - 1, k_0 + j, 0^{r_\A - k_0 + j})$ if $y = j < k_0$ and appends $0^{r_\A}$ if $y \ge k_0$, hitting $F_{\mathrm{chain}}$ within $2 r_\A + 1$ letters ($2 r_\A + 2$ from $\B$-start).
+
+(2) Immediate from~\eqref{eq:biased-k1-lb} when $q \ge 2 r_\A$. At $r_\A = 2$, $q - 2 \ge \lceil q/2 \rceil$ for $q \ge 4$, while for $q \in \{2, 3\}$ the logarithmic bound in~\eqref{eq:biased-k1-lb} already gives $1 + \lceil(q - 2)/2\rceil = \lceil q/2 \rceil$.
+
+(3) If $r_\A < 2^{q - 1} - 1$, then $\lfloor \log_2(r_\A + 1) \rfloor \le q - 2$, so~\eqref{eq:biased-k1-lb} forces $m_q(r_\A + 1;\; r_\A, 1) \ge 2$. Conversely, if $r_\A \ge 2^{q - 1} - 1$, put $p := r_\A - (2^{q - 1} - 1) \ge 0$ and $w^* := Z_{q - 1}\cdot(q - 1)\cdot 0^p \in \Sigma^{r_\A + 1}$. From $\A$-start, player $\A$ plays $a := 0^p Z_{q - 1} \in \Sigma^{r_\A}$ on round~$1$. Let $b \in \Sigma$ be $\B$'s reply:
+\begin{itemize}
+  \item If $b = q - 1$, then $ab$ ends with $Z_{q - 1}\cdot(q - 1)$; when $p = 0$ this already completes $w^*$ on $\B$'s reply, and when $p \ge 1$ ($p \le r_\A$), player $\A$ appends $0^p$ (padded to length $r_\A$) on round~$2$ to complete $w^*$.
+  \item If $b \in \{0, \dots, q - 2\}$, then by Lemma~\ref{lem:zimin-border} $Z_b$ is a suffix of $Z_{q - 1}$ and $Z_b\cdot b$ is a prefix of $w^*$ of length $2^b \ge 1$, leaving $(r_\A + 1) - 2^b \le r_\A$ remaining letters of $w^*$ for $\A$ to complete on round~$2$.
+\end{itemize}
+Thus $F = \{w^*\}$ forces a hit within $2 r_\A + 1$ letters from $\A$-start. Because $r_\B = 1$, ignoring $\B$'s single opening letter and replaying the $\A$-start strategy forces a hit within $2 r_\A + 2$ letters from $\B$-start as well.
+\end{proof}
+
+\subsection{Iterated cyclic-tensor bounds and large-alphabet asymptotics}
+
+We now resolve the large-alphabet asymptotics for all biased $(r_\A : 1)$ games at length $k R + s$ ($k \ge 2$, $0 \le s \le r_\A$), combining the $(r_\A + 1)$-step bootstrap characterization of Theorem~\ref{thm:biased-prefix-dichotomy}(2) with a self-contained cyclic-tensor feedback arc set bound on subgraphs of $B_q(k)$.
+
+\begin{lemma}[Minimum out-degree feedback bound on $B_q(k)$]\label{lem:de-bruijn-fas}
+Let $q, k \ge 2$ and $1 \le d \le q$. Every nonempty subgraph $H \subseteq B_q(k)$ of minimum out-degree at least $d$ requires at least $N_d(k)$ arc deletions to become acyclic.
+\end{lemma}
+
+\begin{proof}
+Set $V := \mathbb{Q}^d$ and assign to each letter $a \in \Sigma$ the Vandermonde vector $v_a := (1, s_a, \dots, s_a^{d - 1}) \in V$ for distinct rationals $(s_a)_{a \in \Sigma}$, so that any $d$ letter vectors form a basis of $V$. Let $U := V^{\otimes k} / \langle z - \rho z \rangle$ be the cyclic coinvariant quotient ($\rho(z_1\otimes\cdots\otimes z_k) = z_2\otimes\cdots\otimes z_k\otimes z_1$). Since $\rho$ has order~$k$ and $\operatorname{tr}(\rho^r) = d^{\gcd(k, r)}$, Burnside's trace formula $\dim U = \frac{1}{k}\sum_{r=0}^{k-1} \operatorname{tr}(\rho^r)$ gives $\dim U = N_d(k)$. Write $[x_1\cdots x_k] \in U$ for the class of $v_{x_1}\otimes\cdots\otimes v_{x_k}$.
+
+Given any feedback arc set $F$ of $H$, put $L := \mathrm{span}\{[e] : e \in F\} \subseteq U$ and fix a reverse topological order of $H - F$. Inducting along this order shows $[ua] \in L$ for every $u \in V(H)$ and every $a \in \Sigma$: each outgoing arc $u \to v$ of $H$ (label $ua = u_1 v$) either lies in $F$ or rotates cyclically to $[v u_1] \in L$ via an earlier vertex $v$, and the at least $d$ outgoing letters at $u$ span $V$. Trimming $H$ to $d$ outgoing arcs per vertex, induction on $j = 1, \dots, k$ shows that the $d^j$ length-$j$ walks starting at any fixed $u_0 \in V(H)$ yield tensors forming a basis of $V^{\otimes j}$. At $j = k$, their final arcs have tails in $V(H)$, placing every class of $U$ inside $L$. Hence $|F| \ge \dim U = N_d(k)$.
+\end{proof}
+
+\begin{theorem}[Iterated cyclic-tensor lower bound and exact large-$q$ limit for all $(r_\A : 1)$ games]\label{thm:biased-iterated-limit}
+Fix integers $r_\A \ge 1$, $q \ge 2$, and $k \ge 2$, and set $R := r_\A + 1$ and $B := r_\A^2$. Define integers $A_d^{(r_\A)}(k)$ recursively by $A_d^{(r_\A)}(k) := 0$ for $d \le 0$ and
+\begin{equation}\label{eq:biased-A-rec}
+  A_d^{(r_\A)}(k) \;:=\; \left\lceil \frac{N_d(k) + (R - 1)\,A_{d - B}^{(r_\A)}(k)}{R} \right\rceil \qquad (d \ge 1).
+\end{equation}
+Then:
+\begin{enumerate}
+  \item \emph{(Non-asymptotic iterated lower bound.)}
+  \begin{equation}\label{eq:biased-iterated}
+    \frac{1}{R}\sum_{i=0}^{\lfloor (q - 1)/B \rfloor}\left(1 - \frac{1}{R}\right)^i N_{q - i B}(k)
+    \;\le\; A_q^{(r_\A)}(k)
+    \;\le\; m_q(k R;\; r_\A, 1)
+    \;\le\; N_q(k) - \left(q - \left\lceil \frac{q}{R} \right\rceil\right).
+  \end{equation}
+  \item \emph{(Large-alphabet asymptotics for all $0 \le s \le r_\A$.)} For fixed $r_\A \ge 1$, whenever $q \to \infty$ with $k / q \to \gamma \in [0, \infty)$,
+  \[
+    \liminf \frac{m_q(k R;\; r_\A, 1)}{N_q(k)} \;\ge\; \frac{1}{R - (R - 1) e^{-r_\A^2 \gamma}}.
+  \]
+  In particular, for every fixed $r_\A \ge 1$, every $0 \le s \le r_\A$, and every sequence $k = k(q) \ge 2$ with $k = o(q)$,
+  \[
+    \lim_{q \to \infty} \frac{m_q(k R + s;\; r_\A, 1)}{N_q(k)} \;=\; 1,
+  \]
+  and at fixed $k \ge 2$, $N_q(k) - m_q(k R;\; r_\A, 1) \le r_\A^3 q^{k - 1} + O_{r_\A, k}(q^{k - 2})$.
+  \item \emph{(Unrestricted-$k$ limit at $s = r_\A$.)} For every fixed $r_\A \ge 1$ and every sequence $k = k(q) \ge 2$ without any growth restriction,
+  \[
+    \lim_{q \to \infty} \frac{m_q(k R + r_\A;\; r_\A, 1)}{N_q(k)} \;=\; 1.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) The upper bound is Theorem~\ref{thm:biased-bracket}(2). Note by induction that $A_d^{(r_\A)}(k) \le N_d(k)$ for all $d \ge 1$. Let $T \subseteq E(B_q(k R - 1)) = \Sigma^{k R - 1}$ be a minimum set of \emph{marked arcs} of size $|T| = m_q(k R;\; r_\A, 1) \le N_q(k)$ emptying $S := \Sigma^{(k - 1) R}$ under Theorem~\ref{thm:biased-prefix-dichotomy}(2). Fix a complete deletion order of $S$, and assign to each $v \in S$ its witnessing $\A$-block $a(v) \in \Sigma^{r_\A}$ at deletion time ($e_1(v) := v a(v)$, $w(v) := \suf_{k R - 2}(v a(v))$, remaining set $S_{\mathrm{alive}}(v)$ including $v$), so
+\begin{equation}\label{eq:biased-del-step}
+  \bigl|\bigl\{c \in \Sigma : \suf_{(k - 1) R}(v a(v) c) \in S_{\mathrm{alive}}(v) \text{ and } w(v) c \notin P_{r_\A}(T)\bigr\}\bigr| \;\le\; \Ind{e_1(v) \in T}.
+\end{equation}
+
+Index words $0$-based and decompose each $v \in S$ into its $R$ tracks modulo~$R$:
+\[
+  v \;=\; \bigl(x^{(0)}, \dots, x^{(r_\A - 1)};\; y\bigr) \;\in\; (\Sigma^{k - 1})^{r_\A} \times \Sigma^{k - 1},
+\]
+where track $r$ ($0 \le r < r_\A$) reads positions $r + \ell R$ and the $\B$-track $y$ reads positions $(R - 1) + \ell R$ ($0 \le \ell \le k - 2$). Given $v$ and $a = (a_0, \dots, a_{r_\A - 1}) \in \Sigma^{r_\A}$, put $G^{(r)} := x^{(r)} a_r \in \Sigma^k$ and $C^{(r)} := \suf_{k - 1}(G^{(r)}) \in \Sigma^{k - 1}$. Then $v a c$ has tracks $(G^{(0)}, \dots, G^{(r_\A - 1)};\allowbreak y c)$ and successor $\suf_{(k - 1) R}(v a c) = (C^{(0)}, \dots, C^{(r_\A - 1)};\allowbreak \sigma_c(y))$, where $\sigma_c(y) := \suf_{k - 1}(y c)$. Likewise decompose $t \in T \subseteq \Sigma^{k R - 1}$ into tracks $\mathrm{tr}_0(t), \dots, \mathrm{tr}_{r_\A - 1}(t) \in \Sigma^k$ and $\mathrm{tr}_{R - 1}(t) \in \Sigma^{k - 1}$, writing $\mathrm{pref}_{k - 1}(\mathrm{tr}_r(t))$ for the length-$(k - 1)$ prefix of track~$r$.
+
+Put $\beta(j) := R - 1 - j$ ($0 \le j \le r_\A$). For a Type-$0$ match $v a = t$, $\mathrm{tr}_r(t) = G^{(r)}$ ($0 \le r < r_\A$) and $\mathrm{tr}_{R - 1}(t) = y$. For a Type-$j$ match $\suf_{k R - j}(v a c) = \mathrm{Pref}_{k R - j}(t)$ ($1 \le j \le r_\A$), position $r + \ell R < k R - j$ of $t$ equals position $(r + j) + \ell R$ of $v a c$, giving three exact alignments:
+(i)~$\mathrm{tr}_r(t) = G^{(r + j)}$ for $0 \le r < \beta(j)$;
+(ii)~$\mathrm{tr}_{\beta(j)}(t) = y c$; and
+(iii)~$\mathrm{pref}_{k - 1}(\mathrm{tr}_r(t)) = C^{(r + j - R)}$ for $\beta(j) < r \le R - 1$.
+
+For each $j \in \{1, \dots, r_\A\}$, fix a deterministic tie-breaking map $\tau_j : \mathrm{Pref}_{k R - j}(T) \to T$ with $\mathrm{Pref}_{k R - j}(\tau_j(p)) = p$. Set $M := \lfloor (q - 1)/B \rfloor + 1$ ($d_i := q - i B \ge 1$ for $0 \le i < M$), and inductively construct pairwise disjoint subsets $K_0, \dots, K_{M - 1} \subseteq T$ with residual sets $T_i := T \setminus \bigcup_{u < i} K_u$ ($T_0 := T$). Call $v \in S$ \emph{available at stage $i$} if $v \neq \mathrm{Pref}_{(k - 1) R}(t)$ for all $t \in \bigcup_{u < i} K_u$. Call $c \in \Sigma$ \emph{safe at stage $i$} from $(v, a)$ if $\suf_{(k - 1) R}(v a c)$ is available at stage~$i$ and $\suf_{k R - j}(v a c) \notin \mathrm{Pref}_{k R - j}(\bigcup_{u < i} K_u)$ for all $1 \le j \le r_\A$. We maintain two invariants for $0 \le u < i$: (a)~every fiber $\mathcal{F}_y := (\Sigma^{k - 1})^{r_\A} \times \{y\}$ contains an available vertex at stage~$i$; and (b)~for every $(v, a)$, at most $B = r_\A^2$ replies $c \in \Sigma$ fail safety with respect to $K_u$.
+
+Both invariants are vacuous at $i = 0$. Fix $0 \le i < M$. By~(a), select the first available vertex $v_y \in \mathcal{F}_y$ deleted in each fiber $y \in \Sigma^{k - 1}$, with witness $a_y := a(v_y)$ (tracks $G_y^{(r)}, C_y^{(r)}$), and order $\Sigma^{k - 1}$ by these deletion times. By~(b), at least $d_i = q - i B \ge 1$ replies $c$ at $(v_y, a_y)$ are safe, defining a subgraph $H_i \subseteq B_q(k)$ of arcs $y \to \sigma_c(y)$ with minimum out-degree at least $d_i$. For each non-descending arc $y c$ (including self-loops) of $H_i$, the available successor $\suf_{(k - 1) R}(v_y a_y c)$ lies in $S_{\mathrm{alive}}(v_y)$ at $v_y$'s deletion. By~\eqref{eq:biased-del-step}, charge each non-descending arc $y c$ of $H_i$ once into $T_i$: if $w(v_y) c \in P_{r_\A}(T)$, pick the smallest $j \in \{1, \dots, r_\A\}$ with $p := \suf_{k R - j}(v_y a_y c) \in \mathrm{Pref}_{k R - j}(T)$ (safety forces $\tau_j(p) \in T_i$) and assign a Type-$j$ charge to $\tau_j(p)$; otherwise (at most one non-descending $c$ per $y$) assign a Type-$0$ charge to $e_1(v_y) \in T_i$ (using availability of $v_y$).
+
+Each $t \in T_i$ receives at most one Type-$0$ charge (pinning $y = \mathrm{tr}_{R - 1}(t)$) and at most one Type-$j$ charge for each $1 \le j \le r_\A$ (pinning $y c = \mathrm{tr}_{\beta(j)}(t)$), hence at most $R$ charges total. Because deleting all non-descending arcs (including self-loops) leaves $H_i$ acyclic, letting $K_i \subseteq T_i$ be the marked arcs receiving at least $2$ charges ($T_{i + 1} = T_i \setminus K_i$) and applying Lemma~\ref{lem:de-bruijn-fas} gives
+\begin{equation}\label{eq:biased-stage-ineq}
+  N_{q - i B}(k) \;\le\; |T_i \setminus K_i| + R|K_i| \;=\; R|T_i| - (R - 1)|T_{i + 1}|.
+\end{equation}
+We verify both invariants for $K_i$:
+\begin{itemize}
+  \item \emph{Invariant (a) for stage $i + 1$:} If $r_\A = 1$, every $t \in K_u$ receives a Type-$0$ charge pinning $y = \mathrm{tr}_1(t)$ and $t = e_1(v_y)$, excluding at most $1$ state per fiber per stage ($i + 1 \le q - 1 < q^{k - 1}$ for $i + 1 < M$). If $r_\A \ge 2$, then $|\bigcup_{u \le i} K_u| \le |T| \le N_q(k) \le q + \frac{q^k - q}{2} < q^k \le q^{r_\A(k - 1)} = |\mathcal{F}_y|$ for all $q, k \ge 2$.
+  \item \emph{Invariant (b) for $K_i$:} Fix $(v, a)$, which determines $G^{(r)}$ and $C^{(r)}$. For each of the $r_\A^2$ ordered pairs $(j, m)$ with $1 \le j \le r_\A$ and $m \in \{0, \dots, r_\A\} \setminus \{j\}$, define at most one letter $c_{j, m} \in \Sigma$. If $m < j$, put $y^* := C^{(j - m - 1)}$ and let $c_{j, m}$ be the final letter of $G_{y^*}^{(R - 1 - j + m)}$. If $m > j$, split $G^{(R - 1 - m + j)} = y^* c^*$ ($y^* \in \Sigma^{k - 1}$); whenever $(y^*, c^*)$ emitted a Type-$m$ charge at stage~$i$ to $t^* := \tau_m(\suf_{k R - m}(v_{y^*} a_{y^*} c^*)) \in K_i$, let $c_{j, m}$ be the final letter of $\mathrm{tr}_{R - 1 - j}(t^*)$.
+
+  Suppose $c$ suffers a Type-$j$ collision with $t \in K_i$ ($1 \le j \le r_\A$). Since $t$ received at least $2$ distinct charge types at stage~$i$, it received a Type-$m$ charge from some $(y_m, c_m)$ with $m \neq j$. If $m < j$, then $\beta(m) > \beta(j)$, so alignment~(iii) of Type~$j$ gives $y_m = \mathrm{pref}_{k - 1}(\mathrm{tr}_{\beta(m)}(t)) = C^{(j - m - 1)} = y^*$, and alignment~(i) (or the Type-$0$ alignment when $m = 0$) of Type~$m$ gives $y c = \mathrm{tr}_{\beta(j)}(t) = G_{y^*}^{(R - 1 - j + m)}$, forcing $c = c_{j, m}$. If $m > j$, then $\beta(m) < \beta(j)$, so alignment~(i) of Type~$j$ gives $y_m c_m = \mathrm{tr}_{\beta(m)}(t) = G^{(R - 1 - m + j)} = y^* c^*$, forcing $t = t^*$ and hence $c = c_{j, m}$.
+
+  Finally, suppose $c$ suffers a prefix collision $\suf_{(k - 1) R}(v a c) = \mathrm{Pref}_{(k - 1) R}(t)$ with $t \in K_i$. Then $t$ received a Type-$m'$ charge at stage~$i$ from some $(y_{m'}, c_{m'})$ with $1 \le m' \le r_\A$. Comparing track $r' := \beta(m') = R - 1 - m'$ gives $y_{m'} = C^{(r')}$, while comparing track $R - 1$ with alignment~(iii) of Type~$m'$ gives $\sigma_c(y) = C_{y_{m'}}^{(m' - 1)} = \suf_{k - 1}(G_{y_{m'}}^{(m' - 1)})$. Setting $(j, m) := (R - m', 0)$ yields $j - 0 - 1 = r'$ and $R - 1 - j + 0 = m' - 1$, so $c = c_{R - m',\, 0}$ is already counted among the $r_\A^2$ letters above.
+\end{itemize}
+Backward induction on~\eqref{eq:biased-stage-ineq} from $|T_M| \ge 0$ yields $|T_i| \ge A_{q - i B}^{(r_\A)}(k)$ and hence $m_q(k R;\; r_\A, 1) = |T_0| \ge A_q^{(r_\A)}(k)$; dropping ceilings and telescoping gives the series bound in~\eqref{eq:biased-iterated}.
+
+(2) Fix an integer $I \ge 0$. For all sufficiently large $q > I B$, truncating~\eqref{eq:biased-iterated} at~$I$ and using $N_{q - i B}(k) / N_q(k) \to e^{-i B \gamma}$ gives
+\[
+  \liminf_{q \to \infty} \frac{m_q(k R;\; r_\A, 1)}{N_q(k)}
+  \;\ge\; \frac{1}{R}\sum_{i=0}^I \left(1 - \frac{1}{R}\right)^i e^{-i B \gamma};
+\]
+letting $I \to \infty$ yields $(R - (R - 1) e^{-r_\A^2 \gamma})^{-1}$. At $k = o(q)$ ($\gamma = 0$), this limit is~$1$, and for $0 \le s \le r_\A$, prefix truncation with Theorem~\ref{thm:biased-bracket} gives $m_q(k R;\; r_\A, 1) \le m_q(k R + s;\; r_\A, 1) \le N_q(k)$, forcing convergence to~$1$.
+
+At fixed $k \ge 2$, applying convexity $(q - i B)^e \ge q^e - e i B q^{e - 1}$ ($0 \le i B < q$) termwise to every divisor $e \mid k$ in~\eqref{eq:burnside} gives
+\[
+  N_{q - i B}(k) \;\ge\; N_q(k) - i B\left(q^{k - 1} + \frac{1}{k}\sum_{\substack{e \mid k \\ e < k}} \varphi(k/e)\, e\, q^{e - 1}\right)
+  \;=\; N_q(k) - i B\bigl(q^{k - 1} + O_k(q^{k - 2})\bigr),
+\]
+since every proper divisor $e \mid k$ satisfies $e - 1 \le \lfloor k/2 \rfloor - 1 \le k - 2$ for all $k \ge 2$. Weighting by $\frac{1}{R}(1 - 1/R)^i$ over $0 \le i < M$ (using $\sum_{i=0}^\infty \frac{i}{R}(1 - 1/R)^i = r_\A$ and $\sum_{i \ge M} \frac{1}{R}(1 - 1/R)^i = (1 - 1/R)^M \le (1 - 1/R)^{q / B} = O_{r_\A, k}(q^{-2})$) yields $m_q(k R;\; r_\A, 1) \ge N_q(k) - r_\A^3 q^{k - 1} - O_{r_\A, k}(q^{k - 2})$.
+
+(3) At $s = r_\A$, Theorem~\ref{thm:biased-bracket} gives $\sum_{\phi=0}^{R-1} q^{1 - b(\phi)} = q + r_\A$ and hence $m_q(k R + r_\A;\; r_\A, 1) \ge \lceil N_q(k + 1) / (q + r_\A) \rceil$, whose ratio to $N_q(k)$ tends to~$1$ along every subsequence with $k(q) \to \infty$. Meanwhile, part~(2) gives convergence to~$1$ along every subsequence with $k(q) = o(q)$ (for example, splitting at $k(q) \le \sqrt{q}$ versus $k(q) > \sqrt{q}$). Combining with $m_q(k R + r_\A;\; r_\A, 1) \le N_q(k)$ proves part~(3).
+\end{proof}
+
+\subsection{Mixed-length Kraft--Rosenfeld avoidance}
+
+Whereas necklace projections apply only to fixed-length target sets, an inductive survival-tree counting criterion adapted from Rosenfeld \cite{Rosenfeld2024,RosenfeldShen2025} handles \emph{arbitrary} mixed-length (even infinite) target sets in any $(r_\A : 1)$ biased game.
+
+\begin{theorem}[Kraft--Rosenfeld mixed-length avoidance criterion]\label{thm:kraft-rosenfeld}
+Fix $q \ge 2$, $r_\A \ge 1$, and $R := r_\A + 1$, and let $F \subseteq \Sigma^{\ge R}$ be any (finite or countably infinite) mixed-length target set. If there exists a real constant $\alpha \in [1, q)$ such that
+\begin{equation}\label{eq:kraft-rosenfeld}
+  \sum_{w \in F} \sum_{j=1}^{R} \alpha^{-\bigl(1 + \lfloor (|w| - j)/R \rfloor\bigr)} \;\le\; \frac{q - \alpha}{\alpha},
+\end{equation}
+then player $\B$ can avoid $F$ indefinitely in the $(r_\A : 1)$ alternating game from both starters. In particular, in strictly alternating play ($r_\A = 1$, $R = 2$), any target set $F \subseteq \Sigma^{\ge 2}$ satisfying
+\begin{equation}\label{eq:kraft-rosenfeld-11}
+  \sum_{w \in F} \Bigl(\alpha^{-\lceil |w|/2 \rceil} + \alpha^{-\lfloor |w|/2 \rfloor}\Bigr) \;\le\; \frac{q - \alpha}{\alpha}
+\end{equation}
+for some $\alpha \in [1, q)$ is game-avoidable.
+\end{theorem}
+
+\begin{proof}
+Fix any full-history $\A$-strategy $\sigma$ from $\A$-start (sufficiency for both starters follows by dropping an opening dummy move as in Proposition~\ref{prop:biased-ac-reduction}(1)). For each $t \ge 0$, let $N_t$ count the $\B$-histories $(b_1, \dots, b_t) \in \Sigma^t$ whose induced play $a^{(0)} b_1 a^{(1)} \cdots b_t a^{(t)}$ of length $tR + r_\A$ avoids $F$, with $N_0 = 1$ (since $\min_{w \in F} |w| \ge R > r_\A$) and $N_s := 0$ for $s < 0$.
+
+For each $t \ge 1$, extending an $F$-free history $(b_1, \dots, b_{t-1})$ by $b_t \in \Sigma$ and $\A$'s deterministic reply $a^{(t)} = \sigma(b_1, \dots, b_t) \in \Sigma^{r_\A}$ creates a first hit in $F$ only if some $w \in F$ ends at position $j \in \{1, \dots, R\}$ of the newly appended block $(b_t, a^{(t)})$ (where $j = 1$ is $b_t$ and $2 \le j \le R$ are the letters of $a^{(t)}$). Because $|w| \ge R \ge j$, such an occurrence covers $b_t$ and extends $|w| - j$ letters to the left of $b_t$, pinning the last
+\[
+  r(|w|, j) \;:=\; 1 + \left\lfloor \frac{|w| - j}{R} \right\rfloor \;\ge\; 1
+\]
+symbols of $\B$ uniquely to coordinates of $w$, while the preceding prefix $(b_1, \dots, b_{t - r(|w|, j)})$ must be $F$-free. Hence
+\[
+  N_t \;\ge\; q N_{t-1} - \sum_{w \in F} \sum_{j=1}^{R} N_{t - r(|w|, j)} \qquad (t \ge 1).
+\]
+We prove $N_t \ge \alpha N_{t-1}$ for all $t \ge 1$ by induction on $t$. Assuming $N_s \ge \alpha N_{s-1}$ for $1 \le s < t$, every integer $r \ge 1$ satisfies $N_{t - r} \le \alpha^{1 - r} N_{t-1}$ (trivially if $r > t$, since $N_{t-r} = 0$). Therefore, using \eqref{eq:kraft-rosenfeld},
+\[
+  N_t \;\ge\; \left(q - \alpha \sum_{w \in F} \sum_{j=1}^{R} \alpha^{-r(|w|, j)}\right) N_{t-1} \;\ge\; \alpha N_{t-1}.
+\]
+Thus $N_t \ge \alpha^t \ge 1$ for every $t \ge 0$, and K\H{o}nig's lemma supplies an infinite $F$-avoiding play. At $r_\A = 1$ ($R = 2$), $r(|w|, 1) = \lceil |w|/2 \rceil$ and $r(|w|, 2) = \lfloor |w|/2 \rfloor$, giving \eqref{eq:kraft-rosenfeld-11}.
+\end{proof}
+
+% ============================================================================
+\section{Structural no-go barriers, open problems, and reproducibility}\label{sec:barriers}
+% ============================================================================
+
+Sections~\ref{sec:deadlines}--\ref{sec:biased-mixed} determine exact thresholds and asymptotics under tight deadlines, bounded memory, and large-alphabet biased play. By contrast, proving that $\liminf_{k \to \infty} m_2(2k)/N_2(k) > 1/2$ in the unrestricted strictly alternating ($1 : 1$) game over a fixed binary alphabet remains open. To clarify where the bounded-memory and periodic-schedule techniques of Sections~\ref{sec:deadlines}--\ref{sec:biased-mixed} break down in unrestricted $1 : 1$ play, the next proposition collects four unconditional obstructions showing why standard tree-capacity, product-measure, fractional linear-programming, and unmixed periodic-schedule methods stall below $m_q(n)$ or at $\frac{1}{2} N_2(k)$.
+
+To state the fractional hitting-set bounds precisely, associate to each deterministic $\B$-strategy $\tau$ its \emph{factor language} $R(\tau) \subseteq \Sigma^n$ of all $n$-words appearing on at least one play against $\tau$; a target set $F \subseteq \Sigma^n$ forces a hit if and only if $F \cap R(\tau) \neq \emptyset$ for every $\tau$. For a family $\mathcal{R}$ of such factor languages, define
+\[
+  \LP^*(q, n; \mathcal{R}) \;:=\; \min\Bigl\{\sum_{w \in \Sigma^n} x_w : x \in \mathbb{R}_{\ge 0}^{\Sigma^n},\; \sum_{w \in R} x_w \ge 1 \text{ for all } R \in \mathcal{R}\Bigr\},
+\]
+and write $\LP^*_{\mathrm{all}}(q, n)$ when $\mathcal{R}$ ranges over all deterministic $\B$-strategies. A \emph{period-$p$ unary-reply schedule} applies a periodic sequence $(f_0, \dots, f_{p-1})$ of functions $f_j : \Sigma \to \Sigma$ on $\B$'s turns; an \emph{open-loop} schedule restricts each $f_j$ to constant maps, while a binary \emph{shift} schedule restricts each $f_j$ to $\{\mathrm{id}, \mathrm{flip}\}$. Write $\mathcal{R}_{p \le P}$ for the family of factor languages generated by period-$p$ unary-reply schedules with $p \le P$. Finally, a \emph{$2$-state Mealy $\B$-transducer} ($\mathrm{Mealy}_2$) holds one bit of state between $\A$'s moves, and an \emph{$\ell$-bit suffix-lookback rule} ($\mathrm{Suf}_\ell$) chooses $\B$'s next bit as a function of the last $\ell$ letters of the play.
+
+\begin{proposition}[Structural no-go barriers]\label{prop:barriers}
+The following four obstructions hold unconditionally in strictly alternating ($1 : 1$) play:
+\begin{enumerate}
+  \item \emph{(Tree-alignment capacity obstruction.)} Let $D \subseteq \Sigma^k$ be any unavoidable set of size $N_q(k)$, and form $F \subseteq \Sigma^{2k}$ of size $m = \lceil N_q(k)/2 \rceil$ by interleaving pairs of words in $D$ (repeating one word if $N_q(k)$ is odd). Set $r := \lceil \log_q(2m) \rceil$. Then there exists an unrestricted $\A$-strategy from $\A$-start of depth $r + k + 1$ turns of $\A$ ($2(r + k) + 1$ moves) whose game tree realizes every $w \in F$ in \emph{both} alignments across its branches.
+  \item \emph{(Asymptotic $\frac{1}{2}N_2(k)$ product-measure ceiling.)} Over $\{0, 1\}$, let $\B$ sample a period-$k$ unary-reply schedule $(f_0, \dots, f_{k-1})$ i.i.d.\ with constant-$0$ and constant-$1$ each chosen with probability $p_c$, and $\mathrm{id}$ and $\mathrm{flip}$ each chosen with probability $p_r$ ($2p_c + 2p_r = 1$). Then every fixed $w \in \{0, 1\}^{2k}$ hits with probability at most $2(1 + p_r)k\,2^{-k}$; maximizing the resulting union bound $\frac{2^k}{2(1 + p_r)k}$ over $p_r \in [0, 1/2]$ uniquely peaks at $p_r = 0$ (pure open-loop streams), yielding $2^k / (2k)$, which is only asymptotic to $\frac{1}{2} N_2(k)$ as $k \to \infty$ (for instance, $2$ versus $N_2(4)/2 = 3$ at $k = 4$), whereas the exact open-loop linear program uses the full necklace count $N_2(k)$.
+  \item \emph{(Exact rational LP dual separation and primal integrality gaps.)} Table~\ref{tab:lp-barriers} lists four exact rational LP dual certificates (each active row verified by deterministic replay to be $\B$-avoidable), proving that $\LP^*_{\mathrm{all}}(2, n)$ strictly exceeds the open-loop baseline $\frac{1}{2} N_2(n/2)$ at $n \in \{6, 8, 10\}$, together with matching exact rational primal optima establishing strict integrality gaps below $m_2(n)$ on $\mathcal{R}_{p \le 3}$ and $\mathcal{R}_{p \le 4}$. In addition, at $(q, n) = (4, 4)$, an explicit $S_4$-symmetric rational primal vector of denominator $36$ and exact sum $5 = N_4(2)/2$ covers all constraints in $\mathcal{R}_{p \le 2}$, while the $N_4(2) = 10$ open-loop $2$-necklaces give $\LP^* \ge 5$, yielding a $3$-word integrality gap $\LP^*(4, 4; \mathcal{R}_{p \le 2}) = 5 < 8 = m_4(4)$.
+  \item \emph{(Falsification of unmixed open-loop and shift constraints at $k = 6$.)} At $(q, n) = (2, 12)$, the $46$ minimal unmixed constraints consisting of periodic open-loop schedules ($p \le 6$) together with periodic shift schedules ($p \le 6$) have $\LP^* = 7 = N_2(6)/2$ and admit the explicit $7$-word hitting set
+  \begin{align*}
+    \bigl\{&000001000000,\; 011001100001,\; 011110001010,\; 101101001011,\\
+           &110010001101,\; 110101100101,\; 110111011111\bigr\},
+  \end{align*}
+  which fails to force a hit in the full game and misses $72$ of the $342$ minimal constraints from $\mathcal{R}_{p \le 5} \cup \mathrm{Mealy}_2$.
+\end{enumerate}
+\end{proposition}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact rational LP dual bounds and primal optima in strictly alternating ($1 : 1$) binary play (Proposition~\ref{prop:barriers}(3)). Every active dual row is verified by deterministic replay to be $\B$-avoidable, so the dual lower bounds hold for $\LP^*_{\mathrm{all}}(2, n)$.}
+\label{tab:lp-barriers}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{} c l r c c c @{}}
+\toprule
+$(q, n)$ & Constraint family $\mathcal{R}$ & Minimal / active rows & Exact LP value or bound & $\tfrac{1}{2}N_2(n/2)$ & $m_2(n)$ \\
+\midrule
+$(2, 6)$ & $\mathcal{R}_{p \le 3}$ & $26\;/\;6$ & $\LP^*(2,6;\mathcal{R}) = 11/5$ & $2$ & $3$ \\
+$(2, 6)$ & $\mathcal{R}_{p \le 4}$ & $53\;/\;7$ & $\LP^*(2,6;\mathcal{R}) = 7/3$ & $2$ & $3$ \\
+$(2, 8)$ & $\mathcal{R}_{p \le 4}$ & $88\;/\;10$ & $\LP^*(2,8;\mathcal{R}) = 25/8$ & $3$ & $5$ \\
+$(2, 10)$ & $\mathcal{R}_{p \le 5} \cup \mathrm{Mealy}_2 \cup \mathrm{Suf}_{2..4}$ & $28{,}783\;/\;143$ & $\LP^*_{\mathrm{all}}(2,10) \ge \frac{43{,}480{,}483}{10{,}000{,}004}$ & $4$ & $7$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}
+(1) Assign one pair $(w, \alpha) \in F \times \{\A\text{-first}, \B\text{-first}\}$ to each of $2m \le q^r$ distinct $\B$-move prefixes of length $r$, after which $\A$ plays the complementary parity projection of $w$ over the next $k$ rounds (starting with a dummy move on round $r + 1$ for $\B$-first pairs).
+
+(2) For any $x, y \in \{0, 1\}$, $\Pr[f_j(x) = y] = p_c + p_r = 1/2$. For fixed $w = w_1\cdots w_{2k} \in \{0, 1\}^{2k}$ and phase $\phi \in \{0, \dots, k - 1\}$, $\A$-first alignment tests $k$ distinct phases (probability $2^{-k}$), while $\B$-first alignment tests $k - 1$ interior phases ($2^{-(k-1)}$) and requires $w_1 \in \mathrm{im}(f_\phi)$ (probability $p_c + 2p_r = \frac{1}{2} + p_r$). Summing over all $k$ phases yields $\Pr[w \text{ hits}] \le 2(1 + p_r)k\,2^{-k}$, whose reciprocal peaks uniquely at $p_r = 0$.
+
+(3)--(4) The four exact rational dual certificates in Table~\ref{tab:lp-barriers}, the matching exact rational primal optima and minimal row counts ($26$, $53$, and $88$) on $\mathcal{R}_{p \le 3}, \mathcal{R}_{p \le 4}$ at $(2, 6)$ and $\mathcal{R}_{p \le 4}$ at $(2, 8)$, the $S_4$-symmetric $(4, 4)$ primal vector, and the $k = 6$ unmixed witness are all verified in exact rational arithmetic in the accompanying verification suite (Section~\ref{sec:repro}).
+\end{proof}
+
+\subsection{Open problems}\label{sec:open}
+
+\begin{problem}[Full rooted transducers beyond $(2, 2)$ and sharp steady-state matching ceiling]\label{prob:transducers}
+Lift Theorem~\ref{thm:transducer-periodicity}(2) from zero-transient $(3, 2)$- and $(2, 3)$-transducers to the full rooted game across all $46{,}656$ machines by handling multi-rotation transients and transient $T$-orbits. In view of Remark~\ref{rem:transducer-counterexample}, which refutes $\mu_{\mathrm{ss}}(M, k) \le \lfloor(q s^2 + q)/4\rfloor$ at $(q, s) = (3c, 3)$ ($8c$ vs.\ $\lfloor 30c/4 \rfloor$), determine the sharp asymptotic constant in $\max_{M, k \ge 2} \mu_{\mathrm{ss}}(M, k)$ between the $8c$ family at $s = 3$ and Theorem~\ref{thm:s-state-barrier}'s universal ceiling $\lfloor q s^2 / 2 \rfloor$.
+\end{problem}
+
+\begin{problem}[Small-slack and linear-horizon deadlines]\label{prob:deadlines}
+Determine $m_q(2k; 2k + 2)$ beyond $k = 1$ (Proposition~\ref{prop:even-deadline}(2)), and decide whether $m_q^{(\A)}(2k; 2k + 2) < U_q(k, k + 1)$ persists when $B_q^\circ(k + 1)$ fails the independent-set condition of Proposition~\ref{prop:even-deadline}(4), such as at $(q, k) = (2, 4)$. At $t = 2k$, does $m_2(2k; 4k + 1) / U_2(k, 2k) \to 1$ as $k \to \infty$?
+\end{problem}
+
+\begin{problem}[Intermediate $k = 1$ Zimin regimes and $r_\B \ge 2$ biased asymptotics]\label{prob:biased}
+Theorem~\ref{thm:biased-k1-zimin} determines $m_q(r_\A + 1;\; r_\A, 1)$ for all $q \ge 2 r_\A$, settles $m_q(3;\; 2, 1)$ for every $q \ge 2$, and characterizes $m_q(r_\A + 1;\; r_\A, 1) = 1 \iff r_\A \ge 2^{q - 1} - 1$. Determine $m_q(r_\A + 1;\; r_\A, 1)$ in the remaining intermediate Zimin regime $3 \le r_\A < 2^{q - 1} - 1$ with $q < 2 r_\A$ (so $q \ge 4$). For $k \ge 2$, Theorem~\ref{thm:biased-iterated-limit} proves $\lim_{q \to \infty} m_q(k R + s;\; r_\A, 1) / N_q(k) = 1$ for every $r_\A \ge 1$ and $0 \le s \le r_\A$ ($k = o(q)$, and arbitrary $k$ at $s = r_\A$); determine the large-$q$ limit of $m_q(k R;\; r_\A, r_\B) / N_{q^{r_\B}}(k)$ when $r_\B \ge 2$, where single-word prefix simplification fails by Theorem~\ref{thm:biased-prefix-dichotomy}(3).
+\end{problem}
+
+\begin{problem}[Unrestricted fixed-alphabet and proportional-regime asymptotics]\label{prob:unrestricted-asymp}
+In strictly alternating ($1 : 1$) play over a fixed alphabet $q \ge 2$, decide whether $\liminf_{k \to \infty} m_q(2k) / N_q(k) > 1/2$ (in particular, at binary $q = 2$, where Proposition~\ref{prop:barriers} rules out naive tree-capacity, product-measure, and unmixed periodic-schedule bounds). Also determine the limiting ratio $m_q(k R;\; r_\A, 1) / N_q(k)$ in the proportional regime $q \to \infty$ with $k / q \to \gamma \in (0, \infty)$, where Theorem~\ref{thm:biased-iterated-limit}(2) gives $(R - (R - 1) e^{-r_\A^2 \gamma})^{-1}$ as a lower bound.
+\end{problem}
+
+\subsection{Reproducibility}\label{sec:repro}
+
+All computer-assisted verifications and exact rational LP certificates in this paper are deterministically reproducible via the accompanying Python~3.9+ standard-library and C++17 verification suite in \texttt{verification/}, with zero third-party dependencies and zero floating-point certificate acceptance. Table~\ref{tab:repro} maps each verification script and certificate to its certified claims (Theorem~\ref{thm:kraft-rosenfeld} is proved purely analytically and requires no computational verification); the standalone driver \texttt{verification/run\_all.py} runs the full suite (with \texttt{-{}-fast} and \texttt{-{}-skip-cpp} modes).
+
+\begin{table}[htbp]
+\centering
+\caption{Verification scripts and exact rational certificates in \texttt{verification/}.}
+\label{tab:repro}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{6.5cm} >{\raggedright\arraybackslash}p{9.3cm} @{}}
+\toprule
+File(s) in \texttt{verification/} & Certified claims \\
+\midrule
+\texttt{check\_extrema.py}\newline \texttt{independent\_check.cpp}\newline \texttt{verify\_finite\_closures.cpp} & Small unrestricted benchmark minima $m_2(3),\dots,m_2(10)$ and $m_4(4) = 8$ (Section~\ref{sec:intro}); Section~\ref{sec:deadlines} finite checks ($560$ three-word binary sets at deadline~$5$; binary $t = 2k$ minima for $k = 1, 2, 3$) \\
+\texttt{verify\_generalizations.py} & Cross-checks of Theorems~\ref{thm:two-window}, \ref{thm:transducer-periodicity}, \ref{thm:delay-d-rooted}, Propositions~\ref{prop:even-deadline}, \ref{prop:one-state-baseline}, \ref{prop:biased-ac-reduction}, Lemma~\ref{lem:necklace-growth}, and Theorems~\ref{thm:biased-prefix-dichotomy}--\ref{thm:biased-bracket} \\
+\texttt{verify\_biased\_asymptotics\_and\_zimin.py} & Exact checks of Lemma~\ref{lem:zimin-border}, Theorem~\ref{thm:biased-k1-zimin}, and Theorem~\ref{thm:biased-iterated-limit} (symbolic track alignment, $B = r_\A^2$, and exact recurrence $A_q^{(r_\A)}(k)$) \\
+\texttt{verify\_s2\_all\_k.cpp}\newline \texttt{verify\_s2\_odd\_all\_k.cpp} & Finite base cases ($k \le 5$), modulo-$840$ sweeps ($k \le 860$), and boundary checks ($k \in \{6, 7\}$) of Theorem~\ref{thm:two-state-exact} across all $256$ binary two-state transducers, plus $k \le 60$ sanity checks backing the all-$k$ analytic closures (Table~\ref{tab:two-state-map}) \\
+\texttt{verify\_dfes\_and\_transducers.cpp} & Exhaustive finite sweeps ($k \le 72$ at $(3, 2)$; $k \le 420$ at $(2, 3)$) certifying Theorem~\ref{thm:transducer-periodicity}(2) across all $46{,}656$ $(3, 2)$- and $(2, 3)$-transducers (extended to all $k \ge 2$ by Theorem~\ref{thm:transducer-periodicity}(1)) \\
+\texttt{verify\_steady\_state\_matching.py} & Exact certification of Remark~\ref{rem:transducer-counterexample} ($8$ shared trajectories and pairwise distinctness of all $16$ necklaces for $k = 21m - 1$) \\
+\texttt{verify\_barriers\_and\_duals.py}\newline \texttt{certs/cert\_lp\_*.json} & Exact \texttt{fractions.Fraction} verification of Proposition~\ref{prop:barriers}(3)--(4) and Table~\ref{tab:lp-barriers}: four dual bounds with deterministic row-soundness verification, exact minimal row counts ($26, 53, 88$) and matching primal optima, $(4, 4)$ primal, and $k = 6$ witness \\
+\bottomrule
+\end{tabular}
+\end{table}
+\FloatBarrier
+
+\section*{Declarations}
+\noindent\textbf{Funding.} Not applicable.\\
+\noindent\textbf{Competing interests.} The author declares no competing interests.\\
+\noindent\textbf{Data availability.} All verification scripts, the standalone driver \texttt{run\_all.py}, and the four exact rational LP certificates referenced in Section~\ref{sec:repro} are provided in the accompanying \texttt{verification/} directory.\\
+\noindent\textbf{Declaration of AI.} Generative AI systems, specifically
+OpenAI Codex (GPT-series models) and Google Antigravity (Gemini-series
+models), were used extensively throughout this work under the author's
+direction, including problem formulation, proof discovery and
+development, verification software and exact rational certificate
+generation, literature and citation verification, and manuscript
+drafting and revision. All deterministic Python and C++17 verification
+programs and exact rational certificates in \texttt{verification/} were
+executed directly and audited for zero-float, zero-dependency compliance;
+all analytical proofs were checked through author-directed line-by-line
+review and multi-pass AI adversarial critique rather than separate human
+peer refereeing. The author takes full responsibility for all mathematical
+arguments, certificates, citations, and claims in the manuscript.
+
+\bibliographystyle{plainnat}
+{\setlength{\bibsep}{3pt plus 0.5pt}\raggedright\bibliography{references}}
+
+\end{document}

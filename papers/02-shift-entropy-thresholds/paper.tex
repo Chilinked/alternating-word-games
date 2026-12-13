@@ -1,0 +1,2093 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Unavoidable sets and discontinuous entropy thresholds in finite-state shifts},
+  pdfauthor={Lin Kevin Qi}
+}
+
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+
+% Abbreviated title for running head (<=35 characters):
+% Entropy thresholds in shifts
+\title{Unavoidable sets and discontinuous entropy thresholds in finite-state shifts}
+\author{Lin Kevin Qi}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove that forcing zero topological entropy and forcing emptiness
+(unavoidability) for length-$k$ forbidden sets coincide asymptotically
+across irreducible positive-entropy sofic shifts, in both stationary
+probability and cardinality. We show that on any positive-entropy
+strongly connected Markov presentation, both minimum stationary
+probabilities equal $1/k+O(\log k/k^2)$. For fixed $0<\alpha<1$,
+worst-case entropy below probability $\alpha/k$ under the measure of
+maximal entropy drops by only $O(1/k)$ as $k\to\infty$, whereas nonempty
+zero-entropy subshifts arise on $q\ge2$ letters from at most
+$\lfloor(q^k-q)/k\rfloor$ words ($k\ge2$). We deduce exact unavoidable
+counts for the strictly sofic even shift and exact leading constants for
+constant-out-degree vertex shifts. For primitive vertex shifts, we
+introduce a multi-offset periodic-orbit linear program classifying
+sharpness on up to three states and isolating a four-state obstruction
+at length seven, paired with an exponentially convergent two-ended
+Bellman hierarchy separating every extension depth.
+\end{abstract}
+
+\medskip
+\noindent\textbf{2020 Mathematics Subject Classification:} Primary 37B10, 68R15; Secondary 05C20, 37B40, 94A17.\\
+\noindent\textbf{Keywords:} subshift of finite type, sofic shift, unavoidable set, topological entropy, Parry measure, open syncmer, de Bruijn graph.
+
+\section{Introduction}
+
+Forbidding a set $D$ of length-$k$ words from a shift space $X$
+of two-sided infinite sequences leaves the subshift $X_D\subseteq X$
+of all sequences containing no word from $D$. How large must $D$ be to
+collapse $X_D$? Two thresholds stand out. At the stronger threshold,
+$X_D$ becomes empty: every two-sided sequence in $X$ must contain a word
+of $D$, and $D$ is called \emph{unavoidable} in $X$. At the weaker
+threshold, $X_D$ may still be nonempty, but its exponential word-growth
+rate, the topological entropy $h(X_D)$, drops to zero. For example, on
+the binary alphabet $\{0,1\}$ at length $k=2$, forbidding $D=\{11\}$
+leaves the Golden Mean shift with positive entropy
+$\log((1+\sqrt{5})/2)$. Forbidding $D=\{00,11\}$ destroys exponential
+growth while leaving the period-$2$ orbit $(01)^\infty$ ($h(X_D)=0$),
+and adding $01$ makes $D=\{00,01,11\}$ unavoidable ($X_D=\emptyset$).
+
+In a finite right-resolving graph presentation of $X$ (where outgoing
+edges at each vertex carry distinct labels), this contrast has a simple
+combinatorial meaning. Deleting an unavoidable set $D$ destroys
+\emph{every} directed cycle in the lifted $(k-1)$-block graph of the
+presentation. Forcing $h(X_D)=0$, by contrast, only eliminates internal
+branching inside every strongly connected component while still
+permitting arbitrarily many disjoint simple cycles. One might therefore
+expect zero entropy to require far fewer forbidden words than full
+unavoidability. We prove that the two thresholds are in fact
+asymptotically identical across irreducible positive-entropy sofic
+shifts, both in stationary probability and in cardinality. Moreover,
+under the measure of maximal entropy, for every fixed $0<\alpha<1$ the
+worst-case entropy below probability $\alpha/k$ stays within $O(1/k)$ of
+full entropy as $k\to\infty$, producing a sharp discontinuity at
+normalized probability~$1$ in the $k\to\infty$ limit.
+
+\subsection{Setup and stationary probability threshold}
+
+Let $G$ be a finite strongly connected directed graph whose edges carry
+labels from a finite alphabet $\Sigma$, with parallel edges allowed. Let
+$X\subseteq\Sigma^{\mathbb{Z}}$ be the \emph{sofic shift} of label
+sequences of two-sided infinite walks in $G$ \cite{LindMarcus2021}. A
+presentation $G$ is \emph{right-resolving} if outgoing edges from each
+vertex carry distinct labels; every irreducible sofic shift admits a
+finite strongly connected right-resolving presentation
+\cite[\S3.3]{LindMarcus2021}. Write $\mathcal{L}_m(X)$ for the set of
+length-$m$ words (factors) appearing in sequences of $X$. For a
+forbidden set $D\subseteq\mathcal{L}_k(X)$, let $X_D$ be the subshift of
+sequences in $X$ avoiding $D$, and write
+\[
+ h(X_D)=\lim_{m\to\infty}\frac{1}{m}\log|\mathcal{L}_m(X_D)|
+\]
+for its topological entropy. All logarithms in this paper are natural,
+and we set $h(\emptyset)=0$.
+
+Equip each edge $e$ of $G$ with a positive transition probability
+$p_e>0$ summing to~$1$ on outgoing edges at each vertex. Let $\mu$
+denote the induced stationary probability law on label sequences, so
+$\mu(D)$ is the stationary probability that a random length-$k$ block lies
+in $D$.
+
+\begin{theorem}\label{thm:stationary-unavoidable}
+Suppose $G$ is finite and strongly connected with positive edge
+probabilities, and $X$ has positive topological entropy. Then, as
+$k\to\infty$,
+\[
+ \min_{h(X_D)=0}\mu(D)
+ =\frac{1}{k}+O\!\left(\frac{\log k}{k^2}\right),\qquad
+ \min_{D\textup{ unavoidable in }X}\mu(D)
+ =\frac{1}{k}+O\!\left(\frac{\log k}{k^2}\right),
+\]
+where the minima range over sets $D\subseteq\mathcal{L}_k(X)$.
+Moreover, for any letter $z$ appearing in $X$, an unavoidable set
+attaining the upper estimate can be chosen with
+$\mu(\{w\in D:w_1\ne z\})=O(e^{-ck})$ for some $c>0$. The implied
+constants may depend on the presentation and transition probabilities.
+\end{theorem}
+
+On the full $q$-shift $\Sigma^{\mathbb{Z}}$ ($q=|\Sigma|\ge2$),
+represented by the de Bruijn graph $B_q(k)$ with vertex set
+$\Sigma^{k-1}$ and edges labeled by $\Sigma^k$
+\cite{deBruijn1946Cycles}, unavoidable sets have a classical history.
+Sch{\"u}tzenberger proved the asymptotic $q^k/k$
+\cite{Schutzenberger1964}. Golomb \cite{Golomb1967}, Lempel
+\cite{Lempel1971}, Mykkeltveit \cite{Mykkeltveit1972}, Saker and Higgins
+\cite{SakerHiggins2002,HigginsSaker2006}, and Champarnaud, Hansel and
+Perrin \cite{ChamparnaudHanselPerrin2004} established that the exact
+minimum size of an unavoidable set of length-$k$ words is the necklace
+count $N_q(k)=\frac{1}{k}\sum_{e\mid k}\varphi(k/e)q^e$.
+
+Under the weaker requirement of positive entropy or nonemptiness, Miller
+proved a general nonemptiness criterion for forbidden sets of varying
+word lengths \cite{Miller2012}. For uniform length $k$ in the binary
+full shift, Quas proved $h(X_D)>0$ whenever $|D|\le\alpha 2^k/k$ for any
+fixed $\alpha<1/2$ and large $k$ \cite{Quas2017}, in the discussion
+where Pavlov expected the sharp threshold $\alpha<1$
+\cite{Pavlov2017Forbidden}. Pavlov \cite[Theorem~4.1]{Pavlov2022} and
+Rosenfeld \cite[Corollary~19]{Rosenfeld2025Entropy} proved general
+variable-length positive-entropy criteria; for uniform length $k$,
+Rosenfeld's coefficient $(1-1/k)^{k-1}$ tends to $1/e$. Ramsey
+\cite{Ramsey2024MultiWord} bounded entropy loss under multi-word
+perturbations for small forbidden sets.
+Theorem~\ref{thm:stationary-unavoidable} establishes the sharp constant
+$1$ for zero entropy and extends the threshold to arbitrary strongly
+connected Markov presentations.
+
+For the upper bound of Theorem~\ref{thm:stationary-unavoidable}, we
+select a length-$k$ word whenever its first length-$\ell$ block is
+smallest among its $k-\ell+1$ consecutive length-$\ell$ blocks under a
+random linear order that places blocks starting with $z$ first. In
+sequence sketching, this local rule is Edgar's \emph{first-position open
+syncmer} \cite{Edgar2021Syncmers}, part of the literature on minimizers
+\cite{MarcaisDeBlasioKingsford2018}, universal hitting sets
+\cite{ZhengKingsfordMarcais2021}, and local $k$-mer selection
+\cite{ShawYu2022}. We extend its analysis to arbitrary strongly
+connected Markov presentations and pair it with a matching
+rotation-invariant closed-walk lower bound.
+
+\subsection{A discontinuous entropy threshold below \texorpdfstring{$1/k$}{1/k}}
+
+Replacing fixed-prefix counting in the closed-walk lower bound by the
+Shannon entropy chain rule yields both an explicit finite-$k$ entropy
+lower bound in the full $q$-shift and a sharp discontinuity in the
+$k\to\infty$ limit under the measure of maximal entropy
+(Figure~\ref{fig:entropy-jump}). Specifically, for any fixed
+$0<\alpha<1$, the worst-case entropy below probability $\alpha/k$ under
+the measure of maximal entropy drops by only $O(1/k)$ relative to $h(X)$
+as $k\to\infty$, whereas at probability $(1+o(1))/k$ there already exist
+nonempty subshifts of zero entropy.
+
+\begin{theorem}\label{thm:entropy-jump}
+The finite-length and asymptotic worst-case entropy below probability
+$1/k$ behave as follows.
+\begin{enumerate}
+ \item In the full $q$-shift ($q\ge2$), for every integer $k\ge1$, every
+ set $D\subseteq\Sigma^k$ with density $\rho=|D|/q^k$, and every
+ integer $L\ge k$ with $L\rho<1$,
+ \begin{equation}\label{eq:full-shannon}
+  h(X_D)\ge\log q+\frac{\log(1-L\rho)}{L-k+1}.
+ \end{equation}
+ Consequently, for every fixed $0<\alpha<1$,
+ \[
+  \min_{\substack{D\subseteq\Sigma^k\\ |D|\le\alpha q^k/k}} h(X_D)
+  =\log q-\Theta_{q,\alpha}(k^{-1})
+ \]
+ as $k\to\infty$. By contrast, for every $q\ge2$ there exists
+ $D\subseteq\Sigma^k$ such that $X_D$ is nonempty and $h(X_D)=0$, with
+ $|D|=q-1$ when $k=1$ and $|D|\le\lfloor(q^k-q)/k\rfloor$ for every
+ $k\ge2$.
+ \item More generally, let $X$ be an irreducible sofic shift of positive
+ topological entropy with unique measure of maximal entropy $\mu$. For
+ every fixed $0<\alpha<1$, if $D\subseteq\mathcal{L}_k(X)$ satisfies
+ $\mu(D)\le\alpha/k$, then
+ \[
+  h(X_D)\ge h(X)-O_{X,\alpha}(k^{-1})
+ \]
+ uniformly in $D$ as $k\to\infty$.
+\end{enumerate}
+\end{theorem}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex,x=5.6cm,y=3.2cm]
+  % Axes
+  \draw[->,thick] (0,0) -- (1.45,0) node[right,font=\small] {$|D|/(q^k/k)$};
+  \draw[->,thick] (0,0) -- (0,1.22) node[above,font=\small] {$\min h(X_D)/\log q$};
+
+  % Reference lines and ticks
+  \draw[dashed,black!40] (0,1) -- (1.0,1);
+  \draw[dashed,black!40] (1,0) -- (1,1);
+  \draw[thick] (-0.015,0.5) -- (0.015,0.5);
+  \draw[thick] (0.5,-0.025) -- (0.5,0.025);
+  \draw[thick] (1.0,-0.025) -- (1.0,0.025);
+
+  % Labels on axes
+  \node[left,font=\small] at (0,1) {$1$};
+  \node[left,font=\small] at (-0.015,0.5) {$0.5$};
+  \node[left,font=\small] at (0,0) {$0$};
+  \node[below,font=\small] at (0.5,-0.025) {$0.5$};
+  \node[below,font=\small] at (1,-0.025) {$1$};
+
+  % Limiting k -> infinity step function
+  \draw[very thick,black] (0,1) -- (0.985,1);
+  \node[font=\footnotesize,above right] at (0.04,1.03)
+    {limit as $k\to\infty$ (loss $\Theta_{q,\alpha}(1/k)$ for fixed $0<\alpha<1$)};
+
+  % Exact eq. (1.1) positive lower bound at q=2, k=64 (attainable integer |D|, q^k/k = 2^58)
+  \draw[thick,dashed,black!75] plot coordinates {
+    (0.0000,1.0000) (0.0313,0.9991) (0.0625,0.9979) (0.0938,0.9965)
+    (0.1250,0.9949) (0.1563,0.9930) (0.1875,0.9908) (0.2188,0.9883)
+    (0.2500,0.9854) (0.2813,0.9822) (0.3125,0.9785) (0.3438,0.9742)
+    (0.3750,0.9693) (0.4063,0.9637) (0.4375,0.9573) (0.4688,0.9498)
+    (0.5000,0.9411) (0.5313,0.9309) (0.5625,0.9189) (0.5938,0.9045)
+    (0.6250,0.8872) (0.6563,0.8662) (0.6875,0.8402) (0.7188,0.8074)
+    (0.7500,0.7655) (0.7813,0.7102) (0.8125,0.6346) (0.8438,0.5267)
+    (0.8750,0.3634) (0.9000,0.1543) (0.9063,0.0924) (0.9100,0.0458)
+    (0.91304,0.0000)
+  };
+
+  % Exact eq. (1.1) positive lower bound at q=2, k=16 (attainable integer |D|, q^k/k = 4096)
+  \draw[thick,dotted,black!85] plot coordinates {
+    (0.0000,1.0000) (0.0313,0.9963) (0.0625,0.9917) (0.0938,0.9862)
+    (0.1250,0.9798) (0.1563,0.9724) (0.1875,0.9640) (0.2188,0.9544)
+    (0.2500,0.9435) (0.2813,0.9312) (0.3125,0.9172) (0.3438,0.9013)
+    (0.3750,0.8832) (0.4063,0.8626) (0.4375,0.8390) (0.4688,0.8119)
+    (0.5000,0.7807) (0.5313,0.7445) (0.5625,0.7024) (0.5938,0.6536)
+    (0.6250,0.5957) (0.6563,0.5250) (0.6875,0.4406) (0.7188,0.3401)
+    (0.7500,0.2018) (0.7813,0.0524) (0.7893,0.0011) (0.7896,0.0000)
+  };
+  \foreach \px/\py in {
+    0.0625/0.9917, 0.1250/0.9798, 0.1875/0.9640, 0.2500/0.9435,
+    0.3125/0.9172, 0.3750/0.8832, 0.4375/0.8390, 0.5000/0.7807,
+    0.5625/0.7024, 0.6250/0.5957, 0.6875/0.4406, 0.7500/0.2018,
+    0.7896/0.0000
+  }{
+    \fill[black!85] (\px,\py) circle (1.15pt);
+  }
+
+  % Curve annotations with clean leader arrows
+  \node[font=\footnotesize,left,align=right] at (0.55,0.44)
+    {exact bound~\eqref{eq:full-shannon}\\[1pt]$q=2,\;k=16$};
+  \draw[->,thin,black!75] (0.56,0.45) -- (0.650,0.525);
+
+  \node[font=\footnotesize,right,align=left] at (1.05,0.68)
+    {exact bound~\eqref{eq:full-shannon}\\[1pt]$q=2,\;k=64$};
+  \draw[->,thin,black!75] (1.04,0.68) -- (0.835,0.575);
+
+  % Discontinuity at 1
+  \draw[thick,fill=white] (1,1) circle (2.2pt);
+  \fill[black] (1,0) circle (2.2pt);
+  \draw[very thick,black] (1,0) -- (1.38,0);
+  \node[font=\footnotesize,above right,align=left] at (1.03,0.08)
+    {nonempty $X_D$ with $h(X_D)=0$\\[1pt]already at $|D|\le\lfloor(q^k-q)/k\rfloor$ ($k\ge2$)};
+\end{tikzpicture}
+\caption{The discontinuous entropy threshold of
+Theorem~\ref{thm:entropy-jump}(1) in the full $q$-shift, plotting
+normalized worst-case entropy $\min h(X_D)/\log q$ against
+$|D|/(q^k/k)$. The solid step shows the $k\to\infty$ limit: for every
+fixed $0<\alpha<1$, worst-case entropy remains
+$\log q-\Theta_{q,\alpha}(1/k)$ as $k\to\infty$, whereas nonempty
+zero-entropy subshifts already exist at $|D|\le\lfloor(q^k-q)/k\rfloor$
+($k\ge2$). The two lower curves show the exact nonnegative part
+$\max\bigl\{0,\max_{L\ge k,\,L|D|<q^k}(1+\frac{\log(1-L|D|/q^k)}{(L-k+1)\log q})\bigr\}$
+of the finite-length lower bound~\eqref{eq:full-shannon} evaluated at
+attainable integer cardinalities $|D|$ for $(q,k)=(2,16)$ (dotted, with
+marks at multiples of $256$ and at the zero cutoff $|D|=3234$; positive
+up to $|D|=3233$, $x\approx0.789$)
+and $(q,k)=(2,64)$ (dashed; positive up to $x\approx0.913$).}
+\label{fig:entropy-jump}
+\end{figure}
+
+\subsection{Cardinality equivalence and leading constants for sofic and vertex shifts}
+
+For a general shift $X$, let $U_X(k)$ denote the minimum cardinality of
+an unavoidable set $D\subseteq\mathcal{L}_k(X)$, let $Z_X(k)$ denote the
+minimum cardinality of a set $D\subseteq\mathcal{L}_k(X)$ satisfying
+$h(X_D)=0$, and let $C_X(k)$ count the periodic orbits of $X$ whose
+least periods divide $k$. Because distinct periodic orbits whose least
+periods divide $k$ use disjoint sets of length-$k$ words, we always have
+\[
+ C_X(k)\le U_X(k)\qquad\text{and}\qquad Z_X(k)\le U_X(k).
+\]
+Champarnaud, Hansel and Perrin asked when exact equality $U_X(k)=C_X(k)$
+holds for shifts of finite type
+\cite[Conclusion]{ChamparnaudHanselPerrin2004}.
+
+A \emph{vertex shift} is the shift of two-sided vertex sequences of walks
+in a directed graph with $0$--$1$ adjacency matrix $M$
+\cite[Chapter~2]{LindMarcus2021}. When $M$ is irreducible with Perron
+root $\lambda>1$, its unique measure of maximal entropy is the
+\emph{Parry measure} \cite{Parry1964}, under which a length-$k$ word $w$
+has probability $l_{w_1}r_{w_k}/\lambda^{k-1}$ determined by the left
+and right Perron eigenvectors $l,r>0$ (normalized by $l^\top r=1$).
+More generally, every irreducible sofic shift $X$ of positive entropy
+$h(X)=\log\lambda>0$ admits a finite strongly connected right-resolving
+presentation $G$ whose Parry edge measure pushes forward to the unique
+measure of maximal entropy on $X$. Because cylinder probabilities still
+vary across words whenever $G$ is irregular, equality of minimum
+stationary probabilities in Theorem~\ref{thm:stationary-unavoidable} does
+not by itself equate the minimum cardinalities $Z_X(k)$ and $U_X(k)$. Our
+third main theorem bridges this gap across all irreducible sofic shifts
+via a lifted Cauchy--Schwarz splicing argument.
+
+\begin{theorem}\label{thm:zero-vs-unavoidable}
+Let $X$ be an irreducible sofic shift with positive topological entropy
+$h(X)=\log\lambda>0$ ($\lambda>1$). Then
+\[
+ 0\le U_X(k)-Z_X(k)
+ =O_X\!\left(\frac{\lambda^{k-1}}{k}\sqrt{\frac{\log k}{k}}\right)
+\]
+as $k\to\infty$; in particular, $Z_X(k)/U_X(k)\to 1$. Moreover, for any
+finite strongly connected presentation $G$ of $X$ with edge shift
+$\hat{X}_G$, the label projection satisfies $U_X(k)\le U_{\hat{X}_G}(k)$
+for every $k\ge1$.
+\end{theorem}
+
+Theorem~\ref{thm:zero-vs-unavoidable} covers every irreducible shift of
+finite type of arbitrary step as well as strictly sofic shifts. In
+Section~\ref{sec:vertex-shifts}, we apply it to determine exact
+unavoidable counts for the strictly sofic even shift at every word
+length~$k$, showing that they exceed its periodic-orbit count by an
+asymptotic factor equal to the golden ratio
+(Corollary~\ref{cor:even-shift}). We also determine exact leading
+constants for all constant-out-degree vertex shifts, recovering the
+Kautz feedback asymptotic
+\cite{XuWuHuangYang2007Kautz,XuYinZhangHuang2014}
+(Corollary~\ref{cor:regular-unavoidable}), and establish a one-step
+two-ended upper bound together with irregular and periodic examples
+(Proposition~\ref{prop:two-ended} and Example~\ref{ex:irregular-shifts}).
+
+\subsection{Lower- and upper-bound hierarchies for primitive vertex shifts}
+
+Beyond constant-out-degree graphs and one-step extensions,
+Section~\ref{sec:cycle-lp} develops paired lower- and upper-bound
+hierarchies that bracket $k\,U_X(k)/\lambda^{k-1}$ and
+$k\,Z_X(k)/\lambda^{k-1}$ asymptotically on general primitive vertex
+shifts. These two bounds coincide on substantial families, while whether
+either bound is sharp in general remains open (Section~\ref{sec:open}).
+
+On the lower-bound side, counting incidences against periodic orbits of
+every shifted length $k+m$ ($m\ge-1$) together with the Parry bound
+produces a finite-dimensional endpoint linear program with an exact
+finitely supported strong dual (Lemma~\ref{lem:multi-offset} and
+Theorem~\ref{thm:cycle-lp}). This linear program yields general
+algebraic obstructions to asymptotic periodic-orbit sharpness
+$U_X(k)\sim C_X(k)$ and completely classifies all primitive $0$--$1$
+matrices of size $q\le3$: sharpness holds if and only if $M$ has an
+all-ones row or column, and the lower and upper bounds coincide on $22$
+of the $24$ classes at $q=3$ while bracketing the remaining two
+(Theorem~\ref{thm:obstructions-3state}). At $q=4$, however, we isolate a
+symmetric benchmark shift where the endpoint linear program equals
+$\lambda$ and exact equality $U_X(k)=C_X(k)$ holds for $1\le k\le6$, yet
+a fractional cycle-packing certificate of value $1189/12>99$ forces
+$U_X(7)\ge100>99=C_X(7)$ (Proposition~\ref{prop:mopen-k7}).
+
+On the upper-bound side, allowing $s\ge0$ adaptive left-or-right
+extension steps defines a monotone Bellman operator on endpoint costs
+that converges exponentially to a universal asymptotic upper bound
+(Theorem~\ref{thm:bellman-hierarchy}). We establish a finite-depth
+criterion under which this upper bound meets the exact Parry lower
+bound, and we construct an explicit family of primitive graphs attaining
+exact Parry constants while strictly separating every extension depth
+$0\le t\le s$ and improving exponentially over one-step two-ended
+bounds, alongside a four-state example already separating depth~$2$ from
+depth~$1$ (Proposition~\ref{prop:bellman-separation}).
+
+\medskip
+\noindent\textbf{Organization.} Sections~\ref{sec:stationary}--\ref{sec:vertex-shifts} prove
+Theorems~\ref{thm:stationary-unavoidable}--\ref{thm:zero-vs-unavoidable}
+and their sofic and vertex-shift applications.
+Section~\ref{sec:cycle-lp} develops the endpoint linear program, the
+$q\le3$ classification, the four-state benchmark shift, and the
+two-ended Bellman hierarchy; Section~\ref{sec:open} collects open
+problems.
+
+\section{Stationary probability threshold via circular walks}\label{sec:stationary}
+
+Let $G$ be a finite strongly connected digraph with labeled edges
+(parallel edges allowed), let $X$ be the shift of label sequences of
+two-sided paths in $G$, and equip each edge $e$ with a positive
+probability $p_e$ summing to~$1$ on outgoing edges at each vertex. Write
+$P_{uv}$ for the total probability on edges from $u$ to $v$, $\pi$ for
+the stationary distribution of $P$, and $\mu$ for the induced stationary
+law on label sequences, with $\mu(D)$ denoting the probability that the
+label block at positions $1,\ldots,k$ lies in $D$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:stationary-unavoidable}]
+Let $\delta$ be the period of $G$. For a sufficiently large multiple
+$L\ge k$ of $\delta$, assign to each rooted closed walk of length $L$
+probability proportional to $\prod_{i=1}^L p_{e_i}$. The normalizing
+factor is $T_L=\operatorname{tr}(P^L)$, and the resulting law $\nu_L$ is
+invariant under cyclic rotation of the edge list. For a prescribed
+length-$k$ edge path from $u$ to $v$, its probability as the initial
+path under $\nu_L$ is
+\[
+ \frac{(P^{L-k})_{vu}}{T_L}\prod_{i=1}^k p_{e_i}.
+\]
+Applying Perron--Frobenius to $P^\delta$ on each cyclic class gives
+$(P^m)_{vu}=\delta\pi_u(1+O(\tau^m))$ for some $0<\tau<1$ whenever $m$
+lies in the residue class of paths from $v$ to $u$. Since
+$\delta\mid L$, the length $L-k$ has the required residue and
+$T_L=\delta(1+O(\tau^L))$. Summing over length-$k$ paths with labels in
+$D$ yields
+\begin{equation}\label{eq:closed-walk-transfer}
+ \nu_L(D)=\bigl(1+O(\tau^{L-k})\bigr)\mu(D)
+\end{equation}
+uniformly in $D$. Moreover, a length-$L$ edge walk from $u_0$ to $u_L$
+has density $\mathbf{1}_{\{u_L=u_0\}}/(T_L\pi_{u_0})$ under $\nu_L$
+relative to the stationary path law $\mathbb{P}_{\mathrm{stat}}$, so
+every event $\mathcal{A}$ on length-$L$ edge walks satisfies
+\begin{equation}\label{eq:path-compare}
+ \nu_L(\mathcal{A})
+ \le\frac{1}{T_L\min_u\pi_u}\,\mathbb{P}_{\mathrm{stat}}(\mathcal{A}).
+\end{equation}
+
+We next note that there exist constants $K<\infty$ and $0<\sigma<1$ such
+that, conditional on the past path, any prescribed future label block of
+length $m$ has probability at most $K\sigma^m$. Indeed, if all future
+labels were uniquely determined from some state, strong connectivity
+would propagate this property to every state, bounding
+$|\mathcal{L}_m(X)|$ by $|V(G)|$ and contradicting $h(X)>0$. Hence there
+is a common length $b_0$ such that at least two distinct length-$b_0$
+label blocks arise from every state. Because all edge probabilities are
+positive, the maximum probability of any $b_0$-block is at most $1-\eta$
+for some $\eta>0$, uniformly over states, and iterating over disjoint
+$b_0$-blocks yields $K\sigma^m$.
+
+\emph{Lower bound.} Let $\mathcal{E}$ be the event that a length-$L$
+walk is closed and all $L$ of its circular $k$-words avoid $D$, and put
+$a=\nu_L(\mathcal{E})$. By~\eqref{eq:path-compare}, some fixed initial
+length-$(k-1)$ edge path $\gamma_0$ has conditional probability at least
+$T_L(\min_u\pi_u)a$ of being completed to a walk in $\mathcal{E}$. Each
+prescribed label string of length $L-k+1$ completing $\gamma_0$ has
+conditional probability at most $K\sigma^{L-k+1}$. For each of the $R$
+distinct completing suffix label strings, choose one completing walk and
+rotate it so that it begins immediately after $\gamma_0$. These $R$
+rotated closed walks all start and end at the terminal vertex of
+$\gamma_0$ and all finish with $\gamma_0$, so they can be concatenated
+in any order into two-sided infinite walks whose $k$-factors all avoid
+$D$. Because their length-$L$ label words are pairwise distinct, we have
+$h(X_D)\ge L^{-1}\log R$ whenever $R\ge1$ (and $a=0$ when $R=0$), whence
+\begin{equation}\label{eq:avoid-entropy}
+ a\le \frac{K}{T_L\min_u\pi_u}\,e^{Lh(X_D)}\sigma^{L-k+1}.
+\end{equation}
+Choose $L$ to be the least multiple of $\delta$ at least $k+B\log k$.
+For $B$ sufficiently large, the relative error
+in~\eqref{eq:closed-walk-transfer} is $O(k^{-3})$, and
+\eqref{eq:avoid-entropy} gives $a=O(k^{-3})$ whenever $h(X_D)=0$. By
+rotation invariance and the union bound over the $L$ starting positions,
+$1-a\le L\nu_L(D)$. Transferring back to $\mu$
+via~\eqref{eq:closed-walk-transfer} yields
+$\mu(D)\ge 1/k - O(\log k/k^2)$.
+
+\emph{Upper bound.} Fix a letter $z$ appearing in $X$ and a block length
+$\ell=\lceil B'\log k\rceil$, with $s=k-\ell+1$. Order the words of
+length $\ell$ by ranking those beginning with $z$ (the \emph{preferred}
+blocks) before all others, using a uniformly random linear order within
+that preferred class and any fixed linear order on the remaining
+$\ell$-blocks. Include an admissible length-$k$ word in $D$ if its first
+$\ell$-block is minimum among its $s$ consecutive $\ell$-blocks
+(breaking ties in favor of the first block; this is Edgar's
+first-position open-syncmer rule \cite{Edgar2021Syncmers}). For every
+linear order, $D$ is unavoidable in $X$: any two-sided sequence
+$x\in X$ contains only finitely many distinct $\ell$-blocks, so some
+$\ell$-block occurring in $x$ is least among those present in $x$, and
+any occurrence of it starts a selected length-$k$ word in $D$.
+
+Any selected word beginning with a letter other than $z$ contains no $z$
+in its first $s$ positions. Since $G$ is strongly connected and every
+edge has positive probability, there exist $r_0\ge1$ and $\varepsilon>0$
+such that, from every state, the probability of seeing $z$ within $r_0$
+steps is at least $\varepsilon$. Splitting into disjoint $r_0$-blocks
+gives $\mu(\{w\in D:w_1\ne z\})=O(e^{-c_0 s})=O(e^{-ck})$ (for positive
+constants $c_0$ and $c<c_0$) uniformly over all linear orders. Because
+the indicators of seeing $z$ in successive $r_0$-blocks stochastically
+dominate independent Bernoulli trials, there is also a constant
+$\gamma>0$ such that a stationary length-$L$ word contains at least
+$\gamma L$ occurrences of $z$ outside an event of exponentially small
+probability.
+
+In a stationary word, any two specified $\ell$-blocks agree with
+probability at most $K\sigma^\ell$, even if they overlap. Indeed,
+conditional on the past path up to the start of the second block,
+equality forces each letter of the second block to copy the letter at
+the fixed displacement, prescribing a single length-$\ell$ continuation
+by induction. Rotating any pair of circular $\ell$-blocks into the first
+$\lfloor L/2\rfloor+\ell$ positions lets us carry both bounds from
+$\mathbb{P}_{\mathrm{stat}}$ to $\nu_L$ via~\eqref{eq:path-compare}.
+Choosing $B'$ sufficiently large ensures that the $\nu_L$-probability of
+having fewer than $\gamma L$ occurrences of $z$ or any repeated circular
+$\ell$-block is $O(k^{-2})$.
+
+On any remaining closed walk (using the same closed-walk length $L$ as
+in the lower bound) with $N\ge\gamma L$ occurrences of $z$ and $L$
+distinct circular $\ell$-blocks, put $r=L-s=O(\log k)$. Every circular
+window of $s$ consecutive positions contains at least $N-r$ preferred
+blocks (with $N-r>0$ for large $k$). Because preferred blocks are ranked
+ahead of all other blocks, no position starting outside $z$ can be
+minimal in its $s$-window. Since all $L$ circular $\ell$-blocks are
+distinct, the $\ge N-r$ preferred blocks in any $s$-window are pairwise
+distinct, so under the uniformly random order on preferred blocks each
+position starting at $z$ is selected with probability at most
+$1/(N-r)$. Averaging over the $L$ rotations gives selection probability
+at most
+\[
+ \frac{N}{L(N-r)}=\frac{1}{L}+O\!\left(\frac{\log k}{k^2}\right).
+\]
+Adding $O(k^{-2})$ for the exceptional walks, transferring from $\nu_L$
+to $\mu$ via~\eqref{eq:closed-walk-transfer}, and choosing a linear
+order with stationary probability at most the mean completes the proof.
+\end{proof}
+
+\section{The discontinuous entropy drop below \texorpdfstring{$1/k$}{1/k}}\label{sec:entropy}
+
+We now prove Theorem~\ref{thm:entropy-jump}. For each fixed
+$0<\alpha<1$, avoiding a forbidden set of probability at most $\alpha/k$
+under the measure of maximal entropy costs only $O(1/k)$ in topological
+entropy as $k\to\infty$. By contrast, forbidden sets of probability
+$(1+o(1))/k$ can already force zero entropy, with cardinality at most
+$\lfloor(q^k-q)/k\rfloor$ for every $k\ge2$ (and $q-1$ for $k=1$) in the
+full $q$-shift. Throughout this section, $H(\cdot)$ denotes
+natural-logarithm Shannon entropy.
+
+\begin{proof}[Proof of Theorem~\ref{thm:entropy-jump}]
+\emph{Part~(1), lower bound.} Draw a uniformly random rooted circular
+word $(W_1,\ldots,W_L)\in\Sigma^L$. Each of its $L$ circular $k$-factors
+is uniformly distributed on $\Sigma^k$ (including when $L=k$), so the
+event $\mathcal{E}$ that all $L$ circular $k$-factors avoid $D$ has
+probability $a\ge 1-L\rho>0$. Condition on $\mathcal{E}$. The
+conditioned law is uniform on $aq^L$ words and invariant under cyclic
+rotation, so $H(W_1,\ldots,W_L)=L\log q+\log a$. Put
+$t=H(W_k\mid W_1,\ldots,W_{k-1})$. For each $j\in\{k,\ldots,L\}$,
+conditioning and rotation invariance give
+\[
+ H(W_j\mid W_1,\ldots,W_{j-1})
+ \le H(W_j\mid W_{j-k+1},\ldots,W_{j-1})=t,
+\]
+and $H(W_1,\ldots,W_{k-1})\le (k-1)\log q$. By the chain rule,
+\begin{equation}\label{eq:chain-rule}
+ L\log q+\log a\le (k-1)\log q+(L-k+1)t.
+\end{equation}
+
+For $k=1$, the independent process with marginal $W_1$ avoids $D$ and
+has entropy rate $t$, so $h(X_D)\ge t$. For $k\ge2$, let $\mu_k$ and
+$\mu_{k-1}$ be the conditioned laws of $(W_1,\ldots,W_k)$ and
+$(W_1,\ldots,W_{k-1})$. By rotation invariance,
+$\sum_{x\in\Sigma}\mu_k(xv)=\mu_{k-1}(v)=\sum_{y\in\Sigma}\mu_k(vy)$ for
+every $v\in\Sigma^{k-1}$. On the support of $\mu_{k-1}$, defining
+transition probabilities
+$P(v_1\cdots v_{k-1}\to v_2\cdots v_{k-1}y)=\mu_k(vy)/\mu_{k-1}(v)$
+produces a stationary order-$(k-1)$ Markov chain whose transitions all
+avoid $D$. Every positive-probability state has both incoming and
+outgoing positive transitions, so every finite positive-probability
+trajectory extends to a two-sided sequence in $X_D$ and lies in
+$\mathcal{L}_n(X_D)$. Its length-$n$ entropy satisfies
+\[
+ \log|\mathcal{L}_n(X_D)|
+ \ge H(W_1,\ldots,W_{k-1})+(n-k+1)t
+\]
+for every $n\ge k$; dividing by $n$ and letting $n\to\infty$ gives
+$h(X_D)\ge t$. Substituting $a\ge 1-L\rho$ into~\eqref{eq:chain-rule}
+proves~\eqref{eq:full-shannon}.
+
+For fixed $0<\alpha<1$ and $\rho\le\alpha/k$, take
+$L=\lfloor(1+\alpha)k/(2\alpha)\rfloor$. For all
+$k\ge 2\alpha/(1-\alpha)$, we have $L\ge k$,
+$1-L\rho\ge(1-\alpha)/2$, and $L-k+1>k(1-\alpha)/(2\alpha)$, whence
+\[
+ 0\le\log q-h(X_D)
+ \le\frac{2\alpha}{(1-\alpha)k}\log\frac{2}{1-\alpha}.
+\]
+
+\emph{Part~(1), matching upper bound.} Fix distinct letters
+$0,1\in\Sigma$, let $m=\lceil\log_q(k/\alpha)\rceil$ (so $m\le k$ for
+large $k$), and let $D\subseteq\Sigma^k$ consist of all length-$k$ words
+beginning with $u=0^{m-1}1$. Then
+$\alpha/(qk)<q^{-m}=|D|/q^k\le\alpha/k$, and avoiding $D$ is equivalent
+to avoiding $u$. Write $a_n$ for the number of length-$n$ words over
+$\Sigma$ avoiding $u$ ($a_0=1$). Because $u$ is unbordered, appending
+$u$ to a $u$-free word of length $n-m$ cannot create an earlier
+occurrence of $u$ overlapping the final copy; therefore
+$a_n=qa_{n-1}-a_{n-m}$ for all $n\ge m$. Setting $b_n=a_n/q^n$, the
+sequence $(b_n)$ is nonincreasing, so
+$b_n=b_{n-1}-q^{-m}b_{n-m}\le(1-q^{-m})b_{n-1}$ for $n\ge m$. Taking
+exponential growth rates gives
+\[
+ h(X_D)\le\log q+\log(1-q^{-m})<\log q-\frac{\alpha}{qk}.
+\]
+
+\emph{Part~(1), zero-entropy endpoint.} For $k=1$, delete $q-1$ letters;
+for $k=2$, fix a linear order on $\Sigma$ and delete all
+$\binom{q}{2}=(q^2-q)/2$ strictly descending pairs, leaving only
+nondecreasing words (hence only constant cycles). For $k\ge3$, we retain
+the origin cycles in Mykkeltveit's Fourier crossing construction
+\cite{Mykkeltveit1972} using the rotated normalization of Zheng,
+Kingsford and Mar{\c{c}}ais
+\cite[Definition~3 and \S3.3]{ZhengKingsfordMarcais2021}.
+{\'A}lvarez, Becher, Mereb, Pajor and Soto
+\cite[Lemma~4]{AlvarezBecherMerebPajorSoto2024} showed that the cycles
+surviving these off-origin cuts are precisely the cyclic rotation orbits
+(pure-cycling-register cycles) mapped to the origin. This yields the
+finite zero-entropy endpoint directly as follows. Identify $\Sigma$ with
+$q$ distinct real numbers, put $\omega=e^{2\pi i/k}$, and set
+\[
+ f(w)=\sum_{j=0}^{k-1}w_j\omega^{j+1}
+ \qquad(w=w_0\cdots w_{k-1}\in\Sigma^k).
+\]
+Delete $w$ if and only if
+\begin{equation}\label{eq:fourier-rule}
+ \Im f(w)\le 0 < \Im(\omega^{-1}f(w)).
+\end{equation}
+Left cyclic rotation multiplies $f(w)$ by $\omega^{-1}$, so every word
+with $f(w)\neq0$ has $k$ distinct rotations whose values form a regular
+$k$-gon around~$0$; rotating by $\omega^{-1}$ crosses from
+$\{\Im\le0\}$ into $\{\Im>0\}$ exactly once, while words with $f(w)=0$
+are never deleted. Because the $q$ constant words all satisfy
+$f(c^k)=0$, we obtain
+$|D|=(q^k-|\{w:f(w)=0\}|)/k\le\lfloor(q^k-q)/k\rfloor$.
+
+If $w'$ is the next consecutive edge after $w$ in $B_q(k)$ (obtained by
+dropping $x=w_0$ and appending $y$), then
+$f(w')=\omega^{-1}f(w)+y-x$, so $\Im f(w')=\Im(\omega^{-1}f(w))$. Along
+any surviving periodic sequence of period $p$,
+rule~\eqref{eq:fourier-rule} forbids $\Im f$ from crossing from
+nonpositive to positive, so $\Im f$ is either everywhere positive or
+everywhere nonpositive along the period. Summing $f$ over the $p$
+consecutive $k$-windows weights every letter position by
+$\sum_{j=1}^k\omega^j=0$, forcing $\sum\Im f=0$ and hence $\Im f(w)=0$
+for every window $w$ on the orbit. Then
+$\Im(\omega^{-1}f(w))=\Im f(w')=0$ as well; since $\sin(2\pi/k)\neq0$
+for $k\ge3$, this forces $f(w)=0$ everywhere on the orbit, and the
+successor identity gives $y=x$. Thus every periodic sequence in $X_D$
+has period dividing $k$. In any finite digraph, a strongly connected
+component containing a vertex with two distinct internal outgoing edges
+admits two return walks of distinct first edges, whose powers of equal
+length can be concatenated freely to yield periodic points of unbounded
+least period and positive entropy. Consequently $h(X_D)=0$, while every
+constant sequence $c^\infty$ survives.
+
+\emph{Part~(2).} Every irreducible sofic shift $X$ of positive entropy
+admits a finite strongly connected right-resolving labeled presentation
+$G$ \cite[\S3.3]{LindMarcus2021}. Let $A$ be the edge-count adjacency
+matrix of $G$, with Perron root $\lambda>1$, period $\delta$, and
+positive right Perron vector $r$. Because $G$ is right-resolving, in any
+subshift of the edge shift of $G$ each length-$n$ label word arises from
+at most $|V(G)|$ edge paths, so $h(X)=\log\lambda$ and path and label
+entropies agree on every subshift of the edge shift and its label image.
+Assign each edge $e:u\to v$ the Parry transition probability
+$p_e=r_v/(\lambda r_u)$ \cite{Parry1964}; the projected label law is the
+unique measure of maximal entropy $\mu$ on $X$
+\cite[\S\S13.3--13.4]{LindMarcus2021}.
+
+Fix $1<c<1/\alpha$ and let $L$ be the least multiple of $\delta$ at
+least $ck$. Along every rooted closed edge-walk of length $L$, the Parry
+weights telescope to $\lambda^{-L}$, so the closed-walk law $\nu_L$ is
+uniform on the $\operatorname{tr}(A^L)\sim\delta\lambda^L$ rooted closed
+edge-walks of length $L$. By~\eqref{eq:closed-walk-transfer},
+$\nu_L(D)=(1+O(\tau^{L-k}))\mu(D)\le(1+o(1))\alpha/k$, so the event
+$\mathcal{E}$ that all $L$ circular $k$-labels avoid $D$ has probability
+$a\ge 1-L\nu_L(D)\ge 1-c\alpha-o(1)$, bounded away from~$0$ for large
+$k$. Condition on $\mathcal{E}$ and write $(E_1,\ldots,E_L)$ for the
+resulting rotation-invariant circular edge-walk, whose Shannon entropy
+is $\log(a\operatorname{tr}(A^L))=L\log\lambda+O_{X,\alpha}(1)$. Because
+$A^{k-1}r=\lambda^{k-1}r$ and $\min_i r_i>0$, the number of admissible
+length-$(k-1)$ edge paths is at most $C\lambda^{k-1}$, whence
+$H(E_1,\ldots,E_{k-1})\le (k-1)\log\lambda+\log C$. Applying the chain
+rule as in~\eqref{eq:chain-rule} to $t=H(E_k\mid E_1,\ldots,E_{k-1})$
+gives
+\[
+ t\ge\frac{L\log\lambda+O_{X,\alpha}(1)-(k-1)\log\lambda-\log C}{L-k+1}
+  =\log\lambda+O_{X,\alpha}(k^{-1}).
+\]
+For $k\ge2$, forming the stationary order-$(k-1)$ Markov chain on
+admissible $(k-1)$-edge paths from the conditioned $k$-edge marginal
+yields a stationary path process in the edge shift whose labels avoid
+$D$ and whose path entropy rate is $t$. By the right-resolving
+path-count bound,
+$\log|\mathcal{L}_n(X_D)|\ge H(E_1,\ldots,E_{k-1})+(n-k+1)t-\log|V(G)|$,
+and letting $n\to\infty$ proves $h(X_D)\ge t\ge h(X)-O_{X,\alpha}(k^{-1})$.
+\end{proof}
+
+Notice that the maximal-entropy hypothesis in
+Theorem~\ref{thm:entropy-jump}(2) is essential. Under a biased Bernoulli
+law of parameter $p<\varepsilon<1/2$ on the binary full shift, deleting
+all $k$-words with at least $\varepsilon k$ ones removes exponentially
+small $\mu$-probability yet forces $h(X_D)$ below the binary entropy of
+$\varepsilon$, which can be arbitrarily small. In the uniform full
+shift, rearranging~\eqref{eq:full-shannon} at $h(X_D)=0$ with
+$L=k-1+s$ ($s\ge1$) also gives the explicit finite-length bound
+$|D|/q^k\ge (1-q^{-s})/(k-1+s)$, yielding
+$1/k-(\log k)/(k^2\log q)+O_q(k^{-2})$ at $s=\lceil\log_q k\rceil$.
+
+\section{Cardinality equivalence and leading constants for sofic and vertex shifts}\label{sec:vertex-shifts}
+
+For the vertex shift $X$ defined by a $0$--$1$ adjacency matrix $M$,
+cyclic rotation by $j$ fixes $\operatorname{tr}(M^{\gcd(k,j)})$
+cyclically admissible length-$k$ words, so Burnside's lemma gives
+\begin{equation}\label{eq:orbit-count}
+ C_X(k)=\frac{1}{k}\sum_{e\mid k}\varphi(k/e)\operatorname{tr}(M^e).
+\end{equation}
+We first prove Theorem~\ref{thm:zero-vs-unavoidable} for arbitrary
+irreducible positive-entropy sofic shifts, deduce an exact all-$k$
+formula for the strictly sofic even shift, and then determine leading
+constants for regular and irregular vertex shifts.
+
+The proof of Theorem~\ref{thm:zero-vs-unavoidable} lifts $X_D$ into the
+$(k-1)$-block digraph $G^{[k]}_D$ of a right-resolving presentation $G$
+and lets $N$ count its recurrent states (those lying on surviving
+directed cycles). Splicing recurrent states that share an initial
+presentation vertex and a length-$m$ label prefix $\gamma$
+(Figure~\ref{fig:splice}), and applying Cauchy--Schwarz, forces
+$N=O_X(\lambda^{k-1}\sqrt{\log k/k})$ and hence
+$U_X(k)-Z_X(k)=O_X((\lambda^{k-1}/k)\sqrt{\log k/k})$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex,font=\small]
+  % Sequence xi(x-hat)
+  \node[left] at (-0.2,1.85) {$\xi(\hat{x})$:};
+  \draw[thick] (0,1.85) -- (3.0,1.85);
+  \fill[black!12] (3.0,1.60) rectangle (7.0,2.10);
+  \draw[thick] (3.0,1.60) rectangle (7.0,2.10);
+  \node at (5.0,1.85) {$\gamma\in\mathcal{L}_m(X)$};
+  \draw[thick] (7.0,1.85) -- (10.0,1.85);
+  \draw[thick] (1.3,1.76) -- (1.3,1.94);
+  \node[above,font=\scriptsize] at (2.15,1.90) {$u$ ($s$ letters)};
+  \node[above,font=\scriptsize] at (3.25,2.14) {$0$};
+  \node[above,font=\scriptsize] at (6.75,2.14) {$m-1$};
+
+  % Sequence xi(y-hat)
+  \node[left] at (-0.2,0.75) {$\xi(\hat{y})$:};
+  \draw[thick] (0,0.75) -- (3.0,0.75);
+  \fill[black!12] (3.0,0.50) rectangle (7.0,1.00);
+  \draw[thick] (3.0,0.50) rectangle (7.0,1.00);
+  \node at (5.0,0.75) {$\gamma\in\mathcal{L}_m(X)$};
+  \draw[thick] (7.0,0.75) -- (10.0,0.75);
+  \draw[thick] (8.9,0.66) -- (8.9,0.84);
+  \node[above right,font=\scriptsize] at (7.12,0.80) {$v$ ($b-s$ letters)};
+
+  % Forward splice S_{x-hat -> y-hat}
+  \node[left] at (-0.2,-0.75) {$S_{\hat{x}\to\hat{y}}$:};
+  \draw[thick] (0,-0.75) -- (3.0,-0.75);
+  \fill[black!12] (3.0,-1.00) rectangle (7.0,-0.50);
+  \draw[thick] (3.0,-1.00) rectangle (7.0,-0.50);
+  \node at (5.0,-0.75) {$\gamma$};
+  \draw[thick] (7.0,-0.75) -- (10.2,-0.75);
+  \node[below left,font=\scriptsize] at (1.22,-0.80) {from $\xi(\hat{x})$};
+  \node[below right,font=\scriptsize] at (8.98,-0.80) {from $\xi(\hat{y})$};
+
+  % Dashed box showing forced word w = u gamma v in D
+  \draw[thick,dashed] (1.3,-1.25) rectangle (8.9,-0.22);
+  \node[above,font=\scriptsize] at (2.15,-0.70) {$u$};
+  \node[above,font=\scriptsize] at (7.95,-0.70) {$v$};
+  \node[below,font=\footnotesize] at (5.0,-1.35)
+    {any $w\in D$ in $S_{\hat{x}\to\hat{y}}$ must cross both ends of $\gamma$: $w=u\gamma v$ ($|w|=k$)};
+\end{tikzpicture}
+\caption{The splicing construction in the proof of
+Theorem~\ref{thm:zero-vs-unavoidable}. Two distinct recurrent lifted
+states $\hat{x},\hat{y}$ sharing their presentation state at time~$0$ and
+length-$m$ label prefix $\gamma$ define valid two-sided walk splices
+whose label sequences $S_{\hat{x}\to\hat{y}}$ and
+$S_{\hat{y}\to\hat{x}}$ lie in $X$. Because $h(X_D)=0$, at least one
+splice must contain a forbidden $k$-word $w=u\gamma v\in D$ straddling
+both ends of $\gamma$ (with $b=k-m$ and $1\le s\le b-1$).}
+\label{fig:splice}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{thm:zero-vs-unavoidable}]
+By \cite[\S3.3]{LindMarcus2021}, the irreducible sofic shift $X$ admits
+a finite strongly connected right-resolving presentation
+$G=(V,E,\mathrm{lab})$ with $|V|\ge1$ vertices (parallel edges with
+distinct labels allowed). Let $A=(A_{a,b})_{a,b\in V}$ be the adjacency
+matrix of $G$. Because $G$ is strongly connected and right-resolving,
+every word $w\in\mathcal{L}_m(X)$ ($m\ge1$) is the label of at least~$1$
+and at most~$|V|$ length-$m$ walks in $G$ (fixing the initial vertex
+$v_0\in V$ determines the walk uniquely). Thus
+$|\mathcal{L}_m(X)|\le\mathbf{1}^\top A^m\mathbf{1}\le |V|\,|\mathcal{L}_m(X)|$,
+so the Perron root of the irreducible nonnegative integer matrix $A$ is
+$e^{h(X)}=\lambda>1$. Let $l,r>0$ be left and right Perron eigenvectors
+of $A$ normalized by $l^\top r=1$ ($l^\top A=\lambda l^\top$,
+$Ar=\lambda r$). There is a constant $C=C(G)\ge1$ such that for every
+$s\ge0$ and every $v_0\in V$, at most $C\lambda^s$ length-$s$ walks start
+at $v_0$ and $\mathbf{1}^\top A^s\mathbf{1}\le C\lambda^s$ (whence
+$|\mathcal{L}_s(X)|\le C\lambda^s$).
+
+Equip each edge $e:a\to b$ of $G$ with its positive Parry transition
+probability $p_e=r_b/(\lambda r_a)>0$, defining a strongly connected
+Markov chain on $G$ with stationary vertex distribution $\pi_a=l_ar_a$.
+Every length-$k$ walk from $a_0$ to $a_k$ in $G$ has stationary
+probability $l_{a_0}r_{a_k}/\lambda^k$. Because each
+$w\in\mathcal{L}_k(X)$ has between $1$ and $|V|$ walk lifts in $G$, the
+induced stationary probability $\mu$ on $\Sigma^{\mathbb{Z}}$ satisfies
+$(\min_a l_a)(\min_b r_b)\lambda^{-k}\le\mu(w)\le
+|V|(\max_a l_a)(\max_b r_b)\lambda^{-k}$ for every $w\in\mathcal{L}_k(X)$.
+Applying Theorem~\ref{thm:stationary-unavoidable} to $(G,p_e)$ yields
+\begin{equation}\label{eq:parry-order}
+ Z_X(k)\le U_X(k)=O_G(\lambda^{k-1}/k),\qquad
+ U_X(k)\ge Z_X(k)=\Omega_G(\lambda^{k-1}/k).
+\end{equation}
+
+Let $D\subseteq\mathcal{L}_k(X)$ minimize $|D|$ subject to $h(X_D)=0$,
+and take $k\ge2$ large enough that $m=k-b\ge1$, where
+$b=\lceil\log_\lambda k\rceil+2$. Define the lifted $(k-1)$-block
+digraph $G^{[k]}$ as follows. Its vertices are all pairs $\hat{x}=(v_0,x)$
+where $v_0\in V$ and $x=x_0\cdots x_{k-2}\in\Sigma^{k-1}$ is the label
+of a directed walk in $G$ starting at $v_0$ (unique by
+right-resolvingness, stepping to $v_1$ after $x_0$ and ending at
+$v_{k-1}$). For each outgoing edge $v_{k-1}\xrightarrow{a}v_k$ in $G$,
+place a directed edge $(v_0,x_0\cdots x_{k-2})\to(v_1,x_1\cdots x_{k-2}a)$
+labeled by $xa\in\mathcal{L}_k(X)$. Right-resolvingness makes $G^{[k]}$
+simple (loops allowed), with $|V(G^{[k]})|=\mathbf{1}^\top A^{k-1}\mathbf{1}\le C\lambda^{k-1}$,
+and two-sided walks in $G$ biject onto two-sided walks in $G^{[k]}$. Let
+$G^{[k]}_D$ be obtained from $G^{[k]}$ by deleting all edges whose label
+lies in $D$.
+
+We claim that every strongly connected component $\mathcal{C}$ of
+$G^{[k]}_D$ containing a directed cycle is a single simple directed
+cycle. Indeed, let $A_{\mathcal{C}}$ be the irreducible $0$--$1$
+adjacency matrix of $\mathcal{C}$. Every length-$L$ walk in $\mathcal{C}$
+extends by strong connectivity to a two-sided walk in $\mathcal{C}$,
+projecting to a sequence in $X_D$, and right-resolvingness bounds the
+number of walks in $\mathcal{C}$ sharing any length-$(L+k-1)$ label word
+by $|V|$. Thus
+$\mathbf{1}^\top A_{\mathcal{C}}^L\mathbf{1}\le |V|\,|\mathcal{L}_{L+k-1}(X_D)|$
+for all $L\ge1$, whence the spectral radius $\lambda_{\mathcal{C}}$ of
+$A_{\mathcal{C}}$ satisfies
+$\log\lambda_{\mathcal{C}}\le h(X_D)=0$ and $\lambda_{\mathcal{C}}\le1$.
+Since every row sum of $A_{\mathcal{C}}$ is at least~$1$ and its left
+Perron eigenvector is strictly positive, any row sum $\ge2$ would force
+$\lambda_{\mathcal{C}}>1$; hence every vertex in $\mathcal{C}$ has
+out-degree~$1$ in $\mathcal{C}$, so $\mathcal{C}$ is a single simple
+directed cycle.
+
+Call the vertices lying on these surviving simple cycles of $G^{[k]}_D$
+\emph{recurrent}, and let $N\le C\lambda^{k-1}$ be their number. Each
+recurrent vertex $\hat{x}=(v_0(\hat{x}),x)$ determines a unique rooted
+two-sided periodic walk $\hat{\xi}(\hat{x})=(e_i)_{i\in\mathbb{Z}}$ in
+$G$ starting at $v_0(\hat{x})$ at time~$0$ with label sequence
+$\xi(\hat{x})\in X_D$ satisfying $\xi(\hat{x})[0..k-2]=x$. Advancing one
+step along the cycles permutes the recurrent vertices bijectively
+($\hat{x}\mapsto\hat{x}^{(+1)}$, inverse $\hat{x}^{(-1)}$). For each
+$(v_0,\gamma)\in V\times\mathcal{L}_m(X)$, let $n_{v_0,\gamma}$ count the
+recurrent vertices $\hat{x}$ with $v_0(\hat{x})=v_0$ and
+$x[0..m-1]=\gamma$. Since $|V\times\mathcal{L}_m(X)|\le |V|C\lambda^m$,
+Cauchy--Schwarz gives
+\begin{equation}\label{eq:cs-lower}
+ \sum_{(v_0,\gamma)\in V\times\mathcal{L}_m(X)} n_{v_0,\gamma}^2
+ \ge\frac{N^2}{|V|C\lambda^m}.
+\end{equation}
+
+Take any two distinct recurrent vertices $\hat{x}\neq\hat{y}$ counted by
+the same $n_{v_0,\gamma}$. Define the forward walk-splice
+$\hat{S}_{\hat{x}\to\hat{y}}$ in $G$ to follow $\hat{\xi}(\hat{x})$ on
+all edges $i<0$ (arriving at $v_0$ at time~$0$) and $\hat{\xi}(\hat{y})$
+on all edges $i\ge0$ (departing from $v_0$ at time~$0$), and define
+$\hat{S}_{\hat{y}\to\hat{x}}$ symmetrically. Both are admissible
+two-sided walks in $G$, so their label sequences $S_{\hat{x}\to\hat{y}}$
+and $S_{\hat{y}\to\hat{x}}$ lie in $X$. Because $\hat{\xi}(\hat{x})$ and
+$\hat{\xi}(\hat{y})$ both depart from $v_0$ at time~$0$ reading the same
+label word $\gamma$ over $[0..m-1]$, right-resolvingness forces them to
+traverse the identical edges and states on $[0..m-1]$; hence
+$S_{\hat{x}\to\hat{y}}$ agrees with $\xi(\hat{x})$ on $(-\infty..m-1]$
+and with $\xi(\hat{y})$ on $[0..\infty)$.
+
+We claim that at least one of $S_{\hat{x}\to\hat{y}}$ and
+$S_{\hat{y}\to\hat{x}}$ contains a word in $D$. Suppose to the contrary
+that both avoid $D$. Reading length-$(k-1)$ walk blocks along
+$\hat{S}_{\hat{x}\to\hat{y}}$ from time $-(k-1)$ to~$0$ traces a
+directed walk in $G^{[k]}_D$ from $\hat{x}^{(-(k-1))}$ (on the cycle of
+$\hat{x}$) to $\hat{y}$ (on the cycle of $\hat{y}$). Symmetrically,
+$\hat{S}_{\hat{y}\to\hat{x}}$ traces a directed walk in $G^{[k]}_D$ from
+the cycle of $\hat{y}$ to $\hat{x}$. Then $\hat{x}$, $\hat{y}$, and
+every vertex along both walks lie in a single strongly connected
+component $\mathcal{C}$ of $G^{[k]}_D$, which is a simple directed
+cycle. Because the walk of $\hat{S}_{\hat{x}\to\hat{y}}$ from
+$\hat{x}^{(-(k-1))}$ to $\hat{y}$ stays inside $\mathcal{C}$ and every
+vertex in $\mathcal{C}$ has a unique outgoing edge in $\mathcal{C}$, it
+must coincide step-by-step with the cycle of $\hat{x}$; reading time~$0$
+gives $\hat{y}=\hat{x}$, a contradiction.
+
+Any $k$-factor $w\in D$ occurring in $S_{\hat{x}\to\hat{y}}$ must cross
+both ends of $[0..m-1]$, because all factors lying in $(-\infty..m-1]$ or
+$[0..\infty)$ already occur in $\xi(\hat{x})$ or $\xi(\hat{y})$ and avoid
+$D$. Thus $w=u\gamma v$ with $|u|=s\ge1$ and $|v|=b-s\ge1$. Fix $w\in D$
+and $s\in\{1,\ldots,b-1\}$, which determine $u$, $\gamma$, and $v$
+uniquely. Shifting $\hat{x}$ backward by $s$ steps along its cycle gives
+a recurrent vertex $\hat{x}^{(-s)}=(v_1,x')$ of $G^{[k]}_D$ whose label
+$x'$ starts with $u\gamma$ (of length $s+m=k-b+s\le k-1$). Choosing
+$v_1\in V$ ($|V|$ choices) uniquely fixes the walk for $u\gamma$ by
+right-resolvingness, leaving $b-1-s$ trailing edges in $G$ (at most
+$C\lambda^{b-1-s}$ continuations); by bijectivity of the cycle shift,
+there are at most $|V|C\lambda^{b-1-s}$ choices of $\hat{x}$. Similarly,
+$\hat{y}=(v_0,y)$ has label $y$ starting with $\gamma v$ (length
+$m+b-s=k-s\le k-1$), leaving $s-1$ trailing edges from the unique state
+after $\gamma v$ starting at $v_0$, so at most $|V|C\lambda^{s-1}$ choices
+of $\hat{y}$ exist. Multiplying gives at most $|V|^2C^2\lambda^{b-2}$
+ordered pairs $(\hat{x},\hat{y})$ per $(w,s)$. Accounting for the $N$
+diagonal pairs $\hat{x}=\hat{y}$, both splice directions, and the $b-1$
+splits $s$ yields
+\begin{equation}\label{eq:cs-upper}
+ \sum_{(v_0,\gamma)\in V\times\mathcal{L}_m(X)} n_{v_0,\gamma}^2
+ \le N+2|V|^2C^2(b-1)|D|\lambda^{b-2}.
+\end{equation}
+Combining~\eqref{eq:cs-lower} and~\eqref{eq:cs-upper} with
+$N\le C\lambda^{k-1}$, $m+b=k$, $\lambda^{-b}\le\lambda^{-2}/k$, and
+\eqref{eq:parry-order} gives
+\[
+ \left(\frac{N}{\lambda^{k-1}}\right)^2
+ \le |V|C^2\lambda^{1-b}+2|V|^3C^3(b-1)|D|\lambda^{-k}
+ =O_G\!\left(\frac{\log k}{k}\right),
+\]
+whence $N=O_G(\lambda^{k-1}\sqrt{\log k/k})$.
+
+Finally, every surviving simple cycle of length $j<k/2$ in $G^{[k]}_D$
+determines (and is uniquely recovered from) a closed walk of length $j$
+in $G$ by reading length-$(k-1)$ segments around its periodic
+repetition, so at most $\sum_{j<k/2}\operatorname{tr}(A^j)=O_G(\lambda^{k/2})$
+such cycles exist. All remaining surviving cycles are pairwise
+vertex-disjoint and each uses at least $k/2$ recurrent vertices, so at
+most $2N/k$ of them exist. Adding to $D$ the $k$-word label of one edge
+from each surviving simple cycle of $G^{[k]}_D$ yields a set
+$D'\supseteq D$ for which $G^{[k]}_{D'}$ is acyclic. Any sequence in
+$X_{D'}$ would lift to a two-sided walk in $G^{[k]}_{D'}$ and hence meet
+a directed cycle, contradiction; thus $X_{D'}=\emptyset$, proving
+\[
+ 0\le U_X(k)-Z_X(k)
+ \le O_G(\lambda^{k/2})+\frac{2N}{k}
+ =O_X\!\left(\frac{\lambda^{k-1}}{k}\sqrt{\frac{\log k}{k}}\right).
+\]
+Together with~\eqref{eq:parry-order}, this yields
+$Z_X(k)/U_X(k)\to 1$.
+
+For the projection inequality, let $G$ be any finite strongly connected
+presentation of $X$ with edge shift $\hat{X}_G$, and let
+$\hat{D}\subseteq\mathcal{L}_k(\hat{X}_G)$ be unavoidable in $\hat{X}_G$
+with $|\hat{D}|=U_{\hat{X}_G}(k)$. Every sequence $x\in X$ lifts to a
+two-sided walk $\hat{x}\in\hat{X}_G$, which contains some
+$\hat{w}\in\hat{D}$, so $x$ contains $\mathrm{lab}(\hat{w})$. Hence
+$D=\{\mathrm{lab}(\hat{w}):\hat{w}\in\hat{D}\}$ is unavoidable in $X$
+and $U_X(k)\le|D|\le|\hat{D}|=U_{\hat{X}_G}(k)$.
+\end{proof}
+
+As an immediate application to a canonical strictly sofic shift, the
+even shift admits an exact all-$k$ formula showing that a sofic factor of
+the Golden Mean shift can carry a strict constant factor above its own
+periodic-orbit count.
+
+\begin{corollary}\label{cor:even-shift}
+Let $X_{\mathrm{even}}\subseteq\{0,1\}^{\mathbb{Z}}$ be the strictly
+sofic even shift (forbidding all factors $10^{2m+1}1$ for $m\ge0$), with
+Perron root $\phi=(1+\sqrt{5})/2$, and let $X_{\mathrm{GM}}$ be the
+Golden Mean shift. Then, for every integer $k\ge1$,
+\begin{equation}\label{eq:even-shift-exact}
+ U_{X_{\mathrm{even}}}(k)
+ =C_{X_{\mathrm{GM}}}(k+1)
+ =C_{X_{\mathrm{even}}}(k+1)-\mathbf{1}_{\{k\textup{ even}\}},
+\end{equation}
+and consequently
+\[
+ Z_{X_{\mathrm{even}}}(k)\sim U_{X_{\mathrm{even}}}(k)
+ \sim\frac{\phi^{k+1}}{k}\sim\phi\,C_{X_{\mathrm{even}}}(k)
+ \qquad(k\to\infty).
+\]
+\end{corollary}
+
+\begin{proof}
+The minimal right-resolving Fischer cover $G_{\mathrm{even}}$ of
+$X_{\mathrm{even}}$ has two states $\{A,B\}$ and three edges
+$A\xrightarrow{1}A$, $A\xrightarrow{0}B$, and $B\xrightarrow{0}A$, with
+$0$--$1$ adjacency matrix
+$M_{\mathrm{GM}}=\bigl(\begin{smallmatrix}1&1\\1&0\end{smallmatrix}\bigr)$.
+Length-$k$ edge walks in $G_{\mathrm{even}}$ biject onto length-$(k+1)$
+vertex words in $X_{\mathrm{GM}}$, so
+$U_{\hat{X}_{G_{\mathrm{even}}}}(k)=U_{X_{\mathrm{GM}}}(k+1)$. Since
+$U_{X_{\mathrm{GM}}}(n)=C_{X_{\mathrm{GM}}}(n)$ for every $n\ge2$
+\cite[Theorem~3]{ChamparnaudHanselPerrin2004}, the projection inequality
+of Theorem~\ref{thm:zero-vs-unavoidable} gives
+$U_{X_{\mathrm{even}}}(k)\le C_{X_{\mathrm{GM}}}(k+1)$ for all $k\ge1$.
+
+For any $n\ge2$, periodic orbits of $X_{\mathrm{even}}$ containing~$1$
+lift uniquely to periodic walks in $G_{\mathrm{even}}$ of the same least
+period (since the unique edge labeled~$1$ is the loop at $A$), hence to
+periodic orbits of $X_{\mathrm{GM}}$ containing $AA$. The unique
+remaining orbit of $X_{\mathrm{even}}$ is $0^\infty$ (period~$1$,
+dividing every $n$), while the unique remaining orbit of
+$X_{\mathrm{GM}}$ is $(AB)^\infty$ (period~$2$, dividing $n$ iff $n$ is
+even). Thus $C_{X_{\mathrm{GM}}}(n)=C_{X_{\mathrm{even}}}(n)-\mathbf{1}_{\{n\text{ odd}\}}$,
+yielding $C_{X_{\mathrm{GM}}}(k+1)=C_{X_{\mathrm{even}}}(k+1)-\mathbf{1}_{\{k\text{ even}\}}$.
+
+For the lower bound, let $D\subseteq\mathcal{L}_k(X_{\mathrm{even}})$ be
+unavoidable and let $\mathcal{P}_{k+1}$ be the set of periodic orbits of
+$X_{\mathrm{even}}$ of period dividing $k+1$
+($|\mathcal{P}_{k+1}|=C_{X_{\mathrm{even}}}(k+1)$). Every orbit in
+$\mathcal{P}_{k+1}$ containing $w\in D$ has the form $(wx)^\infty$ for
+some $x\in\{0,1\}$. Suppose $w\neq0^k$, and let $a$ and $b$ be the
+lengths of the leading and trailing $0$-runs of $w$ before its first~$1$
+and after its last~$1$. Then $(w0)^\infty\in X_{\mathrm{even}}$ requires
+$a+b+1$ to be even ($a+b$ odd), whereas $(w1)^\infty\in X_{\mathrm{even}}$
+requires both $a$ and $b$ to be even ($a+b$ even), so at most one
+$x\in\{0,1\}$ qualifies. If $w=0^k$, then $0^\infty\in\mathcal{P}_{k+1}$
+always while $(0^k1)^\infty\in\mathcal{P}_{k+1}$ holds iff $k$ is even.
+Double counting incidences between $D$ and $\mathcal{P}_{k+1}$ gives
+$C_{X_{\mathrm{even}}}(k+1)\le|D|+\mathbf{1}_{\{k\text{ even}\}}$, so
+$U_{X_{\mathrm{even}}}(k)\ge C_{X_{\mathrm{even}}}(k+1)-\mathbf{1}_{\{k\text{ even}\}}=C_{X_{\mathrm{GM}}}(k+1)$.
+Combining both bounds proves~\eqref{eq:even-shift-exact}, and
+Theorem~\ref{thm:zero-vs-unavoidable} gives the asymptotic for
+$Z_{X_{\mathrm{even}}}(k)$.
+\end{proof}
+
+We now specialize to vertex shifts of constant out-degree and then
+analyze irregular matrices.
+
+\begin{corollary}\label{cor:regular-unavoidable}
+Let $M$ be an irreducible $0$--$1$ adjacency matrix with constant row
+sum $d\ge2$, and let $X$ be its vertex shift. Write
+$\pi_*=\max_i\pi_i$, where $\pi$ is the stationary distribution of
+$M/d$. Then, as $k\to\infty$,
+\begin{equation}\label{eq:regular-unavoidable}
+ U_X(k)=\frac{d^{k-1}}{\pi_* k}
+        \left(1+O\!\left(\frac{\log k}{k}\right)\right),
+ \qquad
+ Z_X(k)=\frac{d^{k-1}}{\pi_* k}
+        \left(1+O\!\left(\frac{\log k}{k}\right)\right).
+\end{equation}
+If $M$ has period $\delta$, then $C_X(k)=0$ for $\delta\nmid k$, and
+$U_X(k)/C_X(k)\to 1/(\delta d\pi_*)$ along multiples of $\delta$. This
+limit equals~$1$ if and only if some letter can follow every letter in
+its preceding cyclic class; in particular, for primitive $M$ it
+equals~$1$ if and only if some column of $M$ consists entirely of ones.
+\end{corollary}
+
+\begin{proof}
+Represent $X$ by the graph of $M$ with each edge labeled by its head
+vertex and transition matrix $P=M/d$. Every admissible length-$k$ word
+$w$ has stationary probability $\pi_{w_1}d^{-(k-1)}\le\pi_*d^{-(k-1)}$,
+so the probability lower bound of
+Theorem~\ref{thm:stationary-unavoidable} immediately gives the lower
+bound in~\eqref{eq:regular-unavoidable} for every $D$ with $h(X_D)=0$.
+For the upper bound, choose a letter $z$ with $\pi_z=\pi_*$ and take the
+unavoidable set from Theorem~\ref{thm:stationary-unavoidable} with
+preferred letter $z$. Words in $D$ starting with $z$ have probability
+$\pi_*d^{-(k-1)}$ each, while the remaining words in $D$ have individual
+probability at least $(\min_i\pi_i)d^{-(k-1)}$ and exponentially small
+total probability, yielding~\eqref{eq:regular-unavoidable}.
+
+Along multiples of $\delta$, cyclic decomposition gives
+$\operatorname{tr}(M^k)\sim\delta d^k$. Proper divisors
+in~\eqref{eq:orbit-count} contribute $O(kd^{k/2})$ before division by
+$k$, so $C_X(k)\sim\delta d^k/k$. Each cyclic class has total stationary
+probability $1/\delta$, whence $d\pi_j=\sum_i\pi_i M_{ij}\le 1/\delta$. Since
+every $\pi_i$ is positive, equality holds if and only if $M_{ij}=1$ for
+every $i$ in the cyclic class preceding $j$.
+\end{proof}
+
+Compared with the full $d$-letter de Bruijn benchmark
+$N_d(k)\sim d^k/k$, Corollary~\ref{cor:regular-unavoidable} inflates the
+leading constant by the exact factor $1/(d\pi_*)\ge\delta$. When every
+column also has sum $d$ on a $q$-letter alphabet, $\pi_*=1/q$. For the
+Kautz digraph $K(d,k)$ on $k$-letter words over $q=d+1$ letters with
+consecutive letters distinct, $U_X(k)$ equals the minimum feedback
+vertex set size of $K(d,k)$, and
+Corollary~\ref{cor:regular-unavoidable} recovers the fixed-$d$ leading
+asymptotic $(d+1)d^{k-1}/k$ studied in
+\cite{XuWuHuangYang2007Kautz,XuYinZhangHuang2014}. Note that for any
+loopless matrix $M$, the $k$-factors on orbits of periods dividing $k$
+(where $w_k\to w_1$ is an edge, so $w_k\neq w_1$) are disjoint from the
+$k$-factors on orbits of periods dividing $k-1$ (where $w_k=w_1$). This
+gives the elementary packing bound $U_X(k)\ge C_X(k)+C_X(k-1)$, which
+already explains the Kautz factor $(d+1)/d=1+1/d$. Reversing words gives
+the analogous leading term for constant column sums. As a primitive
+example with a constant-factor gap, partition nine letters into three
+classes of three, allow every move between distinct classes, and allow
+each letter to repeat itself; the resulting primitive matrix has row and
+column sum~$7$, so $U_X(k)/C_X(k)\to 9/7$ and
+$U_X(k)-C_X(k)\sim 2\cdot 7^{k-1}/k$.
+
+For a general primitive matrix $M$ with Perron root $\lambda>1$ and
+normalized left and right Perron vectors $l,r>0$ ($l^\top r=1$), the
+Parry measure yields the lower bound
+\[
+ Z_X(k)\ge\frac{1-o(1)}{(\max_i l_i)(\max_j r_j)}\,\frac{\lambda^{k-1}}{k},
+\]
+while periodic orbits give $U_X(k)\ge C_X(k)\sim\lambda^k/k$. For upper
+bounds, extending a length-$(k-1)$ word on either its left or right
+endpoint depending on which side has smaller degree can strictly beat
+uniformly one-sided extensions.
+
+\begin{proposition}\label{prop:two-ended}
+Let $M$ be a primitive $0$--$1$ matrix with Perron root $\lambda>1$, let
+$X$ be its vertex shift, and let $l$ be a positive left Perron vector of
+$M$. Write $d_j^+=\sum_b M_{jb}$ and $d_z^-=\sum_a M_{az}$. Then, for
+every letter $z$,
+\begin{equation}\label{eq:two-ended}
+ \limsup_{k\to\infty}\frac{k\,U_X(k)}{\lambda^{k-1}}
+ \le\frac{\sum_j l_j\min(d_z^-,d_j^+)}{\lambda l_z}
+ \le\frac{\sum_j l_j}{l_z}.
+\end{equation}
+The same inequalities hold with a positive right Perron vector $r$ in
+place of $l$ and $d^+,d^-$ interchanged.
+\end{proposition}
+
+\begin{proof}
+Normalize $l^\top r=1$ with $r>0$ the right Perron vector. Choose
+$g=\lceil B\log k\rceil$ and $n=k-1-g$ for large $k$, with $B$ large
+enough that $(M^g)_{ij}=\lambda^g r_i l_j(1+O(k^{-2}))$ uniformly in
+$i,j$. Take an unavoidable set $D_0\subseteq\mathcal{L}_n(X)$ from
+Theorem~\ref{thm:stationary-unavoidable} under the Parry measure with
+preferred letter $z$: its words starting with $z$ have total Parry
+probability $1/n+O(\log n/n^2)=1/k+O_M(\log k/k^2)$, while the remaining
+words have exponentially small total probability.
+
+Append all admissible $g$-letter continuations to every word in $D_0$ to
+obtain an unavoidable set $E\subseteq\mathcal{L}_{k-1}(X)$. Each
+$w\in D_0$ from $z$ to $i$ has Parry probability
+$\mu(w)=l_z r_i/\lambda^{n-1}$ and yields
+$(M^g)_{ij}=\mu(w)(\lambda^{k-2}l_j/l_z)(1+O(k^{-2}))$ words in $E$ from
+$z$ to $j$, with $r_i$ canceling. Summing over $w\in D_0$ starting at
+$z$ shows that $E$ contains $(\lambda^{k-2}/k)(l_j/l_z)(1+O_M(\log k/k))$
+words from $z$ to $j$, while words starting outside $z$ total
+$O_M(\lambda^{k-2}e^{-ck})$.
+
+For each $u\in E$ starting at $z$ and ending at $j$, include in $D$ all
+$d_z^-$ admissible one-letter left extensions $au$ if
+$d_z^-\le d_j^+$, and all $d_j^+$ admissible one-letter right extensions
+$ub$ otherwise; cover words starting outside $z$ by all admissible right
+extensions. Every two-sided sequence in $X$ contains a word from $E$
+and hence a word from $D$, proving the first inequality
+in~\eqref{eq:two-ended}. The second follows from
+$\sum_j l_j d_j^+=\lambda\sum_j l_j$, and word reversal yields the
+right-vector version.
+\end{proof}
+
+Three short examples illustrate the scope of
+Theorem~\ref{thm:zero-vs-unavoidable} and
+Proposition~\ref{prop:two-ended}.
+
+\begin{example}\label{ex:irregular-shifts}\leavevmode
+\begin{enumerate}
+ \item \emph{All-ones row or column and the Golden Mean shift.}
+ If column $z$ of a primitive matrix $M$ consists entirely of ones, then
+ $\lambda l_z=\sum_i l_i$, so~\eqref{eq:two-ended} matches the
+ periodic-orbit lower bound $C_X(k)\sim\lambda^k/k$ (and similarly for
+ an all-ones row by reversal). Combined with
+ Theorem~\ref{thm:zero-vs-unavoidable}, this gives
+ $Z_X(k)\sim U_X(k)\sim C_X(k)\sim\lambda^k/k$. For the Golden Mean
+ shift $X_{\mathrm{GM}}$, defined by
+ $M=\bigl(\begin{smallmatrix}1&1\\1&0\end{smallmatrix}\bigr)$
+ ($\phi=(1+\sqrt{5})/2$), exact equality
+ $U_{X_{\mathrm{GM}}}(k)=C_{X_{\mathrm{GM}}}(k)$ for all $k\ge2$ was
+ already established by Champarnaud, Hansel and Perrin
+ \cite[Theorem~3]{ChamparnaudHanselPerrin2004};
+ Theorem~\ref{thm:zero-vs-unavoidable} adds the matching zero-entropy
+ asymptotic $Z_{X_{\mathrm{GM}}}(k)\sim\phi^k/k$ (whereas the Parry
+ cylinder bound alone gives only $(1+\phi^{-2})\phi^{k-1}/k$).
+ \item \emph{Strict two-ended improvement.} Consider the vertex shift
+ $X_0$ of the symmetric primitive matrix
+ \[
+  M_0=\begin{pmatrix}
+   1 & 0 & 0 & 1\\
+   0 & 0 & 0 & 1\\
+   0 & 0 & 0 & 1\\
+   1 & 1 & 1 & 0
+  \end{pmatrix},
+ \]
+ which has Perron root $\lambda=2$ and Perron vector
+ $v=(2,1,1,2)^\top$. Both one-ended upper bounds
+ in~\eqref{eq:two-ended} give $(\sum_i v_i)/\max_i v_i=3$. At $z=1$,
+ however, $d_1^-=2$ and $(d_1^+,\ldots,d_4^+)=(2,1,1,3)$,
+ so~\eqref{eq:two-ended} gives
+ $(2\cdot2+1\cdot1+1\cdot1+2\cdot2)/(2\cdot2)=5/2$, matching the Parry
+ lower bound $v^\top v/(\max_i v_i)^2=10/4=5/2$. Thus
+ $U_{X_0}(k)\sim Z_{X_0}(k)\sim\frac{5}{2}\cdot 2^{k-1}/k$, strictly
+ below both one-ended bounds.
+ \item \emph{Periodicity prevents convergence.} Let $X$ be the vertex
+ shift of the complete directed bipartite graph $K_{a,c}$ with distinct
+ class sizes $a\neq c$ and $ac>1$, which is irreducible of period~$2$
+ with $\lambda=\sqrt{ac}$. Under the Parry walk each class has
+ stationary probability $1/2$. For even $k=2m$, every $k$-word has Parry
+ probability $1/(2(ac)^m)$, so Theorem~\ref{thm:stationary-unavoidable}
+ yields $kU_X(k)/\lambda^{k-1}\to 2\sqrt{ac}$. For odd $k=2m+1$, a
+ $k$-word starting in a class of size $s$ has probability
+ $1/(2s(ac)^m)$; choosing a preferred letter in the smaller class in
+ Theorem~\ref{thm:stationary-unavoidable} matches the
+ maximum-probability lower bound and yields
+ $kU_X(k)/\lambda^{k-1}\to 2\min(a,c)<2\sqrt{ac}$, with
+ the same two limits for $Z_X(k)$.
+\end{enumerate}
+\end{example}
+
+\section{Multi-offset orbit bounds, sharpness obstructions, and the two-ended Bellman hierarchy}\label{sec:cycle-lp}
+
+In this section we develop paired lower- and upper-bound hierarchies
+that bracket $k\,U_X(k)/\lambda^{k-1}$ and $k\,Z_X(k)/\lambda^{k-1}$
+asymptotically on general primitive vertex shifts. First, we introduce a
+universal endpoint linear program $\mathrm{LP}_*(M)$ and derive
+algebraic obstructions to asymptotic periodic-orbit sharpness
+$U_X(k)\sim C_X(k)$. These tools classify all primitive $0$--$1$
+matrices of size $q\le3$, determining exact leading constants on $22$ of
+the $24$ classes at $q=3$ and bracketing the remaining two. At $q=4$,
+they isolate a benchmark shift where $\mathrm{LP}_*(M)=\lambda$ and
+$U_X(k)=C_X(k)$ for $k\le6$, yet a fractional cycle-packing certificate
+of value $1189/12>99$ forces $U_X(7)\ge100>C_X(7)$. Finally, we construct
+an adaptive two-ended Bellman hierarchy converging exponentially to a
+universal upper bound $\mathrm{UB}_\infty(M)$. Although tightness of the
+general bracket $[\mathrm{LP}_*(M),\mathrm{UB}_\infty(M)]$ remains open
+(Section~\ref{sec:open}), we establish a finite-depth Parry-attainment
+criterion and an explicit family that attains exact constants while
+strictly separating every finite extension depth.
+
+Throughout this section, let $M\in\{0,1\}^{q\times q}$ ($q\ge2$) be a
+primitive $0$--$1$ adjacency matrix with Perron root $\lambda>1$, vertex
+shift $X\subseteq\{1,\ldots,q\}^{\mathbb{Z}}$, and positive left and
+right Perron eigenvectors $l,r>0$ normalized by $l^\top r=1$
+($l^\top M=\lambda l^\top$, $Mr=\lambda r$). Adopt the convention
+$M^0=I_q$. For $D\subseteq\mathcal{L}_k(X)$ and
+$i,j\in\{1,\ldots,q\}$, write
+\[
+ N_{i,j}(D)=\bigl|\{w\in D:w_1=i,\; w_k=j\}\bigr|
+\]
+for the number of words in $D$ starting at state $i$ and ending at
+state $j$. Write $J$ for the $q\times q$ all-ones matrix and write
+$A\le B$ for entrywise inequality between real matrices.
+
+\subsection{The universal endpoint cycle linear program}
+
+\begin{lemma}\label{lem:multi-offset}
+For every integer $k\ge1$, every unavoidable set
+$D\subseteq\mathcal{L}_k(X)$, and every integer $m\ge-1$ with
+$k+m\ge1$,
+\begin{equation}\label{eq:multi-offset}
+ \sum_{i,j=1}^q (M^{m+1})_{j,i}\,N_{i,j}(D)\ge C_X(k+m).
+\end{equation}
+In particular, if $m\ge0$ and $M^{m+1}\le J$ (every ordered pair of
+states has at most one walk of length $m+1$), then
+$U_X(k)\ge C_X(k+m)$ for all $k\ge1$; at $m=-1$ ($k\ge2$),
+$\sum_{i=1}^q N_{i,i}(D)\ge C_X(k-1)$.
+\end{lemma}
+
+\begin{proof}
+Let $\mathcal{P}_{k+m}$ be the set of periodic orbits of $X$ whose least
+period divides $k+m$, so $|\mathcal{P}_{k+m}|=C_X(k+m)$. Because $D$ is
+unavoidable, every orbit $\mathcal{O}\in\mathcal{P}_{k+m}$ contains at
+least one word $w\in D$ as a factor.
+
+Fix $w=w_1\cdots w_k\in D$ with $w_1=i$ and $w_k=j$, and bound how many
+orbits $\mathcal{O}\in\mathcal{P}_{k+m}$ contain $w$. Choose a
+representative $x\in\mathcal{O}$ with $x_1\cdots x_k=w$. Since $x$ has
+period dividing $k+m$:
+\begin{itemize}
+ \item If $m=-1$ ($k\ge2$), then $x_k=x_1$, so $j=i$ is necessary
+ (contributing $(M^0)_{j,i}=\delta_{j,i}$), and when $j=i$ the block
+ $w_1\cdots w_{k-1}$ determines $x$ and hence $\mathcal{O}$ uniquely.
+ \item If $m=0$ ($k\ge1$), then $x_{k+1}=x_1=i$, so $M_{j,i}=1$ is
+ necessary, and $w_1\cdots w_k$ determines $\mathcal{O}$ uniquely.
+ \item If $m\ge1$, then $x_k x_{k+1}\cdots x_{k+m}x_{k+m+1}=
+ j x_{k+1}\cdots x_{k+m}i$ is an admissible walk of length $m+1$ from
+ $j$ to $i$, and the length-$(k+m)$ block
+ $w_1\cdots w_k x_{k+1}\cdots x_{k+m}$ determines $\mathcal{O}$
+ uniquely. Hence at most $(M^{m+1})_{j,i}$ distinct orbits in
+ $\mathcal{P}_{k+m}$ contain $w$.
+\end{itemize}
+Double counting incidences between $\mathcal{P}_{k+m}$ and $D$ yields
+\begin{align*}
+ C_X(k+m)
+ &\le\sum_{\mathcal{O}\in\mathcal{P}_{k+m}}|\{w\in D:w\text{ occurs in }\mathcal{O}\}| \\
+ &=\sum_{w\in D}|\{\mathcal{O}\in\mathcal{P}_{k+m}:w\text{ occurs in }\mathcal{O}\}|
+ \le\sum_{i,j=1}^q (M^{m+1})_{j,i}\,N_{i,j}(D).
+\end{align*}
+When $m\ge0$ and $M^{m+1}\le J$, the final sum is at most
+$\sum_{i,j}N_{i,j}(D)=|D|$, giving $U_X(k)\ge C_X(k+m)$.
+\end{proof}
+
+Rescaling the counts $N_{i,j}(D)$ by $k/\lambda^{k-1}$ and sending
+$k\to\infty$ turns Lemma~\ref{lem:multi-offset} together with the Parry
+bound into a finite-dimensional linear program with countably many
+constraints.
+
+\begin{theorem}\label{thm:cycle-lp}
+Let $M\in\{0,1\}^{q\times q}$ be primitive with Perron root $\lambda>1$
+and normalized Perron vectors $l,r>0$ ($l^\top r=1$). Define
+\begin{equation}\label{eq:lp-primal}
+ \mathrm{LP}_*(M)
+ =\inf\left\{\sum_{i,j=1}^q c_{i,j}
+  : c_{i,j}\ge0,\;
+  \sum_{i,j=1}^q\frac{(M^{m+1})_{j,i}}{\lambda^{m+1}}\,c_{i,j}\ge1
+  \ (\forall\,m\ge-1),\;
+  \sum_{i,j=1}^q l_i r_j\,c_{i,j}\ge1\right\}.
+\end{equation}
+Then:
+\begin{enumerate}
+ \item The infimum $\mathrm{LP}_*(M)$ is finite and attained. It
+ satisfies both $\mathrm{LP}_*(M)\ge\lambda$ and
+ $\mathrm{LP}_*(M)\ge((\max_i l_i)(\max_j r_j))^{-1}$, and equals the
+ strong dual supremum over finitely supported nonnegative weights
+ $\alpha_\infty\ge0$ and $(\alpha_m)_{m=-1}^R\ge0$ ($R\ge-1$, not all
+ zero):
+ \begin{equation}\label{eq:lp-dual}
+  \mathrm{LP}_*(M)
+  =\sup_{\alpha\ge0}\frac{\alpha_\infty+\sum_{m=-1}^R \alpha_m\lambda^{m+1}}
+   {\max_{1\le i,j\le q}\bigl(\alpha_\infty l_i r_j+\sum_{m=-1}^R \alpha_m (M^{m+1})_{j,i}\bigr)}.
+ \end{equation}
+ \item As $k\to\infty$,
+ \begin{equation}\label{eq:lp-asymptotic}
+  \liminf_{k\to\infty}\frac{k\,U_X(k)}{\lambda^{k-1}}
+  =\liminf_{k\to\infty}\frac{k\,Z_X(k)}{\lambda^{k-1}}
+  \ge\mathrm{LP}_*(M).
+ \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Write $v^{(m)}\in\mathbb{R}_{\ge0}^{q^2}$ for the vector with
+entries $v^{(m)}_{i,j}=(M^{m+1})_{j,i}/\lambda^{m+1}$ ($m\ge-1$) and
+$v^{(\infty)}_{i,j}=l_i r_j>0$. By the Perron--Frobenius theorem for
+primitive $M$, $v^{(m)}\to v^{(\infty)}$ entrywise as $m\to\infty$.
+Hence $\mathcal{K}=\{v^{(m)}:m\ge-1\}\cup\{v^{(\infty)}\}$ is a compact
+subset of $\mathbb{R}_{\ge0}^{q^2}$. Because $v^{(\infty)}$ is strictly
+positive and every $v^{(m)}$ has at least one positive entry (since
+$M^0=I_q$ and a primitive matrix has no zero rows), a sufficiently large
+multiple of the all-ones vector $\mathbf{1}\in\mathbb{R}^{q^2}$ lies in
+the closed feasible set
+$\mathcal{F}=\{c\in\mathbb{R}_{\ge0}^{q^2}:\langle v,c\rangle\ge1\ \forall\,v\in\mathcal{K}\}$.
+Intersecting $\mathcal{F}$ with $\{c:\sum_{i,j}c_{i,j}\le L\}$ for any
+feasible $L$ yields a nonempty compact set, so $\mathrm{LP}_*(M)$ is
+finite and attained. The $m=0$ constraint gives
+$\sum_{i,j}c_{i,j}\ge\sum_{i,j}M_{j,i}c_{i,j}\ge\lambda$, and the Parry
+constraint gives $\sum_{i,j}c_{i,j}\ge((\max_i l_i)(\max_j r_j))^{-1}$.
+
+For weak duality, let $c\in\mathcal{F}$ and let $\alpha_\infty\ge0$,
+$\alpha_{-1},\ldots,\alpha_R\ge0$ be not all zero. Setting
+$\widetilde{\alpha}_m=\alpha_m\lambda^{m+1}$ gives
+\begin{align*}
+ \left(\max_{1\le i,j\le q}\Bigl(\alpha_\infty l_i r_j
+  +\sum_{m=-1}^R \alpha_m(M^{m+1})_{j,i}\Bigr)\right)\sum_{i,j=1}^q c_{i,j}
+ &\ge\alpha_\infty\langle v^{(\infty)},c\rangle
+  +\sum_{m=-1}^R\widetilde{\alpha}_m\langle v^{(m)},c\rangle \\
+ &\ge\alpha_\infty+\sum_{m=-1}^R\alpha_m\lambda^{m+1}.
+\end{align*}
+For strong duality, set $\gamma=\mathrm{LP}_*(M)>0$ and
+$Q=\mathrm{conv}(\mathcal{K})\subset\mathbb{R}_{\ge0}^{q^2}$. Since
+$\mathcal{K}$ is compact in $\mathbb{R}^{q^2}$, $Q$ is compact and
+convex by Carath{\'e}odory's theorem. For any $\gamma'\in(0,\gamma)$,
+define the nonempty closed convex set
+$K_{\gamma'}=\{x\in\mathbb{R}^{q^2}:x_{i,j}\le 1/\gamma'\text{ for all }i,j\}$.
+If $Q\cap K_{\gamma'}=\emptyset$, strict hyperplane separation yields
+$c\in\mathbb{R}^{q^2}\setminus\{0\}$ and $\beta\in\mathbb{R}$ with
+$\langle c,y\rangle<\beta<\langle c,x\rangle$ for all $y\in K_{\gamma'}$
+and $x\in Q$. Because $K_{\gamma'}$ contains
+$(1/\gamma')\mathbf{1}-t e_{i,j}$ for every $t\ge0$, boundedness from
+above forces $c_{i,j}\ge0$ for all $i,j$. Evaluating at
+$y=(1/\gamma')\mathbf{1}\in K_{\gamma'}$ gives
+$0<\frac{1}{\gamma'}\sum_{i,j}c_{i,j}<\beta$, so $\beta>0$. Then
+$\tilde{c}=c/\beta\in\mathbb{R}_{\ge0}^{q^2}$ satisfies
+$\langle\tilde{c},x\rangle>1$ for all $x\in Q\supseteq\mathcal{K}$,
+giving $\tilde{c}\in\mathcal{F}$ with
+$\sum_{i,j}\tilde{c}_{i,j}<\gamma'<\gamma=\mathrm{LP}_*(M)$, a
+contradiction. Hence $Q\cap K_{\gamma'}\neq\emptyset$. Representing any
+$x\in Q\cap K_{\gamma'}$ as a convex combination of at most $q^2+1$
+elements of $\mathcal{K}$ yields a finitely supported dual weight
+$\alpha$ achieving ratio at least $1/\max_{i,j}x_{i,j}\ge\gamma'$.
+Letting $\gamma'\uparrow\gamma$ establishes~\eqref{eq:lp-dual} (and by
+compactness of $Q$, the supremum is attained at $\gamma'=\gamma$ on at
+most $q^2+1$ constraints).
+
+(2) By Theorem~\ref{thm:zero-vs-unavoidable}, $Z_X(k)/U_X(k)\to1$, so
+it suffices to bound $L=\liminf_{k\to\infty}kU_X(k)/\lambda^{k-1}$,
+which is finite by Proposition~\ref{prop:two-ended}. Let $D_k$ be a
+minimum unavoidable set of length-$k$ words ($|D_k|=U_X(k)$), and pass
+to a subsequence along which $k|D_k|/\lambda^{k-1}\to L$. Put
+$c^{(k)}_{i,j}=(k/\lambda^{k-1})N_{i,j}(D_k)\ge0$, so
+$\sum_{i,j}c^{(k)}_{i,j}\to L$. Passing to a further subsequence,
+$c^{(k)}\to c\in\mathbb{R}_{\ge0}^{q^2}$ entrywise with
+$\sum_{i,j}c_{i,j}=L$. For each fixed $m\ge-1$ and $k\ge2$,
+Lemma~\ref{lem:multi-offset} gives
+\[
+ \sum_{i,j=1}^q\frac{(M^{m+1})_{j,i}}{\lambda^{m+1}}\,c^{(k)}_{i,j}
+ \ge\frac{k\,C_X(k+m)}{\lambda^{k+m}}.
+\]
+Since $M$ is primitive, $\operatorname{tr}(M^n)=\lambda^n(1+O(\tau^n))$
+for some $\tau\in(0,1)$, and proper divisors $d\mid(k+m)$ contribute
+$O((k+m)\lambda^{(k+m)/2})$, so $C_X(k+m)=\lambda^{k+m}/(k+m)\cdot(1+o(1))$
+as $k\to\infty$. Sending $k\to\infty$ gives
+$\sum_{i,j}v^{(m)}_{i,j}c_{i,j}\ge1$ for all $m\ge-1$, and then
+sending $m\to\infty$ (or directly applying
+Theorem~\ref{thm:stationary-unavoidable} to the Parry measure) gives
+$\sum_{i,j}l_i r_j c_{i,j}\ge1$. Thus $c\in\mathcal{F}$ and
+$L=\sum_{i,j}c_{i,j}\ge\mathrm{LP}_*(M)$.
+\end{proof}
+
+\subsection{General obstructions to \texorpdfstring{$U_X(k)\sim C_X(k)$}{U\_X(k) ~ C\_X(k)} and classification for \texorpdfstring{$q\le3$}{q <= 3}}
+
+Write $E_{\mathrm{cl}}(M)=\{(i,j):M_{j,i}=1\}$ for the set of
+\emph{closeable} endpoint pairs (those admitting a length-$1$ closing
+edge $j\to i$).
+
+\begin{theorem}\label{thm:obstructions-3state}
+Let $M\in\{0,1\}^{q\times q}$ be primitive with Perron root $\lambda>1$
+and normalized Perron vectors $l,r>0$ ($l^\top r=1$).
+\begin{enumerate}
+ \item \emph{(Characterization of $\mathrm{LP}_*(M)=\lambda$.)}
+ Equality $\mathrm{LP}_*(M)=\lambda$ holds if and only if there exists
+ a probability distribution $p=(p_{i,j})$ supported on
+ $E_{\mathrm{cl}}(M)$ such that
+ \begin{equation}\label{eq:lp-eq-lambda}
+  \sum_{(i,j)\in E_{\mathrm{cl}}(M)}
+   \frac{(M^{m+1})_{j,i}}{\lambda^m}\,p_{i,j}\ge1\quad(\forall\,m\ge-1),
+  \qquad
+  \sum_{(i,j)\in E_{\mathrm{cl}}(M)}\lambda\,l_i r_j\,p_{i,j}\ge1.
+ \end{equation}
+ \item \emph{(Universal obstructions forcing
+ $\liminf_{k\to\infty}U_X(k)/C_X(k)>1$.)}
+ \begin{itemize}
+  \item \emph{Parry-edge obstruction:} If
+  $\max_{(i,j)\in E_{\mathrm{cl}}(M)}\lambda l_i r_j<1$, then
+  $\mathrm{LP}_*(M)>\lambda$.
+  \item \emph{Self-loop weight barrier:} Every distribution $p$
+  satisfying~\eqref{eq:lp-eq-lambda} has
+  $\sum_{i:M_{i,i}=1}p_{i,i}\ge1/\lambda$. In particular, if $M$ is
+  loopless ($\operatorname{tr}(M)=0$), then
+  $U_X(k)\ge C_X(k)+C_X(k-1)$ for all $k\ge2$ and
+  $\mathrm{LP}_*(M)\ge\lambda+1$.
+  \item \emph{Unambiguous-walk obstruction:} If $M^{m+1}\le J$ for some
+  $m\ge1$, then $U_X(k)\ge C_X(k+m)$ for all $k\ge1$ and
+  $\mathrm{LP}_*(M)\ge\lambda^{m+1}$.
+ \end{itemize}
+ \item \emph{(Complete classification on $q\le3$ states.)} For every
+ primitive $0$--$1$ matrix $M$ of size $q\in\{2,3\}$,
+ \[
+  U_X(k)\sim C_X(k)
+  \;\Longleftrightarrow\; Z_X(k)\sim C_X(k)
+  \;\Longleftrightarrow\;
+  M\text{ has an all-ones row or an all-ones column.}
+ \]
+ More precisely, up to vertex relabeling and graph reversal
+ ($M\leftrightarrow M^\top$), there are $2$ primitive $2\times2$
+ classes (both with an all-ones row and column) and $24$ primitive
+ $3\times3$ classes:
+ \begin{itemize}
+  \item $15$ classes have an all-ones row or column, giving
+  $U_X(k)\sim Z_X(k)\sim C_X(k)\sim\lambda^k/k$;
+  \item $3$ classes are doubly $2$-regular (every row and column sum
+  equals~$2$), giving $U_X(k)\sim Z_X(k)\sim 3\cdot2^{k-1}/k$;
+  \item $4$ irregular classes ($M_{\mathrm{pl}}$, $M_{\mathrm{sg}}$,
+  $M_{\mathrm{gm},1}$, and $M_{\mathrm{gm},0}$ in
+  Table~\ref{tab:3x3-irregular}) have exact matching lower and upper
+  constants where Theorem~\ref{thm:cycle-lp} meets
+  Proposition~\ref{prop:two-ended};
+  \item $2$ remaining irregular classes ($M_3$ and $M_6$ in
+  Table~\ref{tab:3x3-irregular}) both have at least one self-loop and
+  satisfy $\mathrm{LP}_*(M)>((\max_i l_i)(\max_j r_j))^{-1}>\lambda$,
+  with the asymptotic brackets recorded in Table~\ref{tab:3x3-irregular}.
+ \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\caption{The six irregular primitive $3\times3$ classes in
+Theorem~\ref{thm:obstructions-3state}(3), up to vertex relabeling and
+transposition. Exact constants and intervals apply identically to
+$k\,U_X(k)/\lambda^{k-1}$ and $k\,Z_X(k)/\lambda^{k-1}$; numerical
+values are approximations rounded to four decimal places.}
+\label{tab:3x3-irregular}
+\smallskip
+{\small
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+Class & Matrix $M$ & Perron root $\lambda$ & Certificate & Exact constant / bracket & Approx. \\
+\midrule
+$M_{\mathrm{pl}}$ &
+$\bigl(\begin{smallmatrix}0&1&1\\0&0&1\\1&0&0\end{smallmatrix}\bigr)$ &
+$\lambda^3-\lambda-1=0$ &
+$M_{\mathrm{pl}}^3\le J$ &
+$\lambda^3=\lambda+1$ &
+$2.3247$ \\[4pt]
+$M_{\mathrm{sg}}$ &
+$\bigl(\begin{smallmatrix}1&1&0\\0&0&1\\1&0&0\end{smallmatrix}\bigr)$ &
+$\lambda^3-\lambda^2-1=0$ &
+$M_{\mathrm{sg}}^2\le J$ &
+$\lambda^2$ &
+$2.1479$ \\[4pt]
+$M_{\mathrm{gm},1}$ &
+$\bigl(\begin{smallmatrix}0&1&1\\0&1&1\\1&0&0\end{smallmatrix}\bigr)$ &
+$\lambda=\phi=\frac{1+\sqrt{5}}{2}$ &
+$M_{\mathrm{gm},1}^2\le J$ &
+$\phi^2=\phi+1$ &
+$2.6180$ \\[4pt]
+$M_{\mathrm{gm},0}$ &
+$\bigl(\begin{smallmatrix}0&1&1\\1&0&1\\1&0&0\end{smallmatrix}\bigr)$ &
+$\lambda=\phi=\frac{1+\sqrt{5}}{2}$ &
+$I+M_{\mathrm{gm},0}\le J$ &
+$\phi^2=\phi+1$ &
+$2.6180$ \\[2pt]
+\midrule
+$M_3$ &
+$\bigl(\begin{smallmatrix}1&1&0\\0&1&1\\1&0&0\end{smallmatrix}\bigr)$ &
+$\lambda^3-2\lambda^2+\lambda-1=0$ &
+$I+M_3^3\le 3J$ &
+$\bigl[\frac{1+\lambda^3}{3},\,\lambda+\lambda^{-1}\bigr]$ &
+$[2.1348,\,2.3247]$ \\[4pt]
+$M_6$ &
+$\bigl(\begin{smallmatrix}0&1&1\\1&1&0\\1&0&0\end{smallmatrix}\bigr)$ &
+$\lambda=2\cos(\pi/7)$ &
+$M_6^3\le 3J$ &
+$\bigl[\frac{\lambda^3}{3},\,\lambda^2-1\bigr]$ &
+$[1.9503,\,2.2470]$ \\[2pt]
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{proof}
+(1) For any feasible $c$ in~\eqref{eq:lp-primal}, the $m=0$ constraint
+and $M_{j,i}\in\{0,1\}$ yield
+$\sum_{i,j}c_{i,j}\ge\sum_{i,j}M_{j,i}c_{i,j}\ge\lambda$. Equality
+$\sum_{i,j}c_{i,j}=\lambda$ holds if and only if $c_{i,j}=0$ whenever
+$M_{j,i}=0$ and $\sum_{(i,j)\in E_{\mathrm{cl}}(M)}c_{i,j}=\lambda$.
+Setting $p_{i,j}=c_{i,j}/\lambda$ converts the remaining constraints
+of~\eqref{eq:lp-primal} verbatim into~\eqref{eq:lp-eq-lambda}.
+
+(2) The Parry-edge obstruction follows from
+$\sum_{(i,j)\in E_{\mathrm{cl}}(M)}\lambda l_i r_j p_{i,j}\le
+\max_{(i,j)\in E_{\mathrm{cl}}(M)}\lambda l_i r_j<1$. At $m=-1$,
+\eqref{eq:lp-eq-lambda} reads
+$\sum_{(i,j)\in E_{\mathrm{cl}}(M)}\lambda\delta_{j,i}p_{i,j}\ge1$,
+i.e., $\sum_{i:M_{i,i}=1}p_{i,i}\ge1/\lambda$. When
+$\operatorname{tr}(M)=0$, we have $I+M\le J$, so summing
+Lemma~\ref{lem:multi-offset} at $m=-1$ and $m=0$ gives
+$U_X(k)\ge C_X(k)+C_X(k-1)$ ($k\ge2$) and $\mathrm{LP}_*(M)\ge\lambda+1$.
+The unambiguous-walk bound is Lemma~\ref{lem:multi-offset} directly,
+with $\mathrm{LP}_*(M)\ge\lambda^{m+1}$ by~\eqref{eq:lp-dual} at
+$\alpha_m=1$.
+
+(3) Every primitive $2\times2$ $0$--$1$ matrix has at least three $1$s
+and hence an all-ones row and column. For $q=3$, a primitive $0$--$1$
+matrix satisfies $M^5>0$ by Wielandt's theorem. Exhaustive enumeration
+of all $2^9=512$ binary $3\times3$ matrices up to simultaneous
+row--column permutation and transposition yields $24$ primitive classes:
+$15$ with an all-ones row or column, $3$ doubly $2$-regular classes, and
+the $6$ irregular classes in Table~\ref{tab:3x3-irregular}.
+\begin{itemize}
+ \item For the $15$ all-ones classes, Example~\ref{ex:irregular-shifts}(1)
+ gives $U_X(k)\sim Z_X(k)\sim C_X(k)\sim\lambda^k/k$.
+ \item For the $3$ doubly $2$-regular classes,
+ Corollary~\ref{cor:regular-unavoidable} gives $\pi_*=1/3$, so
+ $U_X(k)\sim Z_X(k)\sim3\cdot2^{k-1}/k$.
+ \item For the $4$ exact irregular classes, direct matrix multiplication
+ verifies
+ \[
+  M_{\mathrm{pl}}^3=\begin{pmatrix}1&1&1\\0&1&1\\1&0&1\end{pmatrix}\le J,\qquad
+  M_{\mathrm{sg}}^2=\begin{pmatrix}1&1&1\\1&0&0\\1&1&0\end{pmatrix}\le J,\qquad
+  M_{\mathrm{gm},1}^2=\begin{pmatrix}1&1&1\\1&1&1\\0&1&1\end{pmatrix}\le J,
+ \]
+ and $I+M_{\mathrm{gm},0}\le J$. Theorem~\ref{thm:cycle-lp} therefore
+ gives the lower bounds $\lambda^3$, $\lambda^2$, $\phi^2$, and
+ $\phi+1=\phi^2$, respectively. In the same order, the unnormalized
+ right Perron vectors are $r=(\lambda,\lambda^{-1},1)^\top$ (for both
+ $M_{\mathrm{pl}}$ and $M_{\mathrm{sg}}$) and $r=(\phi,\phi,1)^\top$
+ (for both $M_{\mathrm{gm},1}$ and $M_{\mathrm{gm},0}$). Applying
+ Proposition~\ref{prop:two-ended} at $z=1$ yields the matching upper
+ bounds $(\sum_i r_i)/r_1=1+\lambda^{-1}+\lambda^{-2}$, which equals
+ $1+\lambda=\lambda^3$ for $M_{\mathrm{pl}}$ (from $\lambda^3=\lambda+1$)
+ and equals $\lambda^2$ for $M_{\mathrm{sg}}$ (from $\lambda^4=\lambda^2+\lambda+1$),
+ and $(2\phi+1)/\phi=\phi^2$ for $M_{\mathrm{gm},1}$ and $M_{\mathrm{gm},0}$.
+ \item For $M_3$, direct multiplication yields
+ $I+M_3^3=\bigl(\begin{smallmatrix}3&3&2\\2&3&1\\1&2&2\end{smallmatrix}\bigr)\le 3J$,
+ so Lemma~\ref{lem:multi-offset} gives $3U_X(k)\ge C_X(k-1)+C_X(k+2)$
+ ($k\ge2$) and~\eqref{eq:lp-dual} gives
+ $\mathrm{LP}_*(M_3)\ge(1+\lambda^3)/3\approx2.1348$. Its unnormalized
+ Perron vectors are $r=(\lambda,\lambda^2-\lambda,1)^\top$ and
+ $l=(\lambda^2-\lambda,\lambda,1)^\top$, giving Parry lower bound
+ $l^\top r/(\max_i l_i\max_j r_j)=(2\lambda^2-2\lambda+3)/\lambda^2\approx1.8345\in(\lambda,(1+\lambda^3)/3)$.
+ Since $d^+=d^-=(2,2,1)$, Proposition~\ref{prop:two-ended} at $z=1$
+ gives the upper bound $(\sum_i r_i)/r_1=\lambda+\lambda^{-1}\approx2.3247$.
+ \item For $M_6$, direct multiplication yields
+ $M_6^3=\bigl(\begin{smallmatrix}1&3&2\\3&3&1\\2&1&0\end{smallmatrix}\bigr)\le 3J$,
+ so Lemma~\ref{lem:multi-offset} gives $3U_X(k)\ge C_X(k+2)$ ($k\ge1$)
+ and~\eqref{eq:lp-dual} gives
+ $\mathrm{LP}_*(M_6)\ge\lambda^3/3\approx1.9503$. Because $M_6$ is
+ symmetric, $l=r=(\lambda,\lambda^2-1,1)^\top$, giving Parry lower bound
+ $(\lambda^4-\lambda^2+2)/(\lambda^2-1)^2\approx1.8412\in(\lambda,\lambda^3/3)$.
+ Since $d^+=d^-=(2,2,1)$, Proposition~\ref{prop:two-ended} at $z=2$
+ gives the upper bound $(\sum_i r_i)/r_2=\lambda/(\lambda-1)=\lambda^2-1\approx2.2470$.
+\end{itemize}
+In all $9$ classes lacking an all-ones row or column we have
+$\mathrm{LP}_*(M)>\lambda$, so $U_X(k)/C_X(k)$ stays bounded strictly
+above~$1$.
+\end{proof}
+
+\subsection{A four-state benchmark shift with \texorpdfstring{$\mathrm{LP}_*(M)=\lambda$}{LP\_*(M) = lambda} and \texorpdfstring{$U_X(7)>C_X(7)$}{U\_X(7) > C\_X(7)}}
+
+Theorem~\ref{thm:obstructions-3state}(3) shows that on $q\le3$ states
+the condition $\mathrm{LP}_*(M)=\lambda$ already characterizes having an
+all-ones row or column. At $q=4$, however, consider the symmetric
+primitive matrix
+\begin{equation}\label{eq:mopen}
+ M_{\mathrm{open}}
+ =\begin{pmatrix}
+   1 & 1 & 1 & 0\\
+   1 & 1 & 0 & 1\\
+   1 & 0 & 1 & 0\\
+   0 & 1 & 0 & 0
+  \end{pmatrix},
+\end{equation}
+which has no all-ones row or column and Perron root
+$\lambda=1+2\cos(2\pi/9)\approx2.5321$. For every integer $k\ge2$, let
+$G^{[k]}$ be the $(k-1)$-block digraph of $X$, whose vertices are
+$\mathcal{L}_{k-1}(X)$ and whose directed edges correspond bijectively
+to $\mathcal{L}_k(X)$. Define the fractional cycle-hitting linear
+relaxation
+\[
+ U_{\mathrm{frac}}(k)
+ =\min\left\{\sum_{e\in\mathcal{L}_k(X)}x_e : x_e\ge0,\;
+  \sum_{e\in\mathcal{C}}x_e\ge1
+  \text{ for every directed cycle }\mathcal{C}\text{ in }G^{[k]}\right\}
+ \qquad(k\ge2),
+\]
+which satisfies $C_X(k)\le U_{\mathrm{frac}}(k)\le U_X(k)$.
+
+\begin{proposition}\label{prop:mopen-k7}
+Let $X$ be the vertex shift of $M_{\mathrm{open}}$ in~\eqref{eq:mopen},
+with Perron root $\lambda=1+2\cos(2\pi/9)$. Then:
+\begin{enumerate}
+ \item $\mathrm{LP}_*(M_{\mathrm{open}})=\lambda$, witnessed by the
+ point mass $p_{1,1}=1$ in~\eqref{eq:lp-eq-lambda}.
+ \item Exact equality $U_X(k)=C_X(k)$ holds for every $1\le k\le6$:
+ \[
+  U_X(1)=3,\quad U_X(2)=6,\quad U_X(3)=8,\quad
+  U_X(4)=15,\quad U_X(5)=24,\quad U_X(6)=52.
+ \]
+ \item At $k=7$, $C_X(7)=99$, whereas
+ $U_{\mathrm{frac}}(7)\ge1189/12=99+\frac{1}{12}$, and hence
+ $U_X(7)\ge100>C_X(7)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) The characteristic polynomial of $M_{\mathrm{open}}$ is
+$\det(xI-M_{\mathrm{open}})=x(x^3-3x^2+3)$. Setting $x=y+1$ gives
+$y^3-3y+1=0$, with three real roots $2\cos(2\pi/9)$, $2\cos(4\pi/9)$,
+and $2\cos(8\pi/9)$, yielding the three nonzero eigenvalues
+\[
+ \lambda_1=\lambda\in(2.532,2.533),\qquad
+ \lambda_2\in(1.347,1.348),\qquad
+ \lambda_3\in(-0.880,-0.879).
+\]
+For any nonzero eigenvalue $x$, solving $M_{\mathrm{open}}v=xv$ with
+$v_1=1$ gives $v_3=(x-1)^{-1}$, $v_2=(x^2-2x)(x-1)^{-1}$, and
+$v_4=(x-2)(x-1)^{-1}$. Using the polynomial identity
+\[
+ (x-1)^2+(x^2-2x)^2+1+(x-2)^2-3(x^2-3x+3)
+ =(x-1)(x^3-3x^2+3)=0,
+\]
+the squared first coordinate of the unit eigenvector $u^{(j)}$ for
+$\lambda_j$ ($j\in\{1,2,3\}$) is
+\[
+ u_{j,1}^2=\frac{1}{\|v\|_2^2}
+ =\frac{(\lambda_j-1)^2}{3(\lambda_j^2-3\lambda_j+3)}=g(\lambda_j).
+\]
+Since $g'(x)=\frac{(x-1)(3-x)}{3(x^2-3x+3)^2}$, $g$ increases strictly on
+$(1,3)$ and decreases strictly on $(-\infty,1)$. Evaluating at the
+rational interval endpoints gives $u_{1,1}^2>0.431$,
+$\lambda_1 u_{1,1}^2>1.09$, and $u_{3,1}^2<0.20$. Because
+$M_{\mathrm{open}}$ is real symmetric,
+$(M_{\mathrm{open}}^{m+1})_{1,1}=\sum_{j=1}^3 u_{j,1}^2\lambda_j^{m+1}$
+for every $m\ge0$. Since $\lambda_2>0$ and $|\lambda_3|<0.9<1$, for
+every $m\ge1$,
+\[
+ \frac{(M_{\mathrm{open}}^{m+1})_{1,1}}{\lambda_1^m}
+ =\lambda_1 u_{1,1}^2
+  +\frac{\lambda_2^{m+1}}{\lambda_1^m}u_{2,1}^2
+  +\frac{\lambda_3^{m+1}}{\lambda_1^m}u_{3,1}^2
+ \ge\lambda_1 u_{1,1}^2-\frac{|\lambda_3|^2}{\lambda_1}u_{3,1}^2
+ >1.09-\frac{0.81}{2.5}\cdot0.20>1.02>1.
+\]
+Together with $(M_{\mathrm{open}}^1)_{1,1}=1$,
+$\lambda_1(M_{\mathrm{open}}^0)_{1,1}=\lambda_1>1$, and
+$\lambda_1 l_1 r_1=\lambda_1 u_{1,1}^2>1.09>1$, the point mass
+$p_{1,1}=1$ satisfies~\eqref{eq:lp-eq-lambda}, proving
+$\mathrm{LP}_*(M_{\mathrm{open}})=\lambda$.
+
+(2)--(3) Direct trace computation in~\eqref{eq:orbit-count} gives
+$C_X(1..7)=(3,6,8,15,24,52,99)$. At $k=1$, deleting the vertex set
+$D_1=\{1,2,3\}$ from the vertex digraph of $M_{\mathrm{open}}$ leaves
+only vertex~$4$, which has no self-loop and hence no directed cycles;
+thus $U_X(1)=3=C_X(1)$. For each $2\le k\le6$, an explicit forbidden set
+$D_k\subseteq\mathcal{L}_k(X)$ of size $C_X(k)$ leaves the edge-deleted
+digraph $G^{[k]}\setminus D_k$ acyclic, as verified by topological
+sorting. Since $U_X(k)\ge C_X(k)$, this gives $U_X(k)=C_X(k)$ for all
+$1\le k\le6$.
+
+At $k=7$, there is an explicit family of $254$ directed cycles
+$\mathcal{C}_1,\ldots,\mathcal{C}_{254}$ in the $6$-block digraph
+$G^{[7]}$ with positive integer weights $w_1,\ldots,w_{254}$ satisfying
+$\sum_{r:e\in\mathcal{C}_r}w_r\le96$ for every edge
+$e\in\mathcal{L}_7(X)$ and $\sum_{r=1}^{254}w_r=9512$. For any feasible
+$x\ge0$ in the fractional relaxation $U_{\mathrm{frac}}(7)$,
+\[
+ 96\sum_{e\in\mathcal{L}_7(X)}x_e
+ \ge\sum_{e\in\mathcal{L}_7(X)}x_e\sum_{r:e\in\mathcal{C}_r}w_r
+ =\sum_{r=1}^{254}w_r\sum_{e\in\mathcal{C}_r}x_e
+ \ge\sum_{r=1}^{254}w_r=9512,
+\]
+whence $U_{\mathrm{frac}}(7)\ge9512/96=1189/12=99+\frac{1}{12}$. Since
+$U_X(7)$ is an integer, $U_X(7)\ge100>99=C_X(7)$. The explicit sets
+$D_1,\ldots,D_6$ and the $254$-cycle certificate are archived in the
+accompanying \texttt{verification/} directory
+(\texttt{cert\_\allowbreak mopen\_\allowbreak k1\_\allowbreak to\_\allowbreak 7.json})
+and verified in exact integer arithmetic by
+\texttt{verify\_\allowbreak cycle\_\allowbreak lp\_\allowbreak and\_\allowbreak obstructions.py}.
+\end{proof}
+
+\subsection{Adaptive two-ended extension Bellman hierarchy and exponential separation}
+
+While Theorem~\ref{thm:cycle-lp} sharpens lower bounds across all
+primitive vertex shifts, Proposition~\ref{prop:two-ended} only optimizes
+a single one-letter extension step on the left or right. Allowing an
+arbitrary fixed budget of $s\ge0$ adaptive left/right extension steps
+yields a Bellman operator governed by the backward and forward Parry
+Markov chains
+\[
+ P_L(i,i')=\frac{M_{i',i}l_{i'}}{\lambda l_i},\qquad
+ P_R(j,j')=\frac{M_{j,j'}r_{j'}}{\lambda r_j}
+ \qquad(1\le i,i',j,j'\le q),
+\]
+both of which are stochastic with stationary distribution
+$\pi_i=l_i r_i$. Define the adaptive depth-$s$ extension cost
+$f_s\in\mathbb{Z}_{\ge1}^{q\times q}$ recursively by
+\begin{equation}\label{eq:bellman-fs}
+ f_0(i,j)=1,\qquad
+ f_s(i,j)=\min\!\left(\sum_{i'=1}^q M_{i',i}f_{s-1}(i',j),\;
+  \sum_{j'=1}^q M_{j,j'}f_{s-1}(i,j')\right)\quad(s\ge1),
+\end{equation}
+its Perron normalization $\psi_s(i,j)=f_s(i,j)/(\lambda^s l_i r_j)$, and
+the depth-$s$ asymptotic ceiling
+\begin{equation}\label{eq:bellman-ubs}
+ \mathrm{UB}_s(M)
+ =\min_{1\le z\le q}\min\!\left(
+  \frac{1}{\lambda^s l_z}\sum_{j=1}^q l_j f_s(z,j),\;
+  \frac{1}{\lambda^s r_z}\sum_{i=1}^q r_i f_s(i,z)\right).
+\end{equation}
+Write $\mathrm{osc}(\psi)=\max_{i,j}\psi_{i,j}-\min_{i,j}\psi_{i,j}$
+for the oscillation of a matrix $\psi\in\mathbb{R}^{q\times q}$.
+
+\begin{theorem}\label{thm:bellman-hierarchy}
+Let $M\in\{0,1\}^{q\times q}$ be primitive with Perron root $\lambda>1$,
+normalized Perron vectors $l,r>0$ ($l^\top r=1$), and vertex shift $X$.
+\begin{enumerate}
+ \item \emph{(Bellman dynamics and universal exponential convergence.)}
+ We have $\psi_0(i,j)=(l_i r_j)^{-1}$ and $\psi_s=\Phi^s(\psi_0)$ for
+ the monotone operator $\Phi(\psi)=\min(P_L\psi,\psi P_R^\top)$
+ (entrywise minimum). For any integer $m_0\ge1$ with $M^{m_0}>0$,
+ setting
+ $\varepsilon=\min(\min_{i,i'}(P_L^{m_0})_{i,i'},\,\min_{j,j'}(P_R^{m_0})_{j,j'})>0$,
+ every $\psi\in\mathbb{R}^{q\times q}$ satisfies
+ $\min\Phi(\psi)\ge\min\psi$, $\max\Phi(\psi)\le\max\psi$, and
+ $\mathrm{osc}(\Phi^{2m_0}(\psi))\le(1-\varepsilon^2)\,\mathrm{osc}(\psi)$.
+ Consequently, $\psi_s(i,j)$ converges exponentially fast to a unique
+ constant
+ $\mathrm{UB}_\infty(M)\in\bigl[((\max_i l_i)(\max_j r_j))^{-1},\,\max\psi_0\bigr]$
+ independent of $(i,j)$, with $\min\psi_s\uparrow\mathrm{UB}_\infty(M)$
+ and $\max\psi_s\downarrow\mathrm{UB}_\infty(M)$.
+ \item \emph{(Monotone hierarchy and universal asymptotic upper bound.)}
+ For every $s\ge0$,
+ \[
+  \mathrm{UB}_s(M)
+  =\min_z\min\!\left(\sum_j\pi_j\psi_s(z,j),\,\sum_i\pi_i\psi_s(i,z)\right),
+ \]
+ recovering the one-ended Perron bound at $s=0$ and
+ Proposition~\ref{prop:two-ended} at $s=1$, with
+ \[
+  \mathrm{UB}_0(M)\ge\mathrm{UB}_1(M)\ge\mathrm{UB}_2(M)\ge\cdots
+  \downarrow\mathrm{UB}_\infty(M)
+ \]
+ and
+ \[
+  \limsup_{k\to\infty}\frac{k\,U_X(k)}{\lambda^{k-1}}
+  =\limsup_{k\to\infty}\frac{k\,Z_X(k)}{\lambda^{k-1}}
+  \le\mathrm{UB}_\infty(M).
+ \]
+ \item \emph{(Exact Parry-attainment criterion.)}
+ Put $L_{\max}=\arg\max_i l_i$ and $R_{\max}=\arg\max_j r_j$. Suppose
+ there exist $z\in L_{\max}$ and $s\ge0$ such that each
+ $j\in\{1,\ldots,q\}$ admits an integer $t_j\in\{0,\ldots,s\}$ for which
+ every length-$t_j$ walk starting at $j$ ends in $R_{\max}$ and every
+ length-$(s-t_j)$ walk ending at $z$ starts in $L_{\max}$ (or the
+ transposed condition holds with $L_{\max}$ and $R_{\max}$ swapped).
+ Then $\mathrm{UB}_\infty(M)=\mathrm{UB}_s(M)=((\max_i l_i)(\max_j r_j))^{-1}$
+ and
+ $U_X(k)\sim Z_X(k)\sim((\max_i l_i)(\max_j r_j))^{-1}\lambda^{k-1}/k$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Substituting $f_s(i,j)=\lambda^s l_i r_j \psi_s(i,j)$ into
+\eqref{eq:bellman-fs} gives $\psi_0(i,j)=(l_i r_j)^{-1}$ and
+$\psi_s=\Phi(\psi_{s-1})$. Because $P_L$ and $P_R$ are stochastic,
+$\Phi$ is coordinatewise monotone and satisfies
+$\min\Phi(\psi)\ge\min\psi$ and $\max\Phi(\psi)\le\max\psi$; hence
+$\min\psi_s$ is nondecreasing and $\max\psi_s$ is nonincreasing.
+Inducting via monotonicity and $\Phi(\zeta)\le P_L\zeta$,
+$\Phi(\zeta)\le\zeta P_R^\top$ gives
+$\Phi^{m_0}(\zeta)\le P_L^{m_0}\zeta$ and
+$\Phi^{m_0}(\zeta)\le\zeta(P_R^\top)^{m_0}$, so
+$\Phi^{2m_0}(\psi)=\Phi^{m_0}(\Phi^{m_0}(\psi))\le P_L^{m_0}\psi(P_R^\top)^{m_0}$.
+Put $\underline{\psi}=\min_{i,j}\psi_{i,j}=\psi_{i_0,j_0}$ and
+$\overline{\psi}=\max_{i,j}\psi_{i,j}$. Every entry
+$(P_L^{m_0}\psi(P_R^\top)^{m_0})_{i,j}=\sum_{a,b}(P_L^{m_0})_{i,a}(P_R^{m_0})_{j,b}\psi_{a,b}$
+is a convex combination placing weight at least $\varepsilon^2$ on
+$(i_0,j_0)$, so
+$\max\Phi^{2m_0}(\psi)\le(1-\varepsilon^2)\overline{\psi}+\varepsilon^2\underline{\psi}$.
+Subtracting $\min\Phi^{2m_0}(\psi)\ge\underline{\psi}$ gives
+$\mathrm{osc}(\Phi^{2m_0}(\psi))\le(1-\varepsilon^2)\,\mathrm{osc}(\psi)$,
+yielding exponential convergence of $\psi_s$ to a unique constant
+$\mathrm{UB}_\infty(M)\ge\min\psi_0=((\max_i l_i)(\max_j r_j))^{-1}$.
+
+(2) Substituting $f_s(z,j)=\lambda^s l_z r_j\psi_s(z,j)$ and
+$\pi_j=l_j r_j$ into~\eqref{eq:bellman-ubs} yields the $\pi$-weighted
+formula, matching the one-ended bound at $s=0$ and
+Proposition~\ref{prop:two-ended} at $s=1$. Since
+$\psi_s\le\psi_{s-1}P_R^\top$ and $\pi^\top P_R=\pi^\top$, we have
+$\sum_j\pi_j\psi_s(z,j)\le\sum_j\pi_j(\psi_{s-1}P_R^\top)_{z,j}=\sum_{j'}\pi_{j'}\psi_{s-1}(z,j')$,
+and symmetrically
+$\sum_i\pi_i\psi_s(i,z)\le\sum_i\pi_i\psi_{s-1}(i,z)$; taking minima
+over $z$ gives $\mathrm{UB}_s(M)\le\mathrm{UB}_{s-1}(M)$. Because
+$\min\psi_s\le\mathrm{UB}_s(M)\le\max\psi_s$, part~(1) forces
+$\mathrm{UB}_s(M)\downarrow\mathrm{UB}_\infty(M)$.
+
+For the asymptotic upper bound, fix $s\ge0$ and $z\in\{1,\ldots,q\}$.
+By induction on $t=0,1,\ldots,s$, for every admissible word
+$u\in\mathcal{L}_m(X)$ ($m\ge1$) starting at $i$ and ending at $j$ we
+construct a set $E_t(u)\subseteq\mathcal{L}_{m+t}(X)$ of size at most
+$f_t(i,j)$ covering every two-sided sequence in $X$ that contains $u$.
+Set $E_0(u)=\{u\}$; for $t\ge1$, take
+$E_t(u)=\bigcup_{i':M_{i',i}=1}E_{t-1}(i'u)$ if the first branch
+achieves the minimum in~\eqref{eq:bellman-fs}, and
+$E_t(u)=\bigcup_{j':M_{j,j'}=1}E_{t-1}(uj')$ otherwise. Now choose
+$g=\lceil B\log k\rceil$ (with $(M^g)_{a,b}=\lambda^g r_a l_b(1+O(k^{-2}))$
+uniformly) and $n=k-s-g$ for large $k$. Take an unavoidable set
+$D_0\subseteq\mathcal{L}_n(X)$ from
+Theorem~\ref{thm:stationary-unavoidable} under the Parry measure with
+preferred initial letter $z$, so words starting at $z$ carry Parry
+probability $1/n+O(\log n/n^2)=1/k+O_{M,s}(\log k/k^2)$ and the rest
+have exponentially small probability. Appending all admissible
+length-$g$ continuations produces an unavoidable set
+$E\subseteq\mathcal{L}_{k-s}(X)$. Each $w\in D_0$ from $z$ to $a$ has
+Parry probability $\mu(w)=l_z r_a/\lambda^{n-1}$ and yields
+$(M^g)_{a,j}=\mu(w)(\lambda^{k-s-1}l_j/l_z)(1+O(k^{-2}))$ words in $E$
+from $z$ to $j$ (with $r_a$ canceling). Summing over $w\in D_0$ shows
+that $E$ contains $(\lambda^{k-s-1}/k)(l_j/l_z)(1+O_{M,s}(\log k/k))$
+words from $z$ to $j$ and $O_{M,s}(\lambda^{k-s-1}e^{-ck})$ words
+starting outside $z$. Setting $D=\bigcup_{u\in E}E_s(u)\subseteq\mathcal{L}_k(X)$ and using
+$|E_s(u)|\le f_s(i,j)\le q^s=O_{M,s}(1)$ yields an unavoidable set of
+size at most
+$\bigl(\frac{1}{\lambda^s l_z}\sum_j l_j f_s(z,j)+o(1)\bigr)\lambda^{k-1}/k$.
+Reversing words gives the symmetric right-vector bound. Minimizing over
+$z$ yields $\limsup_{k\to\infty}kU_X(k)/\lambda^{k-1}\le\mathrm{UB}_s(M)$,
+and letting $s\to\infty$ together with
+Theorem~\ref{thm:zero-vs-unavoidable} proves
+\[
+ \limsup_{k\to\infty}\frac{k\,U_X(k)}{\lambda^{k-1}}
+ =\limsup_{k\to\infty}\frac{k\,Z_X(k)}{\lambda^{k-1}}
+ \le\mathrm{UB}_\infty(M).
+\]
+
+(3) Under the stated hypothesis for $z\in L_{\max}$ (the transposed case
+follows by reversal), for each $j\in\{1,\ldots,q\}$ monotonicity gives
+$\psi_s(z,j)\le(P_L^{s-t_j}\psi_0(P_R^\top)^{t_j})_{z,j}=\sum_{a,b}(P_L^{s-t_j})_{z,a}(P_R^{t_j})_{j,b}(l_a r_b)^{-1}$.
+Every pair $(a,b)$ carrying positive weight lies in
+$L_{\max}\times R_{\max}$, so
+$\psi_s(z,j)\le((\max_i l_i)(\max_j r_j))^{-1}$ for every $j$. Averaging
+against $\pi_j$ matches both the universal lower bound on
+$\mathrm{UB}_\infty(M)$ and the Parry lower bound on $Z_X(k)$.
+\end{proof}
+
+For the four-state benchmark $M_{\mathrm{open}}$ in~\eqref{eq:mopen},
+set $y=\lambda-1=2\cos(2\pi/9)$, which satisfies $y^3-3y+1=0$ and
+$y\in(1.53,1.54)$. The symmetric Perron vector
+$v=\bigl(1,(y^2-1)/y,\,y^{-1},\,(y-1)/y\bigr)^\top$ from the proof of
+Proposition~\ref{prop:mopen-k7}(1) has unique largest entry $v_1=1$.
+Using $y^{-1}=3-y^2$, $y^2=2+2\cos(4\pi/9)$, and
+$\cos(4\pi/9)+\cos(2\pi/9)=2\cos(\pi/3)\cos(\pi/9)=\cos(\pi/9)$,
+Theorem~\ref{thm:bellman-hierarchy}(2) gives
+\begin{equation}\label{eq:mopen-ub0}
+ \mathrm{UB}_\infty(M_{\mathrm{open}})
+ \le\mathrm{UB}_0(M_{\mathrm{open}})
+ =\sum_{i=1}^4 v_i
+ =\frac{\lambda^2-2}{\lambda-1}
+ =y^2+y-1
+ =1+2\cos(\pi/9)\approx 2.8794.
+\end{equation}
+
+We conclude this section by showing that every finite depth $s$ of the
+Bellman hierarchy can be strictly separated, with an exponential gain
+over the one-step bound of Proposition~\ref{prop:two-ended}, and that
+this family attains the exact Parry leading constant.
+
+\begin{proposition}[Strict depth separation and exponential improvement over one-step bounds]\label{prop:bellman-separation}
+For every integer $s\ge1$, let $G^{(s)}$ be the primitive $0$--$1$
+digraph on $s+1+s2^s$ vertices built from a looped spine
+$v_0,v_1,\ldots,v_s$ (with edges $v_m\to v_m$ for $0\le m\le s$ and
+$v_m\to v_{m+1}$ for $0\le m<s$) and $2^s$ internally disjoint directed
+paths $v_s\to a_{c,1}\to a_{c,2}\to\cdots\to a_{c,s}\to v_0$
+($1\le c\le 2^s$). Then $G^{(s)}$ has Perron root $\lambda=2$, exact
+Parry lower bound $1+\frac{3s}{2}$, and exact depth-$t$ ceilings
+\begin{equation}\label{eq:gs-exact}
+ \mathrm{UB}_t(G^{(s)})=2^{s-t}+s+\frac{t}{2}
+ \qquad(0\le t\le s).
+\end{equation}
+In particular, $\mathrm{UB}_t(G^{(s)})$ strictly decreases across every
+depth $0\le t\le s$, improves exponentially over
+Proposition~\ref{prop:two-ended} ($\mathrm{UB}_1(G^{(s)})=2^{s-1}+s+\frac{1}{2}$
+versus $1+\frac{3s}{2}$), and determines the exact leading constant
+\[
+ U_{X(G^{(s)})}(k)\sim Z_{X(G^{(s)})}(k)
+ \sim\left(1+\frac{3s}{2}\right)\frac{2^{k-1}}{k}.
+\]
+Moreover, strict improvement over Proposition~\ref{prop:two-ended}
+already occurs at $q=4$, $s=2$ on the primitive matrix
+\[
+ M_{\mathrm{dp}}=\begin{pmatrix}
+  0 & 1 & 1 & 0\\
+  0 & 0 & 0 & 1\\
+  0 & 0 & 0 & 1\\
+  1 & 1 & 0 & 1
+ \end{pmatrix}
+ \qquad(\lambda=2),
+\]
+which satisfies
+$\mathrm{UB}_0(M_{\mathrm{dp}})=\mathrm{UB}_1(M_{\mathrm{dp}})=\frac{5}{2}
+>\frac{9}{4}=\mathrm{UB}_2(M_{\mathrm{dp}})\ge\mathrm{UB}_\infty(M_{\mathrm{dp}})$.
+\end{proposition}
+
+\begin{proof}
+Fix $s\ge1$. Since $G^{(s)}$ is strongly connected with self-loops, its
+adjacency matrix $M$ is primitive. Define positive vectors
+$\tilde{l},\tilde{r}$ by $\tilde{l}(v_m)=\tilde{r}(v_m)=2$
+($0\le m\le s$), $\tilde{l}(a_{c,u})=2^{1-u}$, and
+$\tilde{r}(a_{c,u})=2^{u-s}$ ($1\le c\le 2^s$, $1\le u\le s$). Direct
+summation verifies $M\tilde{r}=2\tilde{r}$, and the graph-reversal
+isomorphism $\tau(v_m)=v_{s-m}$, $\tau(a_{c,u})=a_{c,s+1-u}$ satisfies
+$\tilde{l}=\tilde{r}\circ\tau$, giving $\tilde{l}^\top M=2\tilde{l}^\top$
+and $\lambda=2$. Thus $\max\tilde{l}=\max\tilde{r}=2$,
+$\tilde{l}^\top\tilde{r}=4(s+1)+2^s\sum_{u=1}^s 2^{1-s}=4+6s$, and the
+Parry lower bound equals $(4+6s)/4=1+\frac{3s}{2}$. Reversal symmetry
+gives $f_t(\tau(j),\tau(i))=f_t(i,j)$, equating the two inner minima
+in~\eqref{eq:bellman-ubs}.
+
+Because every vertex has positive in-degree and out-degree, induction
+gives $f_t(i,j)\ge1$; meanwhile $g_t(i,j)=2^{t-2}\tilde{l}_i\tilde{r}_j$
+satisfies $g_0\le1=f_0$ and $M^\top g_{t-1}=g_{t-1}M^\top=g_t$, so
+$f_t(i,j)\ge\max(1,2^{t-2}\tilde{l}_i\tilde{r}_j)$. Using
+$\tilde{l}_z\le2$ for every $z\in V(G^{(s)})$,
+\[
+ \frac{1}{2^t\tilde{l}_z}\sum_{j}\tilde{l}_j f_t(z,j)
+ \ge\sum_{j}\tilde{l}_j\max\!\left(\frac{1}{2^{t+1}},\,
+  \frac{\tilde{r}_j}{4}\right).
+\]
+For $0\le t\le s$, the $s+1$ spine vertices contribute
+$(s+1)\cdot 2\cdot\frac{1}{2}=s+1$; the path vertices $a_{c,u}$ with
+$1\le u\le s-t$ (where $\tilde{r}_j/4=2^{u-s-2}<2^{-(t+1)}$) contribute
+$2^s\cdot 2^{-(t+1)}\sum_{u=1}^{s-t}2^{1-u}=2^{s-t}-1$; and the path
+vertices with $s-t+1\le u\le s$ contribute
+$2^s\sum_{u=s-t+1}^s 2^{1-u}\cdot 2^{u-s-2}=2^s\cdot t\cdot 2^{-s-1}=\frac{t}{2}$.
+Summing gives $\mathrm{UB}_t(G^{(s)})\ge 2^{s-t}+s+\frac{t}{2}$.
+Conversely, induction on $0\le t\le s$ shows that for every
+$m\in\{t,\ldots,s\}$, $f_t(v_m,v_{m'})\le2^t$ ($0\le m'\le s$, branching
+left into $\{v_m,v_{m-1}\}$) and
+$f_t(v_m,a_{c,u})\le\max(1,2^{t+u-s-1})$ ($1\le u\le s$, branching right
+along the unique out-edge of $a_{c,u}$). Evaluating at $z=v_s$
+($\tilde{l}_{v_s}=2$) matches the lower bound identically, proving
+\eqref{eq:gs-exact} and, at $t=s$, the exact Parry asymptotic
+$(1+\frac{3s}{2})\frac{2^{k-1}}{k}$.
+
+Finally, $M_{\mathrm{dp}}^5>0$ with $\lambda=2$,
+$\tilde{l}=(2,3,1,4)^\top$, and $\tilde{r}=(1,1,1,2)^\top$. Direct
+evaluation gives $\mathrm{UB}_0(M_{\mathrm{dp}})=\mathrm{UB}_1(M_{\mathrm{dp}})=5/2$
+(attained at $z=4$). At $s=2$ and $z=1$ ($\tilde{r}_1=1$, with
+out-neighbors $\{2,3\}$ of out-degree~$1$), one computes
+$f_2(\cdot,1)=(2,2,1,2)^\top$, giving the right-vector value
+$\frac{1}{4}(2+2+1+4)=9/4$. Checking the remaining $z$ values in both
+branches of~\eqref{eq:bellman-ubs} yields only $\{7/3,5/2\}$
+(specifically $7/3$ at $z=2$ in the left-vector branch and $5/2$ in all
+remaining cases), confirming exact equality
+$\mathrm{UB}_2(M_{\mathrm{dp}})=9/4<5/2$.
+\end{proof}
+
+\section{Open problems}\label{sec:open}
+
+Two natural questions remain open.
+
+\begin{enumerate}
+ \item \emph{General primitive shifts and tightness of
+ $\mathrm{LP}_*(M)$ versus $\mathrm{UB}_\infty(M)$.} By
+ Example~\ref{ex:irregular-shifts}(3), periodicity can prevent
+ $kU_X(k)/\lambda^{k-1}$ from converging. For a \emph{primitive}
+ $0$--$1$ matrix $M$ with Perron root $\lambda>1$,
+ Theorems~\ref{thm:cycle-lp} and~\ref{thm:bellman-hierarchy} bracket
+ $kU_X(k)/\lambda^{k-1}$ asymptotically between $\mathrm{LP}_*(M)$ and
+ $\mathrm{UB}_\infty(M)$ (with the same limits for $Z_X(k)$ by
+ Theorem~\ref{thm:zero-vs-unavoidable}). Does
+ $\lim_{k\to\infty}kU_X(k)/\lambda^{k-1}$ always exist, and when can it
+ lie strictly inside $(\mathrm{LP}_*(M),\mathrm{UB}_\infty(M))$?
+ Theorem~\ref{thm:obstructions-3state}(3) closes $22$ of the $24$
+ primitive $3\times3$ classes, leaving $M_3$, $M_6$, and the four-state
+ matrix $M_{\mathrm{open}}$ in~\eqref{eq:mopen} as concrete test cases;
+ for $M_{\mathrm{open}}$, we have
+ $\mathrm{LP}_*(M_{\mathrm{open}})=\lambda\approx2.5321$ and,
+ by~\eqref{eq:mopen-ub0},
+ $\mathrm{UB}_\infty(M_{\mathrm{open}})\le\mathrm{UB}_0(M_{\mathrm{open}})
+ =1+2\cos(\pi/9)\approx2.8794$.
+ \item \emph{Sharpness of the periodic-orbit bound.}
+ Corollary~\ref{cor:regular-unavoidable} characterizes when
+ $U_X(k)\sim C_X(k)$ holds along multiples of the period for
+ constant-out-degree shifts. For primitive $0$--$1$ matrices of size
+ $q\le3$, Theorem~\ref{thm:obstructions-3state}(3) resolves the
+ question completely: $U_X(k)\sim C_X(k)$ holds if and only if $M$ has
+ an all-ones row or column, while Corollary~\ref{cor:even-shift}
+ exhibits a strictly sofic factor whose ratio
+ $U_{X_{\mathrm{even}}}(k)/C_{X_{\mathrm{even}}}(k)$ tends to $\phi>1$. Which
+ primitive $0$--$1$ matrices of size $q\ge4$ satisfy $U_X(k)\sim C_X(k)$?
+ In particular, does $M_{\mathrm{open}}$ satisfy $U_X(k)\sim C_X(k)$
+ despite Proposition~\ref{prop:mopen-k7}(3) showing
+ $U_X(7)\ge100>C_X(7)$? Champarnaud, Hansel and Perrin
+ \cite{ChamparnaudHanselPerrin2004} proved $U_X(k)=C_X(k)$ for shifts
+ forbidding $a^n$ when $k\ge n$; which shifts of finite type satisfy
+ $U_X(k)=C_X(k)$ identically for every $k\ge1$?
+\end{enumerate}
+
+\section*{Declarations}
+\noindent\textbf{Funding.} Not applicable.\\
+\noindent\textbf{Competing interests.} The author declares no competing interests.\\
+\noindent\textbf{Data availability.} Exact integer certificates and self-contained Python verification scripts are provided in the \texttt{verification/} directory: \texttt{verify\_\allowbreak cycle\_\allowbreak lp\_\allowbreak and\_\allowbreak obstructions.py} and \texttt{cert\_\allowbreak mopen\_\allowbreak k1\_\allowbreak to\_\allowbreak 7.json} verify the finite $q=3$ enumeration in Theorem~\ref{thm:obstructions-3state}(3) and the $1\le k\le7$ certificates on $M_{\mathrm{open}}$ in Proposition~\ref{prop:mopen-k7}(2)--(3), while \texttt{verify\_\allowbreak sofic\_\allowbreak and\_\allowbreak bellman\_\allowbreak hierarchy.py} cross-checks finite cases of Corollary~\ref{cor:even-shift} and Proposition~\ref{prop:bellman-separation}.\\
+\noindent\textbf{Declaration of AI.} Generative AI systems, specifically
+OpenAI Codex (GPT-series models) and Google Antigravity (Gemini-series
+models), were used extensively throughout this work under the author's
+direction, including problem formulation, proof discovery and
+development, finite-case computational searches and exact certificate
+generation, literature and citation verification, TikZ diagram coding,
+and manuscript drafting and revision. All results in this manuscript
+except the finite $q=3$ enumeration in
+Theorem~\ref{thm:obstructions-3state}(3) and the finite $k\le7$
+certificates in Proposition~\ref{prop:mopen-k7}(2)--(3) rely solely on
+self-contained analytical proofs, which underwent author-directed
+analytical review and multi-pass AI adversarial critique rather than
+independent human peer refereeing. Separately, those two finite checks
+(together with finite-case cross-checks for Corollary~\ref{cor:even-shift}
+and Proposition~\ref{prop:bellman-separation}) are certified by executing
+the deterministic pure-standard-library Python scripts
+\texttt{verify\_\allowbreak cycle\_\allowbreak lp\_\allowbreak and\_\allowbreak obstructions.py}
+and \texttt{verify\_\allowbreak sofic\_\allowbreak and\_\allowbreak bellman\_\allowbreak hierarchy.py}
+in exact integer and rational arithmetic without floating-point
+approximation. This extensive use of AI is disclosed transparently, and
+the author takes full responsibility for all mathematical arguments,
+citations, and claims in the manuscript.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

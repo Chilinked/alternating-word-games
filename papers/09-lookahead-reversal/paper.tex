@@ -1,0 +1,662 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage{booktabs}
+\usepackage{caption}
+\captionsetup[table]{skip=6pt}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xcolor}
+\usepackage[
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black,
+  pdftitle={A second move of lookahead reverses a binary pattern race},
+  pdfauthor={Lin Kevin Qi}
+]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}[section]
+
+\newcommand{\wP}{\text{\normalfont\sffamily P}}
+\newcommand{\wQ}{\text{\normalfont\sffamily Q}}
+\newcommand{\wC}{\text{\normalfont\sffamily C}}
+\newcommand{\wD}{\text{\normalfont\sffamily D}}
+\newcommand{\eE}{\text{\normalfont\sffamily E}}
+\newcommand{\eH}{\text{\normalfont\sffamily H}}
+\newcommand{\ind}{\mathbf{1}}
+\DeclareMathOperator{\sgn}{sgn}
+
+\title{A second move of lookahead reverses a binary pattern race}
+\author{Lin Kevin Qi}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We analyze a deterministic, zero-noise alternating binary race where a second move of lookahead reverses the favored winner, moving outcomes away from perfect play. A needs $a$ copies of either symbol and B needs $b$ disjoint copies of any triple; at $a=4b$, A's limiting sole-win probability rises from approximately $0.40204$ to $0.69371$ between depths one and two (exact draw $1/12$), though B forces a win. Across $a=4b+O(\sqrt{b})$, we derive all three outcome limits; the two-depth worst-case sole-win optimum tends to about $0.29412$. Both depths coincide at length $L=2$, while every $L\ge3$ strictly raises A's win chance with positive draws; at $L=4$, we determine the five-dimensional Gaussian two-move law. With uniform tie-breaking, a fixed pair-versus-quadruple rule eventually beats, in worst-case sole-win probability across depths one through seven, every symbol-versus-triple sequence lacking a forced perfect-play B win as $b\to\infty$.
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} Primary 91A46, 60F05; Secondary 68R15, 91A05.\\
+\textbf{Keywords:} alternating word game, bounded lookahead, search pathology, disjoint pattern occurrences, central limit theorem, fair game design.
+
+\section{The game and the change in winner}\label{sec:intro}
+
+Can giving both players one additional move of lookahead in a deterministic, zero-noise combinatorial game reverse which player is favored, and push the outcome further away from the perfect-play winner? We analyze an alternating binary pattern race where exactly this reversal occurs, and where the mechanism can be computed explicitly in the diffusive scaling limit.
+
+Players A and B take turns appending a single bit ($0$ or $1$) to a shared binary word, with every move contributing to both players' counts. For any binary prefix $h$ and binary word $w$, write $\nu_w(h)$ for the maximum number of occurrences of $w$ on pairwise disjoint intervals of $h$; distinct words are scored separately. Given integer quotas $a,b\ge 1$ and target length $L\ge 2$, player~A reaches its goal when $\max(\nu_0(h),\nu_1(h))=a$, whereas player~B reaches its goal when $\max_{|w|=L}\nu_w(h)=b$. For example, in the seven-bit word $h=1001000$, the single-symbol counts are $\nu_0(h)=5$ and $\nu_1(h)=2$, while the disjoint triple counts include $\nu_{100}(h)=2$ (on positions $1\text{--}3$ and $4\text{--}6$) and $\nu_{000}(h)=1$; by contrast, the five-bit word $00000$ contains three windows of $000$ yet only $\nu_{000}(00000)=1$ disjoint occurrence.
+
+The first move that reaches either goal ends the game, and reaching both goals on that same move produces a draw. Because the symbol goal bounds the word length by $2a-1$, every game terminates in finitely many moves, and every draw occurs by simultaneous completion of both goals on the final move. Either player may make the opening move.
+
+To model bounded lookahead at common search depth $d\ge 1$, each mover evaluates the next $d$ moves (including the move being chosen) using exact terminal payoffs $+1$ for an A sole win, $0$ for a draw, and $-1$ for a B sole win, assigning value $0$ to every nonterminal leaf at the depth-$d$ cutoff. Player~A maximizes and player~B minimizes; whenever both bits achieve the optimum, the mover selects uniformly between them using a fresh fair coin, and the next mover searches afresh to the same depth $d$. At depth $d=0$, every move is an independent fair bit. Perfect play uses the true terminal values of the complete finite game tree \citep{Kuhn1953}.
+
+\begin{theorem}[Lookahead reversal]\label{thm:reversal}
+Let $L=3$, set $a=4b$, and let $b\to\infty$. Define
+\[
+p = \frac{1}{4} + \frac{\arctan\sqrt{2}}{2\pi} \approx 0.40204.
+\]
+From either starter, the limiting outcome probabilities are given by Table~\ref{tab:reversal}. The perfect-play row holds for every integer $b\ge 1$.
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\caption{Limiting outcome probabilities for $L=3$ and $a=4b$ as $b\to\infty$ (Theorem~\ref{thm:reversal}), from either starter. Numerical approximations are $p\approx 0.40204$, $p+7/24\approx 0.69371$, $1-p\approx 0.59796$, and $5/8-p\approx 0.22296$.}
+\label{tab:reversal}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Common lookahead & A wins alone & B wins alone & Draw \\
+\midrule
+One move & $p$ & $1-p$ & $0$ \\
+Two moves & $p+7/24$ & $5/8-p$ & $1/12$ \\
+Perfect play & $0$ & $1$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Both shifts in the favored player occur under the same rules and quotas. The jump between one-move and two-move lookahead stems from a defensive response that becomes visible as soon as A can foresee B's immediate reply. When an unbordered triple first comes within one copy of B's quota, some configurations end quickly in B's favor, whereas others compel A to write a single fixed symbol repeatedly while B chooses fair bits. That defensive drift alters the growth rates of the two symbol counts until the next threshold approaches.
+
+We prove the perfect-play row of Theorem~\ref{thm:reversal} directly below; the one-move and two-move rows follow from Theorem~\ref{thm:all-outcomes} together with the exact orthant calculation at $t=0$ in Section~\ref{sec:exact}.
+
+\begin{proof}[Proof of the perfect-play row of Theorem~\ref{thm:reversal}]
+B replies to each A bit with its complement, and opens with $0$ when starting first. Ignoring that optional opening bit, a sequence of $n$ inputs from A expands into $n$ consecutive pairs $01$ or $10$. Within any maximal constant run of $\ell$ inputs by A, the resulting $2\ell$ physical bits alternate and therefore pack at least $\lfloor \ell/2\rfloor$ disjoint copies of $010$ and of $101$. Each directed transition between consecutive A-input runs supplies an unbordered triple, $011$ or $100$, according to the direction of change. Before B reaches quota $b$, each transition direction occurs at most $b-1$ times and the run lengths satisfy $\sum \lfloor \ell/2\rfloor \le b-1$. Writing $R_A$ for the number of A-input runs, we have $R_A \le 2(b-1)+1 = 2b-1$, and therefore
+\[
+n = \sum \ell \le 2\sum \lfloor \ell/2\rfloor + R_A \le 2(b-1) + (2b-1) = 4b-3
+\]
+on any live complete-pair prefix. Thus the next pair suffices for B to finish. Counting the optional opening bit and the finishing pair, each symbol count is at most $4b-1$. At $a=4b$, B therefore wins alone for every $b\ge 1$.
+\end{proof}
+
+\paragraph{Related work.}
+In artificial intelligence and game-tree theory, minimax search pathology (the phenomenon in which deeper lookahead degrades decision quality) was analyzed by \citet{Nau1982} and \citet{Pearl1983}. In those models, pathology arises because heuristic evaluation errors at the search horizon propagate and amplify through minimax backups. By contrast, the reversal in Theorem~\ref{thm:reversal} occurs in a deterministic, zero-noise combinatorial word game with no heuristic noise at all: every nonterminal leaf receives the neutral cutoff score $0$, and the reversal is driven purely by an asymmetric two-ply defensive lock-in that shifts letter frequencies. Our setting sits within the framework of finite extensive-form games \citep{Kuhn1953} and alternating word-building games \citep{SaloTorma2014}. On the probabilistic side, waiting-time races for competing patterns in random or Markovian sequences go back to \citet{Penney1969}, \citet{Li1980}, and \citet{GuibasOdlyzko1981}, and include repeated-occurrence races under several overlap-counting conventions \citep{AstonMartin2005}. Here, however, the positions of the leading patterns dynamically govern the players' subsequent bit choices.
+
+\paragraph{Organization of the paper.}
+Section~\ref{sec:law} derives the full limiting outcome law at depths zero, one, and two across the diffusive quota window $a=4b+O(\sqrt{b})$ (Theorem~\ref{thm:all-outcomes}). Section~\ref{sec:exact} evaluates the exact orthant integrals at $t=0$ to complete Theorem~\ref{thm:reversal} and solves the quota optimization problem across search depths (Theorem~\ref{thm:quotas}). Section~\ref{sec:threshold} generalizes the race to target length $L\ge 2$ and locates the exact threshold $L=3$ where one-move and two-move lookahead separate (Theorem~\ref{thm:threshold}). Section~\ref{sec:fair} studies fair game design for qualifying symbol-versus-triple quotas, defined as those for which B lacks a forced sole win under perfect play from at least one starter (a weaker eligibility condition that strictly includes every perfect-play draw from both starters, as well as forced A wins). With uniform tie-breaking, Theorem~\ref{thm:comparison} proves that a fixed $(2,4)$ versus $(4,2)$ pattern race eventually yields a higher worst-case sole-win probability across depths one through seven than any qualifying sequence of symbol-versus-triple quotas as $b\to\infty$. Section~\ref{sec:length-four} establishes the complete five-dimensional Gaussian two-move law at $L=4$ (Theorem~\ref{thm:length-four}), with fully worked finite-state and endgame derivations in Appendix~\ref{app:length-four}. Section~\ref{sec:questions} records two open problems.
+
+\section{The limiting outcome law}\label{sec:law}
+
+Set $N=8b$ and suppose that $(a-4b)/\sqrt{N}\to t\in\mathbb{R}$ as $b\to\infty$. Let $X,E,T\sim N(0,1/4)$ be independent centered normal random variables, and define the folded coordinates
+\[
+x = \sgn(X+E)\,X, \qquad e = \sgn(X+E)\,E, \qquad s = t + T.
+\]
+The pair $(x,e)$ has the distribution of $(X,E)$ conditioned on $X+E>0$. Table~\ref{tab:sectors} partitions the range of $s$ across the three sign sectors of $(x,e)$ into four events: $P$, $C$, $F$, and the residual event $R_{\mathrm{res}} := (P\cup C\cup F)^c$. Intuitively, $P$ is the event that a symbol goal approaches first on the independent prefix. On $P^c$, an unbordered triple approaches first, and under the ensuing entry defense the next threshold reached is the suppressed symbol ($C$), the favored symbol ($F$), or the opposite unbordered triple class ($R_{\mathrm{res}}$, which activates a lethal two-color set).
+
+\begin{table}[ht]
+\centering
+\caption{Sector partition of $s=t+T$ into $P$, $C$, $F$, and $R_{\mathrm{res}}:=(P\cup C\cup F)^c$ in terms of $(x,e)$ (with $x+e>0$). All boundary planes have probability zero.}
+\label{tab:sectors}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Sector & $P$ & $C$ & $F$ & $R_{\mathrm{res}}$ \\
+\midrule
+$x>0>e$ & $s<-e$ & $-e<s<x$ & $\varnothing$ & $s>x$ \\
+$x>0,\ e>0$ & $s<-e$ & $-e<s<x-e$ & $x-e<s<x+2e$ & $s>x+2e$ \\
+$x<0<e$ & $s<-2x-e$ & $\varnothing$ & $-2x-e<s<x+2e$ & $s>x+2e$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Denote the probabilities of $P$, $C$, and $F$ by $p_0(t)=\Pr(P)$, $c(t)=\Pr(C)$, and $f(t)=\Pr(F)$, so that $\Pr(R_{\mathrm{res}})=1-p_0(t)-c(t)-f(t)$.
+
+\begin{theorem}[Limiting outcome law]\label{thm:all-outcomes}
+Let $L=3$, $N=8b$, and $(a-4b)/\sqrt{N}\to t\in\mathbb{R}$ as $b\to\infty$. From either starter, at depths zero and one the limiting A sole-win, B sole-win, and draw probabilities are $p_0(t)$, $1-p_0(t)$, and $0$. At depth two, from either starter, they are
+\[
+A_2(t) = p_0(t) + \tfrac{1}{4}c(t) + \tfrac{3}{4}f(t), \qquad
+B_2(t) = 1 - p_0(t) - \tfrac{3}{4}\bigl(c(t)+f(t)\bigr), \qquad
+D_2(t) = \tfrac{1}{2}c(t).
+\]
+For every finite $t$, $D_2(t)>0$, $A_2(t)>p_0(t)$, and $B_2(t)<1-p_0(t)$. As $(a-4b)/\sqrt{N}\to -\infty$ (respectively $+\infty$), at either depth the limiting outcome is an A (respectively B) sole win.
+\end{theorem}
+
+We establish Theorem~\ref{thm:all-outcomes} in three stages: the Gaussian independent prefix and one-move law (Lemma~\ref{lem:prefix}), the local two-move entry defense and endgames (Lemma~\ref{lem:entry}), and the comparison of the three post-threat clocks together with the divergent endpoints.
+
+\subsection{The independent prefix}\label{subsec:prefix}
+
+A word is \emph{unbordered} if no nonempty proper prefix equals a suffix; occurrences of an unbordered word cannot overlap.
+
+\begin{lemma}[Independent prefix and one-move law]\label{lem:prefix}
+For any fixed $L\ge 2$ and $N=2^L b$, the following hold on a sequence of independent fair bits.
+\begin{enumerate}
+\item Every bordered length-$L$ word $w$ satisfies $\nu_w(n)\le (\rho_w + o_P(1))n$ with $\rho_w < 2^{-L}$, so its deficit from $b$ near time $N$ grows linearly in $b$.
+\item Writing $Z_{u,N} = (\nu_u(N) - N2^{-|u|})/\sqrt{N}$ for symbols and unbordered words $u$, the vector $(Z_{u,N})$ converges in distribution to a centered Gaussian vector $(Z_u)$, and uniformly over $v$ in any bounded interval,
+\[
+\frac{\nu_u(N+\lfloor v\sqrt{N}\rfloor) - N2^{-|u|}}{\sqrt{N}} = Z_{u,N} + v2^{-|u|} + o_P(1).
+\]
+\item At $L=3$, the variables $X=Z_0=-Z_1$, $U_0=Z_{100}=Z_{001}$, and $U_1=Z_{011}=Z_{110}$ are centered joint normal with covariance matrix
+\[
+\frac{1}{64}\begin{pmatrix}
+16 & 4 & -4 \\
+4 & 3 & -1 \\
+-4 & -1 & 3
+\end{pmatrix}.
+\]
+Setting $E=2(U_0-U_1)-X$ and $T=2(U_0+U_1)$ gives independent $N(0,1/4)$ variables, and $p_0(t)=\Pr(t+4\max(U_0,U_1)<|X|)$ satisfies
+\begin{equation}\label{eq:p0-integral}
+p_0(t) = 2\Phi(-\sqrt{2}\,t)\int_0^\infty \phi(y)\,\Phi\bigl(\sqrt{2}(y-t)\bigr)\,dy,
+\end{equation}
+where $\phi$ and $\Phi$ are the standard normal density and distribution function. In particular, $p_0(0)=p$.
+\item At $L=3$ and $(a-4b)/\sqrt{N}\to t\in\mathbb{R}$, depths zero and one yield limiting outcome probabilities $(p_0(t), 1-p_0(t), 0)$ from either starter. At depth two, coupling to independent bits until the stopping time $\sigma$ when a symbol first reaches $a-2$ or a triple first reaches $b-1$ recovers the entire event $P$ as A sole wins.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For each bordered length-$L$ word $w$, choose two overlapping occurrences of $w$ at a feasible shift; let $m_w < 2L$ be their combined length. Partitioning the independent word into disjoint blocks of length $m_w$, each block realizes this overlapping pair with probability $2^{-m_w}>0$, and every successful block forces at least one window of $w$ to be omitted from any optimal disjoint packing. By the law of large numbers, $\nu_w(N)$ falls strictly below $N2^{-L}$ by a positive multiple of $b$ with probability tending to one, proving~(1).
+
+For~(2), window indicators of a symbol or unbordered word of length at most $L$ are bounded and $(L-1)$-dependent. Applying the $m$-dependent central limit theorem \citep{Diananda1955} to linear combinations yields a centered joint Gaussian limit $(Z_u)$, with covariance
+\[
+\operatorname{Cov}(Z_u,Z_v) = \sum_{|j|<L} \operatorname{Cov}\bigl(\ind_{\text{$u$ ends at $0$}},\,\ind_{\text{$v$ ends at $j$}}\bigr).
+\]
+A contradictory overlap has joint probability $0$, whereas a compatible pair covering $r$ distinct sites has joint probability $2^{-r}$. Over $O(\sqrt{N})$ sites, any increment of $\nu_u$ has variance $O(\sqrt{N})$; applying Chebyshev's inequality on a finite mesh and using monotonicity between mesh points gives the uniform linear expansion. Positive slopes allow inversion to first-attainment times, and shifting any quota by a fixed constant leaves the scaled attainment times unchanged.
+
+At $L=3$, the entrance count $\nu_{100}$ and exit count $\nu_{001}$ of the run $00$ differ by at most $1$ (and similarly for $011$ and $110$), so $Z_{100}=Z_{001}=U_0$ and $Z_{011}=Z_{110}=U_1$. Evaluating the shift sum over $|j|\le 2$ yields the stated $3\times 3$ covariance matrix for $(X,U_0,U_1)$. A direct check confirms that $X$, $E=2(U_0-U_1)-X$, and $T=2(U_0+U_1)$ are uncorrelated and each have variance $1/4$. The larger of $U_0,U_1$ selects the leading color $z\in\{0,1\}$ with $4U_z = T + x + e$ and symbol excess $x$ at time $N$ (with the opposite color at $-x$). Comparing the scaled symbol and triple attainment times gives $P=\{t+4U_z<|X|\}$. Conditional on $X\ge 0$, the event $X > t + |X+E| + T$ is the conjunction of $T+E < -t$ and $T-E < 2X - t$, where $T+E$ and $T-E$ are independent $N(0,1/2)$ variables independent of $X$; integrating over $y=2X$ gives~\eqref{eq:p0-integral}. At $t=0$, the remaining integral is the probability of a planar Gaussian wedge of angle $\arctan\sqrt{2}$ relative to a right angle, giving $p_0(0)=p$.
+
+For~(4), at one-move lookahead play follows independent fair bits until the first goal comes within one copy of completion. Suppose one side arrives first with a gap of order $\sqrt{N}$ to every rival target; we show that it finishes in $O_P(1)$ moves. If a symbol arrives first, A can finish on A's next turn. If an unbordered triple arrives first while symbol counts and bordered triples remain far away, note that from an equal two-bit suffix, repeating the last bit preserves that suffix and creates a bordered window. The players can therefore adjust the turn parity of a trial that attempts to spell the threatened triple so that its first unbordered completion lands on B's turn (or B wins even earlier). From an unequal suffix, alternating until B's turn and letting B repeat the last bit either wins immediately for B or enters an equal suffix. Every prescribed live move in this bounded trial is chosen with probability at least $1/2$ unless B wins sooner, giving a geometric tail. Letting the scaled separation threshold shrink to zero shows that the independent clock comparison accounts for probability tending to $1$, giving $(p_0(t), 1-p_0(t), 0)$.
+
+At depth two, couple the game to independent bits until the stopping time $\sigma$ when either a symbol first reaches $a-2$ or a triple first reaches $b-1$. Because any two occurrences of a fixed word of length at least $2$ ending at two consecutive sites overlap, a disjoint packing can increase by at most $1$ over two moves; hence prior to $\sigma$ both actions have cutoff value $0$. On any separated symbol-first prefix, B remains more than $b^{1/4}$ copies short of every triple with probability tending to $1$. Within that margin, each A turn advances a two-short symbol with probability at least $1/2$ (since B can withhold the final bit at the depth-two cutoff), and once one short, A wins alone by A's next turn. If both symbols are close, an earlier forced A win also suffices. Thus the entire event $P$ yields A sole wins.
+\end{proof}
+
+\subsection{How one threatened triple changes the letters}\label{subsec:entry}
+
+For $z\in\{0,1\}$, let $y=1-z$, let $K_z$ count the maximal runs of $z$ that have reached length at least $2$, let $I_z$ indicate that the first two bits of the word are $zz$, and let $J_z$ indicate that the current two-bit suffix is $zz$. Every prefix of length at least $2$ satisfies
+\begin{equation}\label{eq:entry-exit}
+\nu_{yzz} = K_z - I_z, \qquad \nu_{zzy} = K_z - J_z.
+\end{equation}
+Consequently, the first attainment of quota $b$ by either unbordered triple of color $z$ is achieved by the \emph{entry} triple $\eE_z = yzz$ when $I_z=0$, or by the \emph{exit} triple $\eH_z = zzy$ when $I_z=1$. Because~\eqref{eq:entry-exit} holds on every continuation, including hypothetical moves inside the search tree, the initial two bits fix the effective representative for each color throughout the game. Dropping a bounded initial segment from the centered window sums shows that the first two bits are asymptotically independent of $(X,U_0,U_1)$; hence the leading color's representative is an entry with probability $3/4$ and an exit with probability $1/4$.
+
+\begin{lemma}[Local depth-two defense and endgames]\label{lem:entry}
+At $L=3$ under renewed depth-two lookahead, suppose a fixed nonempty subset of the representatives $\{\eE_0,\eE_1,\eH_0,\eH_1\}$ is exactly one copy short of $b$, while all inactive targets and symbol deficits diverge at order $\sqrt{N}$ (and at most one color has an exit representative).
+\begin{enumerate}
+\item If an exit representative is active (say $\eH_0$), or if both colors are active (say $\{\eE_0,\eE_1\}$ or $\{\eE_0,\eH_1\}$), then B wins alone in $O_P(1)$ moves with a geometric tail.
+\item Suppose only a single entry representative is active (by symmetry, $\eE_0 = 100$) and we enter this regime at the first attainment of $b-1$ copies of $\eE_0$ (so the current two-bit suffix is $00$, leaving B with no immediate win even if B moves next). Then after a geometrically bounded wait, A appends $1$ on every subsequent A turn while B appends independent fair bits, for as long as all competing deficits stay at least $3$. During this established entry defense, the per-move growth rates are $1/4$ for the suppressed symbol $0$, $3/4$ for the favored symbol $1$, and $1/8$ for the inactive unbordered class $\{\eE_1,\eH_1\}$, with uniform cumulative errors $o_P(\sqrt{N})$ over any bounded multiple of $\sqrt{N}$ moves.
+\item If the favored symbol $1$ first reaches deficit $2$ while all other deficits still diverge, then A wins alone with probability tending to $1$ in $O_P(1)$ moves.
+\item If the suppressed symbol $0$ first reaches deficit $2$ while all other deficits still diverge, then the game ends in $O_P(1)$ moves with limiting A sole-win probability $1/3$, draw probability $2/3$, and B sole-win probability $0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+The winning (suffix, bit) pairs for $\eE_0,\eE_1,\eH_0,\eH_1$ are $(10,0)$, $(01,1)$, $(00,1)$, and $(11,0)$, respectively. For any active subset with both symbol deficits at least $3$, evaluate each of the eight live states $(\text{turn},\text{suffix})\in\{\mathrm{A},\mathrm{B}\}\times\{00,01,10,11\}$ by giving an immediate B hit score $-1$, otherwise taking the next mover's optimum over its two immediate scores (with live leaves scored $0$), and retaining all actions attaining the current mover's optimum. Define $\beta_0=0$ on live states, $\beta_n=1$ on B terminals, and compute $\beta_{n+1}$ at each live state by averaging $\beta_n$ over its retained children. Evaluating this finite recursion gives the lower bounds in Table~\ref{tab:block-bounds} (bit complementation covers the reflected cases). Iterating these fixed-length blocks produces geometric tails for B sole wins, proving~(1).
+
+\begin{table}[ht]
+\centering
+\caption{Minimum $n$-move B-win probability $\min \beta_n$ over all eight live $(\text{turn},\text{suffix})$ states for lethal active sets at $L=3$.}
+\label{tab:block-bounds}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Active set & Moves $n$ & $\min \beta_n$ \\
+\midrule
+$\{\eH_0\}$ & $6$ & $1/8$ \\
+$\{\eE_0,\eE_1\}$ & $4$ & $1/2$ \\
+$\{\eE_0,\eH_1\}$ & $4$ & $1/2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For~(2), when only $\eE_0=100$ is active and both symbol deficits exceed $2$, the optimal actions in suffix order $(00,01,10,11)$ are $\{0,1\},\{1\},\{1\},\{1\}$ for A, and $\{0,1\},\{0,1\},\{0\},\{0,1\}$ for B. At the moment $\eE_0$ first reaches $b-1$, the suffix is $00$, so B has no immediate hit even if B moves next. Once A writes its first $1$ (after a geometrically bounded wait), every subsequent A move leaves a suffix ending in $1$, so B never faces suffix $10$ and therefore plays independent fair bits while A always responds with $1$. In this alternating stream of A's ones and B's fair bits, $0$ occurs at per-move rate $1/4$ and $1$ at rate $3/4$. Apart from endpoints, each copy of $011$ (respectively $110$) corresponds to a $0\to 1$ (respectively $1\to 0$) transition between consecutive B bits, occurring at rate $1/4$ per move pair, or $1/8$ per move. Concentration of independent bits and the finite-window variance bound yield these cumulative counts uniformly over any bounded multiple of $\sqrt{N}$ moves with error $o_P(\sqrt{N})$.
+
+For~(3), when the favored symbol $1$ first reaches $a-2$ during the established defense, the reachable states are $(\mathrm{A},11)$, $(\mathrm{B},01)$, and $(\mathrm{B},11)$. Playing $1$ on A's turn both prevents $100$ on B's reply and advances A's quota; once A is one short, B can withhold $1$ for at most one move. Every retained transition either gives A a sole win or returns to a state with positive probability of advancing, yielding a geometric tail for an A sole win.
+
+For~(4), the suppressed symbol $0$ first reaches $a-2$ on a B move of $0$ in the established defense, leaving A at state $(\mathrm{A},10,2)$ (turn A, suffix $10$, two zeros short). Here A0 completes $100$ immediately (value $-1$), so A must play $1$, moving to $(\mathrm{B},01,2)$. At suffix $01$ or $11$ with two zeros remaining, both B moves have depth-two cutoff value $0$. Indeed, B0 moves to $(\mathrm{A},10,1)$, where A0 draws and A1 is live at the cutoff, whereas B1 moves to $(\mathrm{A},11,2)$, where both A replies remain live at the cutoff. Consequently, B chooses uniformly between $0$ and $1$.
+
+We now trace the two B replies. After B0, A faces $(\mathrm{A},10,1)$: A0 gives an immediate draw, while A1 leaves B unable to stop an A sole win by A's next turn yet able to withhold $0$ at the depth-two cutoff. Both A moves therefore have cutoff value $0$ and tie, giving an immediate draw with probability $1/2$ and an eventual A sole win with probability $1/2$. After B1, A faces $(\mathrm{A},11,2)$: under A's depth-two search, A0 moves to $(\mathrm{B},10,1)$ (where B0 draws immediately and B1 is live at the cutoff, giving value $0$), while A1 moves to $(\mathrm{B},11,2)$ with both B replies live at the cutoff (value $0$). Thus both A moves tie at $(\mathrm{A},11,2)$; once A plays A0, B's renewed depth-two search at $(\mathrm{B},10,1)$ strictly chooses the immediate draw B0 over B1 (which allows an A sole win on A's next turn). Writing $r$ for the eventual A sole-win probability from $(\mathrm{B},01,2)$ or $(\mathrm{B},11,2)$, we obtain
+\[
+r = \frac{1}{2}\cdot\frac{1}{2} + \frac{1}{2}\cdot\frac{1}{2}\,r = \frac{1}{4} + \frac{r}{4},
+\]
+so $r=1/3$, and the remaining probability $2/3$ consists entirely of draws (with a geometric tail ensuring that distant targets interfere with probability $o(1)$).
+\end{proof}
+
+\subsection{Comparing the three remaining times}\label{subsec:clocks}
+
+\begin{proof}[Proof of Theorem~\ref{thm:all-outcomes}]
+Lemma~\ref{lem:prefix}(4) proves the one-move (and depth-zero) assertion and establishes that the event $P$ yields A sole wins at depth two. On $P^c$, an unbordered triple reaches $b-1$ first, at scaled physical time $-8U_z$ relative to $N$, where $z$ is the leading color and $y=1-z$. Set $\delta = x+e > 0$. By Lemma~\ref{lem:prefix}(2)--(3), at the first triple threat the two remaining symbol deficits divided by $\sqrt{N}$ are $s+\delta-x$ (for the suppressed symbol $z$) and $s+\delta+x$ (for the favored symbol $y$), while the inactive unbordered class is $(U_z-U_y)\sqrt{N} + o_P(\sqrt{N}) = (\delta/2)\sqrt{N} + o_P(\sqrt{N})$ short.
+
+With asymptotic probability $1/4$, the leading representative is an exit $\eH_z$, and B wins alone by Lemma~\ref{lem:entry}(1). With asymptotic probability $3/4$, it is an entry $\eE_z$, and the established entry defense of Lemma~\ref{lem:entry}(2) runs at per-move rates $1/4$, $3/4$, and $1/8$ for the suppressed symbol, the favored symbol, and the opposite unbordered class, respectively. Their three prospective finishing times in units of $\sqrt{N}$ are therefore
+\[
+4(s+\delta-x), \qquad \tfrac{4}{3}(s+\delta+x), \qquad 4\delta.
+\]
+Ordering these three expressions on $P^c$ reproduces the partition into $C$ (suppressed symbol first), $F$ (favored symbol first), and $R_{\mathrm{res}}$ (opposite triple class first, activating a lethal two-color set) in Table~\ref{tab:sectors}. By Lemma~\ref{lem:entry}(1), (3), and~(4), $C$ yields A sole with probability $1/3$ and draw with probability $2/3$; $F$ yields A sole with probability $1$; and $R_{\mathrm{res}}$ yields B sole with probability $1$. Multiplying by the entry probability $3/4$ yields
+\[
+A_2 = p_0 + \tfrac{3}{4}\cdot\tfrac{1}{3}c + \tfrac{3}{4}f = p_0 + \tfrac{1}{4}c + \tfrac{3}{4}f, \qquad
+D_2 = \tfrac{3}{4}\cdot\tfrac{2}{3}c = \tfrac{1}{2}c, \qquad
+B_2 = 1 - A_2 - D_2 = 1 - p_0 - \tfrac{3}{4}(c+f).
+\]
+
+To make the conditioning at the random stopping time $\sigma$ rigorous, restrict first to a bounded clock window in which all relevant pairwise clock differences stay at distance at least $\eta>0$ from zero in scaled units. The independent-prefix expansion gives the observed deficits at $\sigma$, and their fresh future tie coins couple to the entry process until the next threshold. On the restricted event, the predicted next threshold arrives ahead of its rivals by order $\sqrt{N}$, whereas every local transition and endgame wait is $O_P(1)$ with geometric tails. Letting the window grow and $\eta\downarrow 0$ removes the restriction, because all excluded equalities lie on finitely many planes of Gaussian measure zero. Because the interiors of both $C$ and $F$ have positive Gaussian probability at every finite $t\in\mathbb{R}$, we immediately have $D_2(t)>0$, $A_2(t)>p_0(t)$, and $B_2(t)<1-p_0(t)$.
+
+Finally, check the two divergent endpoints. When $(a-4b)/\sqrt{N}\to -\infty$, the independent prefix reaches a two-short symbol before time $N-M\sqrt{N}$ for every fixed $M>0$, while the probability that any triple comes within a fixed margin by that time tends to $0$ as $M\to\infty$; the geometric symbol finish then gives an A sole win at both depths. When $(a-4b)/\sqrt{N}\to +\infty$, consider the auxiliary game with A's symbol goal removed. Its first triple threat occurs at time $N+O_P(\sqrt{N})$, where the rival unbordered class has deficit $O_P(\sqrt{N})$. An exit finishes in $O_P(1)$ moves, and after an entry the opposite class advances at rate $1/8$ until it activates and the lethal two-color bound finishes in $O_P(1)$ moves. Hence the triple-only game ends at time $N+O_P(\sqrt{N})$, with maximum symbol count $N/2 + O_P(\sqrt{N})$ throughout. Under a divergent positive offset, both symbols remain more than two copies short through this finish with probability tending to $1$, so the original and auxiliary games coincide and B wins alone. The one-move endpoint follows identically from its geometric finish.
+\end{proof}
+
+\section{Exact probabilities and optimal quotas}\label{sec:exact}
+
+We first evaluate $c(0)$ and $f(0)$ exactly to complete Theorem~\ref{thm:reversal}, and then solve the asymptotic quota optimization problems across depths one and two.
+
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:reversal}]
+At $t=0$, we already have $p_0(0)=p$ from Lemma~\ref{lem:prefix}(3). Unfolding the sign symmetry $\sgn(X+E)\in\{-1,+1\}$ in Table~\ref{tab:sectors}, the event $C$ has twice the probability of the positive-orthant system
+\[
+T+E > 0, \qquad X-T-E > 0, \qquad X-T > 0,
+\]
+and $F$ has twice the probability of
+\[
+T+2X+E > 0, \qquad X+2E-T > 0, \qquad T+E-X > 0.
+\]
+Indeed, in each system the sum of two inequalities implies $X+E>0$, and the conditions match the $X+E>0$ half of Table~\ref{tab:sectors}. For any centered trivariate normal vector with pairwise correlations $\rho_{12},\rho_{13},\rho_{23}$, expanding the product of the three positive-sign indicators $\prod_{j=1}^3 (1+\sgn(V_j))/2$ leaves zero-mean odd products and pairwise terms with $\mathbb{E}[\sgn(V_i)\sgn(V_j)] = \frac{2}{\pi}\arcsin(\rho_{ij})$ by planar rotational symmetry, giving orthant probability
+\[
+\frac{1}{8} + \frac{1}{4\pi}\bigl(\arcsin\rho_{12} + \arcsin\rho_{13} + \arcsin\rho_{23}\bigr).
+\]
+Using the independence and equal variances of $X,E,T$, in the first system the pairwise correlations are $(\rho_{12}, \rho_{13}, \rho_{23}) = (-\sqrt{2/3}, -1/2, \sqrt{2/3})$. The two opposite correlations cancel and $\arcsin(-1/2)=-\pi/6$, so $c(0) = 2\bigl(\frac{1}{8} - \frac{1}{24}\bigr) = \frac{1}{6}$. In the second system, the third coordinate $T+E-X$ is orthogonal to both $T+2X+E$ and $X+2E-T$, while the first two coordinates have correlation $1/2$; hence $f(0) = 2\bigl(\frac{1}{8} + \frac{1}{24}\bigr) = \frac{1}{3}$. Substituting $p_0(0)=p$, $c(0)=1/6$, and $f(0)=1/3$ into Theorem~\ref{thm:all-outcomes} proves the one-move and two-move rows of Theorem~\ref{thm:reversal}.
+\end{proof}
+
+Write $S_d(t) = A_d(t) + D_d(t)/2$ for A's limiting half-point score at depth $d$, so that $S_1 = p_0$ and $S_2 = p_0 + c/2 + 3f/4$. For finite quotas $(a,b)$, let $Q_b(a)$ denote the minimum of the two players' sole-win probabilities over both starters and depths one and two, and let $G_b(a)$ denote the maximum of $|S_d^{\mathrm{fin}} - 1/2|$ over the same four combinations of starter and depth, using exact finite-game probabilities.
+
+\begin{theorem}[Optimal quotas]\label{thm:quotas}
+Parameterize quotas by $a = 4b + k\sqrt{b} + o(\sqrt{b})$, where $k = \sqrt{8}\,t$. The unique optimal normalized offsets and their limiting outcomes are listed in Table~\ref{tab:quotas}. For the second and third rows, the limits hold after optimizing over \emph{all} positive integers $a$ at each $b$, and any sequence achieving the optimum up to $o(1)$ must have the stated normalized offset $k$. At depth one, the unique equal-score coefficient is $k \approx -0.441786$. At depth two, no sequence of quotas makes both sole-win probabilities tend to $1/2$.
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\caption{Unique optimal normalized offsets $k=\sqrt{8}\,t$ in $a=4b+k\sqrt{b}+o(\sqrt{b})$ and their limiting values (Theorem~\ref{thm:quotas}). All six-decimal entries are numerical evaluations of the defining equations obtained by composite Simpson quadrature on~\eqref{eq:rayleigh-avg} ($1024$ panels per arc, verified against $256$ panels with discrepancy $<10^{-9}$ and against the exact $t=0$ values to $<10^{-10}$) and root bisection to tolerance $10^{-13}$.}
+\label{tab:quotas}
+\begin{tabular}{@{}llrl@{}}
+\toprule
+Criterion & Equation & $k$ & Limiting outcome \\
+\midrule
+Equal half-point score (depth $2$) & $S_2=1/2$ & $1.607583$ & Sole wins $0.467416$, draw $0.065167$ \\
+Maximize $Q_b$ & $p_0=B_2$ & $0.518700$ & Best worst sole win $0.294116$ \\
+Minimize $G_b$ & $p_0+S_2=1$ & $0.396411$ & Smallest worst gap $0.181557$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{thm:quotas}]
+By~\eqref{eq:p0-integral}, $p_0(t)$ strictly decreases from $1$ to $0$ on $\mathbb{R}$. In each sector of Table~\ref{tab:sectors}, as $s$ increases, the conditional B sole-win probability rises monotonically from $0$ (on $P$) to $1/4$ (on $C\cup F$) and then to $1$ (on $R_{\mathrm{res}}$). Averaging over $(x,e)$ and convolving with the independent normal $T$ shows that $B_2(t)$ strictly increases from $0$ to $1$. Since $A_2>p_0$ and $B_2<1-p_0$ for all finite $t$, the limiting worst sole-win probability across depths one and two is $\min(p_0(t), B_2(t))$, which has a unique maximum at the intersection $p_0(t)=B_2(t)$.
+
+For the half-point score criterion, we show that $S_2(t)$ strictly decreases. Write $\phi_{1/2}$ and $\Phi_{1/2}$ for the density and distribution function of $N(0,1/4)$. Before adding $T$, scan $s$ across Table~\ref{tab:sectors}: the conditional score takes values $1$ on $P$, $1/2$ on $C$, $3/4$ on $F$, and $0$ on $R_{\mathrm{res}}$. The sole upward jump is $+1/4$ across $s=x-e$ in the quadrant $x>0,e>0$. Because $(x,e)$ has density $2\phi_{1/2}(x)\phi_{1/2}(e)$ on $\{x+e>0\}$, the density of upward variation at location $u\in\mathbb{R}$ is
+\[
+\frac{1}{4}\cdot 2\int_{\max(0,-u)}^\infty \phi_{1/2}(u+v)\,\phi_{1/2}(v)\,dv
+= \frac{1}{2}\int_{\max(0,-u)}^\infty \phi_{1/2}(u+v)\,\phi_{1/2}(v)\,dv
+\le \frac{1}{4}\phi_{1/2}(u).
+\]
+Indeed, for $u\ge 0$ we bound $\phi_{1/2}(u+v)\le\phi_{1/2}(u)$ and integrate $\phi_{1/2}(v)$ over $(0,\infty)$ (giving $1/2$); for $u<0$ we substitute $w=u+v$ and apply the same bound. On the other hand, for $u<0$ the downward jump of $-1/2$ at $s=-e$ in the quadrant $x>0,e>0$ alone contributes downward density $\frac{1}{2}\cdot 2\,\phi_{1/2}(-u)\cdot\frac{1}{2} = \frac{1}{2}\phi_{1/2}(u)$. For $u>0$, the two downward jumps of $-1/2$ at $s=-e$ and $s=x$ in the sector $x>0>e$ contribute combined downward density
+\[
+\phi_{1/2}(u)\bigl[\bigl(1-\Phi_{1/2}(u)\bigr) + \bigl(\Phi_{1/2}(u) - \tfrac{1}{2}\bigr)\bigr] = \frac{1}{2}\phi_{1/2}(u).
+\]
+Thus the averaged score strictly decreases in $s$, and convolving with $T$ preserves strict monotonicity. Together with the limits $\lim_{t\to-\infty} S_2(t)=1$ and $\lim_{t\to+\infty} S_2(t)=0$, this gives a unique solution to $S_2(t)=1/2$. Because $S_2>p_0$ everywhere, the limiting worst half-point gap is $\max(1/2-p_0(t), S_2(t)-1/2)$, which attains its unique minimum at $p_0(t)+S_2(t)=1$.
+
+Rounding the interior offsets produces integer quota sequences achieving the stated limits. Conversely, given any sequence of integer quotas $a_b$, every subsequence has a further subsequence along which $(a_b-4b)/\sqrt{8b}$ converges in $[-\infty,+\infty]$, and Theorem~\ref{thm:all-outcomes} determines the limiting values of $Q_b(a_b)$ and $G_b(a_b)$. At both endpoints $\pm\infty$, $Q_b\to 0$ and $G_b\to 1/2$, ruling out divergent offsets; uniqueness of the interior optima establishes the global optimality claims. Finally, because $D_2(t)>0$ at every finite $t$ and the endpoints give pure wins for one player, no quota sequence can send both sole-win probabilities to $1/2$ at depth two.
+\end{proof}
+
+To evaluate the defining equations numerically, observe that the polar direction $(\cos\theta,\sin\theta)$ of the folded pair $(x,e)$ is uniform on $[-\pi/4,3\pi/4]$, while its radius $R=\sqrt{x^2+e^2}$ is independent and Rayleigh distributed with scale $1/2$ (density $4r e^{-2r^2}$ on $r>0$). For any linear threshold $Rv$ with angular slope $v$, integrating out the independent normal $T$ and integrating by parts in $R$ gives the closed form
+\begin{equation}\label{eq:rayleigh-avg}
+\Pr(t+T < Rv \mid \theta) = \Phi(-2t) + \frac{v}{\sqrt{1+v^2}}\exp\!\left(\frac{-2t^2}{1+v^2}\right)\Phi\!\left(\frac{2tv}{\sqrt{1+v^2}}\right).
+\end{equation}
+Differences of~\eqref{eq:rayleigh-avg} over the angular arcs of Table~\ref{tab:sectors} express $p_0(t)$, $c(t)$, and $f(t)$ as one-dimensional integrals, from which the six-decimal roots in Table~\ref{tab:quotas} are computed by composite Simpson quadrature and bisection.
+
+\section{Where the effect begins}\label{sec:threshold}
+
+Fix a target word length $L\ge 2$, set $N=2^L b$, and suppose $(a-N/2)/\sqrt{N}\to t\in\mathbb{R}$. Using the independent-prefix Gaussian limit $(Z_u)$ of Lemma~\ref{lem:prefix}(2), define
+\[
+p_{1,L}(t) = \Pr\!\left(|Z_0| - 2^{L-1}\max_{v\in\mathcal{U}_L} Z_v > t\right),
+\]
+where $\mathcal{U}_L$ denotes the set of unbordered binary words of length $L$.
+
+\begin{theorem}[A threshold in word length]\label{thm:threshold}
+Fix $L\ge 2$, let $N=2^L b$, and assume $(a-N/2)/\sqrt{N}\to t\in\mathbb{R}$. From either starter, the one-move limiting sole-win probabilities are $p_{1,L}(t)$ and $1-p_{1,L}(t)$, with limiting draw probability $0$. At $L=2$, two moves of lookahead give the same limits. For every fixed $L\ge 3$ and every finite $t\in\mathbb{R}$,
+\[
+\liminf_{b\to\infty}\Pr_2(\text{A sole}) > p_{1,L}(t), \qquad
+\liminf_{b\to\infty}\Pr_2(\text{draw}) > 0,
+\]
+and in particular $\limsup_{b\to\infty}\Pr_2(\text{B sole}) < 1-p_{1,L}(t)$.
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:prefix}(1)--(2), bordered length-$L$ words remain linearly short of $b$ near time $N$, and the scaled independent-prefix attainment times are governed by the Gaussian vector $(Z_0,(Z_v)_{v\in\mathcal{U}_L})$. No symbol clock ties a long-word clock in the limit: expanding the window indicator of $v\in\mathcal{U}_L$ in independent $\pm 1$ bit signs yields a nonzero degree-$L$ monomial absent from the symbol indicator, and distinct ending positions give orthogonal degree-$L$ monomials, ensuring positive limiting variance for every contrast $Z_i - 2^{L-1}Z_v$ ($i\in\{0,1\}$). Taking a finite union handles the maxima.
+
+Under one-move lookahead, the geometric finishing argument of Section~\ref{sec:law} extends to every $L\ge 2$ via a parity-adjusting loop for a one-short unbordered word of length $L$. Appending the first letter of the current $(L-1)$-bit suffix rotates that suffix and creates a bordered window. For even $L$, $L-1$ rotations form an odd closed walk. For odd $L$, first rotate any cyclically adjacent pair of equal bits to the two endpoints of the suffix, then repeat the resulting period-$(L-2)$ pattern for $L-2$ moves; each window formed is bordered and the suffix returns after an odd number of moves. If the suffix is cyclically alternating, continue alternating until B's turn and let B repeat the last bit, which either wins immediately for B or creates a pair of equal adjacent bits. From the resulting suffix, attempt to spell the threatened word, inserting the odd closed walk if necessary so that the first unbordered completion lands on B's turn. Every preparatory move is allowed (or gives B an earlier win), while rival and bordered targets remain far away, giving success probability at least $2^{-(3L+2)}$ per block of $3L+2$ moves. This proves the one-move assertion. At depth two, the stopped-prefix coupling up to $\sigma$ (Lemma~\ref{lem:prefix}(4)) again recovers all separated symbol-first events as A sole wins.
+
+For $L=2$, the unbordered targets are $01$ and $10$, whose counts differ solely by the indicators of the first and last bits. If the initial bit is $0$, then $01$ reaches $b$ first or jointly with $10$; otherwise $10$ does. Suppose $01$ is one copy short while symbol counts remain far away. On A's turn at last bit $0$, A either gives B an immediate win ($1$) or leaves that win to B's next turn ($0$). On A's turn at last bit $1$, A must play $1$ (to avoid letting B finish on the next turn). On B's turn at last bit $1$, both bits tie at the depth-two cutoff because A could keep the following move live, and B0 sends A into the preceding losing state at last bit $0$. This yields a geometrically bounded B finish, so separated symbol-first and pair-first prefixes together account for probability tending to $1$. Theorem~\ref{thm:all-outcomes} settles $L=3$.
+
+Now let $L\ge 4$ and fix the unbordered word $w = 0^{L-2}11$. We first show that the support of the centered Gaussian vector $(Z_0,(Z_v)_{v\in\mathcal{U}_L})$ contains the subspace in which $Z_0$ and $Z_w$ are arbitrary and all remaining $Z_v$ ($v\in\mathcal{U}_L\setminus\{w\}$) share a common arbitrary value. Consider the de Bruijn suffix graph on $(L-1)$-bit words, where each appended bit defines a directed edge carrying the centered indicators of $0$ and of every $v\in\mathcal{U}_L$. We claim that the average reward of every directed closed walk lies in the Gaussian support. Indeed, let $g$ be any linear projection of the edge reward with zero asymptotic variance. On the finite irreducible suffix chain with fair transition matrix $P_{\mathrm{suf}}$, solve the Poisson equation $(I-P_{\mathrm{suf}})\psi = \mathbb{E}(g \mid \text{current suffix})$, whose right-hand side has stationary mean zero. Then $g + \psi(\text{next}) - \psi(\text{current})$ is a martingale difference whose partial sums differ from the reward sums by bounded boundary terms. Zero asymptotic variance forces this martingale difference to vanish identically on every edge (since every edge has positive stationary weight), so $g$ sums to zero around every directed closed walk. Orthogonality to every covariance-null projection proves the support claim.
+
+We construct three closed walks in the suffix graph:
+\begin{enumerate}
+\item The alternating $2$-cycle $0101\cdots$ contains no unbordered window of length $L\ge 4$ and has zero centered symbol reward.
+\item The all-zero loop $0^{L-1}\to 0^{L-1}$ adds only a symbol-coordinate direction to the alternating reward vector.
+\item Starting at $0^{L-2}1$, append $1$, rotate the suffix $L-2$ times (appending its leftmost bit each time), append $0$ from $10^{L-3}1$, and rotate $L-2$ times back to $0^{L-2}1$. Its first window is $w=0^{L-2}11$, its other nonrotation window $10^{L-3}10$ has border $10$, and every rotation window has equal endpoints (hence is bordered).
+\end{enumerate}
+Subtracting the alternating average and projecting out the symbol direction leaves a reward vector supported solely on the $w$-coordinate, with value $1/(2L-2)$. These three walks span the stated subspace.
+
+Write $X=Z_0$ and $Y=2t + 2^L Z_w$. Near any support point satisfying $Y > 2|X|$ and $Z_w - Z_v > Y$ for every $v\in\mathcal{U}_L\setminus\{w\}$, the first threat is the $(b-1)$st occurrence of $w$ with asymptotically positive probability. At that stopping time $\sigma$, the independent-prefix expansion gives symbol deficits $d_i = a - \nu_i(\sigma)$ satisfying
+\[
+\frac{d_0}{\sqrt{N}} = \frac{Y}{2} - X + o_P(1), \qquad
+\frac{d_1}{\sqrt{N}} = \frac{Y}{2} + X + o_P(1), \qquad
+\frac{2a-1-\sigma}{\sqrt{N}} = Y + o_P(1),
+\]
+where the errors tend to $0$ in probability when evaluated at the finite-prefix centered coordinates, and every other length-$L$ word has deficit exceeding the remaining possible play length $2a-1-\sigma$ by a positive multiple of $\sqrt{N}$ (for bordered words by Lemma~\ref{lem:prefix}(1)). Take small relative open balls around the two support points $(X,Y)=(1,4)$ and $(-1,9/4)$, each with $Z_v = Z_w - 8$ for all $v\in\mathcal{U}_L\setminus\{w\}$. These balls have positive Gaussian measure and yield disjoint observed stopped-prefix events outside the symbol-first event. For suitable constants $\eta, K_0 > 0$, on both events we have $2a-1-\sigma \le K_0\sqrt{N}$ and only $w$ can subsequently reach B's quota; on the first event $d_0$ and $d_1-d_0$ are at least $\eta\sqrt{N}$, whereas on the second event $d_1$ and $d_0-6d_1$ are at least $\eta\sqrt{N}$.
+
+Because $w$ ends in $11$, player~A can always append $0$ to prevent $w$ from completing through B's next move; moreover, B cannot finish immediately after the stopping occurrence because $w$ is unbordered. Thus no B sole win can occur on either event. Until a symbol first drops to deficit $2$, every B move is a fair bit (B has no immediate hit after a safe A move, and A can avoid a hit by playing $0$ in either reply), while every A move is either a fair bit or a forced $0$. Coupling to fresh fair bits yields at least as many zeros as a fair sequence up to that boundary, while B's moves alone contribute independent ones with probability $1/2$ on each B turn.
+
+On the first event, consider $r = 2d_0 + \lfloor (d_1-d_0)/2\rfloor$ subsequent moves. Independent counts over $r$ moves fluctuate by $o_P(\sqrt{N})$ uniformly across the bounded deficit range, so the coupling forces $0$ to reach deficit $2$ first with probability tending to $1$, leaving $1$ at deficit $\Omega(\sqrt{N})$. Thereafter A0 remains optimal with probability at least $1/2$ until one $0$ is needed, whereupon A wins alone by A's next turn. This contributes positive A sole-win probability strictly beyond the symbol-first event.
+
+On the second event, over $5d_1$ moves B's bits alone supply $5d_1/4 + o_P(\sqrt{N})$ ones before the boundary, whereas even if every move were $0$, zeros would remain $\Omega(\sqrt{N})$ short; hence $1$ reaches deficit $2$ first with probability tending to $1$. From that boundary, prescribe $L-1$ or $L$ consecutive zeros to reach the all-zero suffix $0^{L-1}$ on A's turn. Every prescribed zero is chosen with probability at least $1/2$: on A's turns A0 is safe and A cannot force two ones because B can withhold the second at the cutoff, while on B's turns there is no immediate hit and A0 prevents any B hit on A's reply. At $(\mathrm{A},0^{L-1},2)$ (for symbol $1$), A0 leaves two ones needed with both B replies live at the cutoff (value $0$), while A1 moves to $(\mathrm{B},0^{L-2}1,1)$, where B0 allows A to win alone on A's next turn (since $0^{L-3}101\ne w$) and B1 simultaneously completes $w=0^{L-2}11$ and reaches $a$ ones for an immediate draw (value $0$). Thus A0 and A1 tie at cutoff value $0$, so A chooses A1 with probability $1/2$, after which B strictly chooses B1 to draw. The conditional draw probability on the second event is at least $2^{-(L+1)} - o(1)$, completing the proof.
+\end{proof}
+
+\section{Fair rules when perfect play must allow a draw}\label{sec:fair}
+
+All three optimizing offsets in Theorem~\ref{thm:quotas} are positive, as follows directly from $p_0(0) > B_2(0)$, $S_2(0) > 1/2$, and $p_0(0)+S_2(0) > 1$ together with strict monotonicity. Consequently, B's complement strategy from Section~\ref{sec:intro} forces a B sole win under perfect play at all three optimal symbol-versus-triple quotas for sufficiently large $b$. Call a quota pair $(a,b)$ \emph{qualifying} if B lacks a forced sole win under perfect play from at least one starter. This eligibility condition is strictly weaker than requiring a perfect-play draw from both starters (for example, it also admits forced A wins such as $a=1$), so every draw-producing rule qualifies. We now bound the worst-case sole-win probability across large qualifying quotas.
+
+\begin{theorem}[Comparison with a finite rule]\label{thm:comparison}
+Consider any qualifying sequence of symbol-versus-triple quotas $(a_b,b)$ with $b\to\infty$ (that is, B lacks a forced sole win under perfect play from at least one starter). At common lookahead depth two, from either starter, B's upper limiting sole-win probability satisfies
+\[
+\limsup_{b\to\infty}\Pr_2(\text{B sole}) \le B_2\bigl(-\sqrt{3/52}\bigr) = 0.1466862068\ldots < \frac{19}{128}.
+\]
+By contrast, in the same shared-word game, give A quota $4$ for any one two-bit word and B quota $2$ for any one four-bit word, forming the fixed $(2,4)$ versus $(4,2)$ rule. This fixed rule draws under perfect play from either starter and, under uniform tie-breaking, gives \emph{both} players sole-win probability at least $19/128$ at \emph{every} depth from $1$ through $7$, from both starters. Thus it eventually exceeds every qualifying sequence of symbol-versus-triple quotas as $b\to\infty$ in worst-case sole-win probability across depths $1$ through $7$, and already across depths $1$ and $2$ alone.
+\end{theorem}
+
+\begin{remark}[Necessity of the large-quota qualification]\label{rem:finite-qualifying}
+The large-quota qualification (\emph{eventually}) in Theorem~\ref{thm:comparison} is necessary, because finite qualifying symbol-versus-triple quotas can still exceed $19/128$ across depths $1$ through~$7$. At the finite perfect-play draw $(a,b)=(13,4)$, exact tree enumeration gives minimum sole-win probability $25411/131072 \approx 0.19387 > 19/128$ across depths $1$ through~$7$ (attained by B at depth~$2$ with B starting).
+\end{remark}
+
+We separate the proof into two lemmas: a strategic lower bound on the perfect-play threshold quota (Lemma~\ref{lem:strategic-bound}) and a certified rational quadrature upper bound on $B_2(-\sqrt{3/52})$ (Lemma~\ref{lem:quadrature-cert}), followed by the exact finite game-tree evaluation for $(2,4)$ versus $(4,2)$.
+
+\begin{lemma}[Perfect-play quota bound]\label{lem:strategic-bound}
+At $L=3$, for either starter let $W_b$ be the least symbol quota $a$ at which B can force a sole win under perfect play. For every integer $m\ge 0$, if
+\[
+b > \frac{13}{6}m^2 + \frac{55}{3}m + \frac{59}{2},
+\]
+then B forces a sole win at $a=4b-m$. Consequently, $\liminf_{b\to\infty}(4b-W_b)/\sqrt{b} \ge \sqrt{6/13}$ for both starters.
+\end{lemma}
+
+\begin{proof}
+Monotonicity of $W_b$ under perfect play follows immediately by retaining B's winning strategy when $a$ increases. Fix $m\ge 0$ and $b > \frac{13}{6}m^2 + \frac{55}{3}m + \frac{59}{2}$, and set $a=4b-m$.
+
+Define B's strategy in two phases. Initially B alternates its own bits ($0,1,0,1,\dots$) until the first B turn on which, for some bit $z\in\{0,1\}$ with opposite bit $y=1-z$, the symbol slack $\Delta = a - \max_{i\in\{0,1\}}\nu_i$ satisfies $\Delta > 2(r_1+r_2)$, where $r_1 = b - \nu_{zzy}$ and $r_2 = b - \nu_{zyz}$. At that switch turn, B writes $z$. Thereafter, B writes $y$ whenever both B's preceding bit and A's intervening bit equal $z$, and otherwise writes $z$.
+
+We first verify that once the switch occurs, B wins alone. From one B move of $z$ to the next, the appended block is $\Lambda_1 = yz$, $\Lambda_2 = zyzz$, or $\Lambda_3 = zyyz$. Each $\Lambda_2$ or $\Lambda_3$ combines with the preceding trailing $z$ to produce a disjoint occurrence of $zzy$. Each $\Lambda_2$ also contains a disjoint occurrence of $zyz$ within its first three sites (leaving its trailing $z$ free), and in every consecutive run of $\ell$ blocks of type $\Lambda_1$ (preceded by a free $z$), alternating blocks supply $\lceil \ell/2\rceil \ge \ell/2$ disjoint copies of $zyz$ disjoint from all selected copies inside $\Lambda_2$. Packing $zzy$ and $zyz$ separately, suppose $n_1, n_2, n_3$ blocks of types $\Lambda_1, \Lambda_2, \Lambda_3$ complete without a B hit. Then $n_2 + n_3 \le r_1 - 1$ and $n_2 + n_1/2 \le r_2 - 1$. Including the initial switch bit $z$, the newly appended counts of $z$ and $y$ are
+\begin{align*}
+1 + n_1 + 3n_2 + 2n_3 &\le 1 + 2(r_2-1) + 2(r_1-1) = 2(r_1+r_2) - 3, \\
+n_1 + n_2 + 2n_3 &\le 2(r_2-1) + 2(r_1-1) = 2(r_1+r_2) - 4.
+\end{align*}
+Since even the next full block appends at most three copies of $z$ and two copies of $y$, both symbol additions remain at most $2(r_1+r_2) < \Delta$. Thus B reaches quota $b$ strictly before either symbol reaches $a$.
+
+Suppose for contradiction that a terminal containing an A win or draw could occur; then no switch ever took place. At the last live B turn, let $n$ be the number of completed $(B,A)$ rounds (ignoring an optional A opening bit only for round indexing). Let $u_z$ count A inputs equal to $z$, and let $R_A$ be the number of maximal constant runs in A's inputs. Because B alternates bits throughout, the $n-1$ triples between consecutive B bits and the $R_A-1$ triples between unequal successive A bits all have unequal endpoints and are therefore unbordered. Since each of the four unbordered triples occurs at most $b-1$ times, $n + R_A - 2 \le 4(b-1)$. Moreover, the $B\text{--}A\text{--}B$ windows centered at an A input $z$ take only two unbordered values, so $u_z \le 2b-1$. The larger physical symbol count is at least $a-2$ and at most $\max_z u_z + n/2 + 2$, whence $n \ge 4b - 2m - 6 > 0$ (ruling out an empty prefix) and $R_A \le 2m+4$.
+
+At each nonempty completed-round prefix, let $q_z$ count A-input runs of $z$ whose first B bit differs from $z$. On the word of those completed rounds,
+\[
+\nu_{zzy} + \nu_{zyz} = u_z - q_z + q_y - \ind_{\{A_1=y,\,B_1=z\}} - \ind_{\{A_n=z,\,B_n=z\}}.
+\]
+Indeed, $zzy$ counts matching $z$-rounds with a following B bit plus starts of $y$-runs with $B_i=z$ and a preceding A bit, whereas $zyz$ counts $z$-rounds with $B_i=y$ other than starts of $z$-runs (and their centers are spaced at least four sites apart). The lower bound $\nu_{zzy}+\nu_{zyz}\ge u_z-q_z+q_y-2$ therefore also holds for the full physical word including any optional opening bit.
+
+Set $\gamma = u_0 - u_1$, $\zeta = 4(q_0 - q_1)$, and $M_0 = 2m+12$. When $\gamma \ge 0$, write $r_0 = 2b - u_0$. The symbol slack satisfies $\Delta \ge 2r_0 + \gamma/2 - m - 2$, while failure of the switch tests for $z=0$ and $z=1$ yields
+\[
+\Delta \le 2(r_0 + q_0 - q_1 + 2) \qquad\text{and}\qquad \Delta \le 2(r_0 + \gamma + q_1 - q_0 + 2),
+\]
+which rearrange to $(\zeta - M_0)/3 \le \gamma \le \zeta + M_0$. By bit symmetry, $\gamma \le 0$ gives $\zeta - M_0 \le \gamma \le (\zeta + M_0)/3$. The combined feasible interval for $\gamma$ has $1$-Lipschitz endpoints in $\zeta$ and width $2M_0 + \frac{2}{3}(|\zeta|-M_0)_+$. Across run $j$ of A's inputs, $\gamma$ moves monotonically by the length of run $j$, $\zeta$ changes by at most $4$, and because runs alternate colors, $|\zeta| \le 2j+2$ at the end of run $j$. Hence run $j$ has length at most $2M_0 + 4 + \frac{2}{3}(2j+2-M_0)_+$. Summing over $j=1,\dots,R_A \le 2m+4$ gives
+\[
+4b - 2m - 6 \le n \le (4m+28)(2m+4) + \frac{2}{3}m(m-1) = \frac{26}{3}m^2 + \frac{214}{3}m + 112,
+\]
+contradicting $b > \frac{13}{6}m^2 + \frac{55}{3}m + \frac{59}{2}$. Taking $m = \lfloor \alpha\sqrt{b}\rfloor$ for any fixed $\alpha < \sqrt{6/13}$ yields $\liminf_{b\to\infty}(4b-W_b)/\sqrt{b} \ge \sqrt{6/13}$ for both starters.
+\end{proof}
+
+\begin{lemma}[Certified rational upper bound]\label{lem:quadrature-cert}
+At $t = -\sqrt{3/52}$, the limiting depth-two B sole-win probability satisfies
+\[
+B_2\bigl(-\sqrt{3/52}\bigr) \le \frac{60308075981}{409600000000} < \frac{1473}{10000} < \frac{19}{128}.
+\]
+\end{lemma}
+
+\begin{proof}
+In the folded coordinates $(x,e)$ of Section~\ref{sec:law}, let $Rv_1(\theta)$ be the upper endpoint of $P$ in Table~\ref{tab:sectors} and let $Rv_2(\theta)$ be the largest upper endpoint of $P\cup C\cup F$. Conditional on $(x,e)$, the B sole-win probability across $s$ equals $0$, $1/4$, and $1$ on the three successive intervals, so
+\[
+B_2\bigl(-\sqrt{3/52}\bigr) = 1 - \frac{1}{4}\mathbb{E}\bigl[H(v_1)\bigr] - \frac{3}{4}\mathbb{E}\bigl[H(v_2)\bigr],
+\]
+where $H(v) := \Pr(-\sqrt{3/52} + T < Rv \mid \theta)$ is~\eqref{eq:rayleigh-avg} evaluated at $t = -\sqrt{3/52}$. Partitioning the folded half-plane $[-\pi/4,3\pi/4]$ into four equal angular sectors and reflecting onto $u\sim\mathrm{Unif}[0,\pi/4]$, the four slope pairs $(v_1,v_2)$ are
+\begin{align*}
+&(2\sin u - \cos u,\; 2\cos u - \sin u), && (\sin u,\; \cos u), \\
+&(-\sin u,\; \cos u + 2\sin u), && (-\cos u,\; \sin u + 2\cos u).
+\end{align*}
+Since a standard Rayleigh radius has mean $\sqrt{\pi/2}$ and the standard normal density is bounded by $1/\sqrt{2\pi}$, we have $|H'(v)| \le 1/2$, while every slope above has angular derivative bounded by $\sqrt{5} < 9/4$. Dividing $[0,\pi/4]$ into $M_{\mathrm{pan}}$ equal panels and using the average distance $\pi/(16 M_{\mathrm{pan}})$ to each panel midpoint, the quadrature error of the normalized midpoint sum is at most $9/(32 M_{\mathrm{pan}})$.
+
+Set $M_{\mathrm{pan}} = 512$, $a_0 = \sqrt{3/13} = -2t$, and $\xi = v/\sqrt{1+v^2}$, so that
+\[
+H(v) = \Phi(a_0) + \xi\exp\!\bigl[-\tfrac{3}{26}(1-\xi^2)\bigr]\Phi(-a_0\xi).
+\]
+Using Machin's identity $\pi = 16\arctan(1/5) - 4\arctan(1/239)$ to bracket $\pi$ on a $10^{-8}$ rational grid, we evaluate $\sin u$ and $\cos u$ via Taylor polynomials through degrees $9$ and $8$, the exponential via $6$ terms, and $\Phi$ via $6$ integrated exponential terms. Here the trigonometric arguments satisfy $|u|<1$, the Gaussian arguments satisfy $|a_0\xi|<1/2$, and the exponential argument satisfies $\frac{3}{26}(1-\xi^2)<1/8$. Under these bounds, Taylor remainders and grid rounding shift each sine and cosine by at most $30\cdot 10^{-8}$, contributing at most $45\cdot 10^{-8}$ to $H$. The exponential and $\Phi$ Taylor remainders, integer-square-root rounding of $\xi$, grid bounds on $a_0$ and $1/\sqrt{2\pi}$, and final rounding contribute less than $12\cdot 10^{-8}$ more, keeping the total evaluation error well below $10^{-6}$. Exact rational midpoint summation gives the midpoint estimate $\frac{60082666381}{409600000000}$; adding the quadrature bound $\frac{9}{32\cdot 512}$ and the evaluation bound $10^{-6}$ yields
+\[
+B_2\bigl(-\sqrt{3/52}\bigr) \le \frac{60308075981}{409600000000} < \frac{1473}{10000} < \frac{19}{128}. \qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:comparison}]
+Along any sequence $(a_b,b)$ for which B lacks a forced sole win from at least one starter, Lemma~\ref{lem:strategic-bound} implies $\limsup_{b\to\infty}(a_b-4b)/\sqrt{8b} \le -\sqrt{3/52}$ (even if the nonwinning starter alternates along the sequence, as there are only two starters). Extracting a subsequence attaining $\limsup_{b\to\infty}\Pr_2(\text{B sole})$ and passing to a further subsequence along which $(a_b-4b)/\sqrt{8b}$ converges in $[-\infty,-\sqrt{3/52}]$, Theorem~\ref{thm:all-outcomes} and the strict monotonicity of $B_2$ from Theorem~\ref{thm:quotas} show that the limit is at most $B_2(-\sqrt{3/52})$ (and $0$ at $-\infty$). Lemma~\ref{lem:quadrature-cert} then certifies $B_2(-\sqrt{3/52}) < 19/128$.
+
+For the fixed $(2,4)$ versus $(4,2)$ rule, enumerate all live binary prefixes. After each move, update the disjoint counts of the ending pair and quadruple using greedy earliest nonoverlapping occurrences (an earliest occurrence can always replace the first member of any optimal packing), stopping at first attainment and recording simultaneous hits as draws. Because $13$ disjoint two-bit blocks contain at least $4$ equal pairs by the pigeonhole principle, every game terminates within $26$ moves. Exhaustive enumeration shows that the actual game tree has $10{,}669$ live nodes, $10{,}670$ terminal nodes, and maximum length $20$. Computing truncated minimax values inductively and averaging child outcome vectors at the \emph{same} renewed depth $d$ over all moves attaining the depth-$d$ optimum yields the exact worst-case sole-win probabilities in Table~\ref{tab:balanced-pair}.
+
+\begin{table}[ht]
+\centering
+\caption{Exact minimum of A's and B's sole-win probabilities across both starters for the $(2,4)$ versus $(4,2)$ game at search depths $1$ through $7$.}
+\label{tab:balanced-pair}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+Depth & Minimum sole-win probability & Depth & Minimum sole-win probability \\
+\midrule
+$1$ & $48365/131072$ & $5$ & $53/256$ \\
+$2$ & $7045/32768$ & $6$ & $7/32$ \\
+$3$ & $4829/16384$ & $7$ & $35/128$ \\
+$4$ & $19/128$ & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The complete-tree minimax value is $0$ from both starters, confirming a perfect-play draw. The minimum over depths $1$ through $7$ is $19/128$ (attained at depth $4$), and the minimum over depths $1$ and $2$ is $7045/32768 > 19/128$. Because every qualifying symbol-versus-triple sequence has upper limiting B sole-win probability strictly below $19/128$ already at depth two, both asymptotic comparisons follow.
+\end{proof}
+
+\section{The full two-move law at length four}\label{sec:length-four}
+
+We now set $L=4$, let $N=16b$, and suppose $(a-8b)/\sqrt{N}\to t\in\mathbb{R}$. By Lemma~\ref{lem:prefix}(1), every bordered length-four word remains linearly short of $b$ near time $N$, so only the six unbordered four-bit words can reach $b-1$ in the diffusive window:
+\[
+\wP = 0011, \qquad \wQ = 1100, \qquad \wC = 1000, \qquad \wD = 0111, \qquad \wC' = 0001, \qquad \wD' = 1110.
+\]
+We denote these six words in sans-serif to distinguish them from the events and probabilities of earlier sections. Because occurrences of $\wC=1000$ and $\wC'=0001$ count entries into and exits from the suffix $000$, every binary prefix $h$ of length at least $3$ satisfies
+\[
+\nu_{\wC'}(h) - \nu_{\wC}(h) = \ind_{\{h_{1:3}=000\}} - \ind_{\{\text{suffix}(h)=000\}} \in \{-1,0,1\},
+\]
+and symmetrically $\nu_{\wD'}(h) - \nu_{\wD}(h) = \ind_{\{h_{1:3}=111\}} - \ind_{\{\text{suffix}(h)=111\}}$. Thus the uniform initial triple $h_{1:3}$, which is asymptotically independent of the centered global counts, selects one of three regimes: $h_{1:3}=000$ (probability $1/8$, replacing $\wC$ by $\wC'$), $h_{1:3}=111$ (probability $1/8$, replacing $\wD$ by $\wD'$), and the regular regime $h_{1:3}\notin\{000,111\}$ (probability $3/4$, with $\wC$ and $\wD$ effective).
+
+\begin{theorem}[Length-four two-move outcome law]\label{thm:length-four}
+Let $L=4$, $N=16b$, and $(a-8b)/\sqrt{N}\to t\in\mathbb{R}$. Let $(X, Z_{\wP}, Z_{\wQ}, Z_{\wC}, Z_{\wD})$ be a centered joint normal vector with covariance matrix
+\[
+\frac{1}{256}\begin{pmatrix}
+64 & 0 & 0 & 16 & -16 \\
+0 & 9 & 5 & 1 & 1 \\
+0 & 5 & 9 & 1 & 1 \\
+16 & 1 & 1 & 9 & -3 \\
+-16 & 1 & 1 & -3 & 9
+\end{pmatrix},
+\]
+and let $h_{1:3}$ be an independent uniform binary triple. Choose scaled physical time $\tau = (n-N)/\sqrt{N}$ sufficiently negative that $d_0 = t - X - \tau/2$, $d_1 = t + X - \tau/2$, and $d_v = -Z_v - \tau/16$ ($v\in\{\wP,\wQ,\wC,\wD\}$) are all positive, starting with active set $\mathcal{A}=\varnothing$. In each stage of Table~\ref{tab:length-four}, decrease every inactive positive-rate deficit at its tabulated per-move rate until the first deficit hits zero (ties have probability zero).
+
+When a symbol deficit hits zero first, A wins alone with the row's boundary probability and draws otherwise. When a word deficit hits zero first, add that word to $\mathcal{A}$. Under initial triple $000$ (respectively $111$), any active set containing $\wC'$ (respectively $\wD'$) ends in a B sole win; likewise $\wP\wC$, $\wQ\wD$, $\wP\wC\wD$, $\wQ\wC\wD$, and $\wP\wQ\wC\wD$ end in a B sole win. When $\wP\wQ\wC$ activates (from $\wP\wQ$, outside initial triple $000$), B wins alone with conditional probability $2/3$, and with conditional probability $1/3$ the process enters the safe class $\mathcal{C}_{\wP\wQ\wC}=\{010,011,110,111\}$ and continues on the $\wP\wQ\wC$ (safe) row. Symmetrically, $\wP\wQ\wD$ (outside initial triple $111$) ends in a B sole win with probability $2/3$ and continues on $\wP\wQ\wD$ (safe) over $\mathcal{C}_{\wP\wQ\wD}=\{000,001,100,101\}$ with probability $1/3$. For either starter, the limiting two-move outcome probabilities $(A_{2,4}(t), D_{2,4}(t), B_{2,4}(t))$ equal the expectation of this finite piecewise-linear branching prescription.
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\caption{Per-move deficit rates and symbol-boundary A sole-win probabilities for the eleven surviving active stages at $L=4$ (Theorem~\ref{thm:length-four}). On a symbol boundary, the draw probability is one minus the tabulated A sole-win probability and the B sole-win probability is $0$.}
+\label{tab:length-four}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+Active $\mathcal{A}$ & $0$ & $1$ & $\wP$ & $\wQ$ & $\wC$ & $\wD$ & A sole ($0$) & A sole ($1$) \\
+\midrule
+$\varnothing$ & $1/2$ & $1/2$ & $1/16$ & $1/16$ & $1/16$ & $1/16$ & $1$ & $1$ \\
+$\wP$ & $29/44$ & $15/44$ & $0$ & $5/176$ & $9/88$ & $5/176$ & $1$ & $7/15$ \\
+$\wQ$ & $15/44$ & $29/44$ & $5/176$ & $0$ & $5/176$ & $9/88$ & $7/15$ & $1$ \\
+$\wC$ & $3/8$ & $5/8$ & $1/32$ & $3/64$ & $0$ & $5/64$ & $2/3$ & $1$ \\
+$\wD$ & $5/8$ & $3/8$ & $3/64$ & $1/32$ & $5/64$ & $0$ & $1$ & $2/3$ \\
+$\wP\wQ$ & $1/2$ & $1/2$ & $0$ & $0$ & $1/16$ & $1/16$ & $23/30$ & $23/30$ \\
+$\wP\wD$ & $3/4$ & $1/4$ & $0$ & $0$ & $1/8$ & $0$ & $1$ & $1/8$ \\
+$\wQ\wC$ & $1/4$ & $3/4$ & $0$ & $0$ & $0$ & $1/8$ & $1/8$ & $1$ \\
+$\wC\wD$ & $1/2$ & $1/2$ & $1/16$ & $1/16$ & $0$ & $0$ & $3/4$ & $3/4$ \\
+$\wP\wQ\wC$ (safe) & $1/4$ & $3/4$ & $0$ & $0$ & $0$ & $1/8$ & $1/8$ & $1$ \\
+$\wP\wQ\wD$ (safe) & $3/4$ & $1/4$ & $0$ & $0$ & $1/8$ & $0$ & $1$ & $1/8$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{thm:length-four}]
+Summing the overlap covariances of window indicators across shifts $-3,\dots,3$ (Lemma~\ref{lem:prefix}(2)) produces the displayed $5\times 5$ covariance matrix. It has full rank: changing to the orthogonal block coordinates $\bigl(X,\,(Z_{\wC}-Z_{\wD})/2\bigr)$, $\bigl((Z_{\wP}+Z_{\wQ})/2,\,(Z_{\wC}+Z_{\wD})/2\bigr)$, and $(Z_{\wP}-Z_{\wQ})/2$ yields three independent diagonal blocks with scaled determinants $128$, $20$, and scalar variance $2$, respectively.
+
+Whenever both symbol deficits satisfy $d_0,d_1\ge 3$, every inactive unbordered word is at least two copies short, and bordered words remain linearly short, only the currently active effective words can appear as terminals within two plies. Because all six unbordered words $\wP,\wQ,\wC,\wD,\wC',\wD'$ have pairwise distinct three-bit prefixes, B has no immediate win after a safe A move, and either B reply admits at least one immediately non-losing (live-at-cutoff) A reply on the next turn. Consequently B plays independent fair bits while A chooses uniformly among its safe bits (bits that neither complete an active word immediately nor allow B to complete one on the next move). Recording the three-bit suffix before each A turn therefore yields an exact eight-state Markov chain per move pair. (Appendix~\ref{app:length-four} works out the full eight-state chain and stationary drift calculation explicitly for $\mathcal{A}=\{\wP\}$.)
+
+Enumerating this eight-state chain across all subsets of effective words in all three initial-triple regimes partitions every active set into three classes:
+\begin{enumerate}
+\item \emph{Viable sets.} The nine sets $\varnothing, \wP, \wQ, \wC, \wD, \wP\wQ, \wP\wD, \wQ\wC, \wC\wD$ have no two-ply traps and a unique closed recurrent class containing an alternating two-move self-loop ($01$ or $10$). That alternating self-loop appends each symbol once and returns to the same post-symbol state, ensuring that both embedded post-symbol arrival chains are irreducible and aperiodic. Averaging symbol and word indicators over the stationary distribution gives the per-move drift rates in the first nine rows of Table~\ref{tab:length-four}, and solving the exact finite near-boundary absorption chains (for symbol deficit $\delta\in\{1,2\}$) weighted by the stationary arrival laws gives the tabulated A sole-win probabilities (with B sole-win probability identically $0$ throughout).
+\item \emph{Lethal sets.} Every set containing $\wC'$ or $\wD'$, together with $\wP\wC, \wQ\wD, \wP\wC\wD, \wQ\wC\wD, \wP\wQ\wC\wD$, has a two-ply trap reachable from all eight suffixes and no closed live class, hence yields a B sole win in $O(\log b)$ moves with probability tending to $1$.
+\item \emph{Mixed sets.} Only $\wP\wQ\wC$ and $\wP\wQ\wD$ are mixed. On separated drift paths, $\wP\wQ$ is their unique positive-rate predecessor because $\wP\wC$ and $\wQ\wD$ are lethal, $\wQ\wC$ has $\wP$-rate $0$, $\wP\wD$ has $\wQ$-rate $0$, and $\wC\wD$ transitions only to lethal $\wP\wC\wD$ or $\wQ\wC\wD$.
+\end{enumerate}
+
+Let us verify the exact $2/3$ versus $1/3$ split for $\mathcal{A}=\{\wP,\wQ,\wC\}=\{0011,1100,1000\}$. At suffix $100$, no A bit is safe (A0 scores $\wC$ immediately and A1 lets B1 hit $\wP$), making $100$ a two-ply trap. At $000$ and $001$, the unique safe A bit is $0$, because A1 lets B1 hit $\wP$ from $000$ and scores $\wP=0011$ immediately from $001$. At $101$, both bits $\{0,1\}$ are safe. On $\mathcal{C}_{\wP\wQ\wC}=\{010,011,110,111\}$, the unique safe A bit is $1$: A0 scores $\wQ=1100$ immediately from $110$ and allows B0 to hit $\wC$ (from $010$) or $\wQ$ (from $011$ or $111$). By contrast, A1 moves to an intermediate B-turn suffix in $\{101,111\}$, after which either fair B reply returns the next A-turn suffix to $\mathcal{C}_{\wP\wQ\wC}$, so $\mathcal{C}_{\wP\wQ\wC}$ is closed at A-turn times. Writing $q_{\mathrm{trap}}(s)$ for the eventual trap probability from A-turn suffix $s$, we have $q_{\mathrm{trap}}(100)=1$ and $q_{\mathrm{trap}}(s)=0$ on $\mathcal{C}_{\wP\wQ\wC}$. The fair B replies give
+\begin{align*}
+q_{\mathrm{trap}}(101)
+  &= \tfrac{1}{4}\bigl(q_{\mathrm{trap}}(100) + q_{\mathrm{trap}}(101) + q_{\mathrm{trap}}(110) + q_{\mathrm{trap}}(111)\bigr) \\
+  &= \tfrac{1}{4} + \tfrac{1}{4}\,q_{\mathrm{trap}}(101) \implies q_{\mathrm{trap}}(101) = \tfrac{1}{3}, \\
+q_{\mathrm{trap}}(001) &= \tfrac{1}{2}\,q_{\mathrm{trap}}(100) + \tfrac{1}{2}\,q_{\mathrm{trap}}(101) = \tfrac{1}{2} + \tfrac{1}{6} = \tfrac{2}{3}, \\
+q_{\mathrm{trap}}(000) &= \tfrac{1}{2}\,q_{\mathrm{trap}}(000) + \tfrac{1}{2}\,q_{\mathrm{trap}}(001) \implies q_{\mathrm{trap}}(000) = q_{\mathrm{trap}}(001) = \tfrac{2}{3}.
+\end{align*}
+Entering $\wP\wQ\wC$ from $\wP\wQ$ by completing $\wC=1000$ lands at A-turn suffix $000$ (or, after one fair B half-move, at $000$ or $001$), so in every case the process hits trap $100$ with exact probability $2/3$ and enters the safe recurrent class $\mathcal{C}_{\wP\wQ\wC}$ with exact probability $1/3$.
+
+On $\mathcal{C}_{\wP\wQ\wC}$, A's unique safe bit is $1$, which prevents $\wP=0011$ from forming. Consequently, the safe-pair graph, the uniform stationary distribution on its four suffixes, the per-move drift rates $(1/4, 3/4, 0, 0, 0, 1/8)$, the symbol arrival laws, and the near-boundary absorption chains all coincide with those of $\wQ\wC$. In particular, the $0$-boundary endgame gives probabilities $1/8$ for A sole, $7/8$ for draw, and $0$ for B sole across $11$ live states (derived explicitly in Appendix~\ref{app:length-four}), while the $1$-boundary gives $(1,0,0)$ across $10$ live states. Moreover, suffix $000$ never occurs during play on $\mathcal{C}_{\wP\wQ\wC}$ (whose A-turn suffixes are $\{010,011,110,111\}$ and intermediate B-turn suffixes are $\{101,111\}$) or in any live endgame state of either boundary (and at suffix $000$, $\nu_{\wC'}=b-2$), so the coupled exit word $\wC'=0001$ sitting at $b-1$ leaves all safe transitions and both endgames unchanged. From deficits $(d_0, d_1, 0, 0, 0, d_{\wD})$ in $\wP\wQ\wC$ (safe), the next threshold time is $\min(4d_0, \tfrac{4}{3}d_1, 8d_{\wD})$, exiting to lethal $\wP\wQ\wC\wD$ at $8d_{\wD}$. By bit complementation, $\wP\wQ\wD$ splits $2/3$ to the trap and $1/3$ to $\mathcal{C}_{\wP\wQ\wD}=\{000,001,100,101\}$ with rates and endgames matching $\wP\wD$ and coupled $\wD'$ invariance.
+
+Along any fixed sequence of active stages, prior stage durations depend only on already active word coordinates, whereas each inactive word coordinate and $X$ retain nonzero linear sensitivity in the remaining candidate clocks. All clock ties therefore lie on finitely many proper affine hyperplanes of Gaussian measure zero. Conditioning at the deterministic cutoff $n = N - \lfloor K\sqrt{N}\rfloor$ (letting $K\to\infty$) and restricting to compact regions separated from all tie hyperplanes couples each stage uniformly via the finite-state reward law of large numbers and geometric-tail boundary absorption, completing the proof.
+\end{proof}
+
+\begin{remark}[Verification and numerical evaluation at $t=0$]\label{rem:length-four-mc}
+All eleven drift rows, all twenty-two symbol endgames, coupled exit-word invariances, the three-regime stage graph, $367$ exact rational test cases of the piecewise-linear map, and literal greedy-packing physical-word replay at $b=50$ over all sixteen four-bit words are verified deterministically in the accompanying verification archive. At $t=0$ ($a=8b$), a seeded Monte Carlo evaluation of the five-dimensional Gaussian prescription ($N_{\mathrm{MC}} = 200{,}000$ independent samples, seed $20261130$; worst-case standard error $\mathrm{SE}\le 1/(2\sqrt{N_{\mathrm{MC}}}) \approx 0.00112$, giving $95\%$ confidence half-width $\le 0.0022$) yields
+\begin{align*}
+A_{2,4}(0) &= 0.5394 \pm 0.0022, & D_{2,4}(0) &= 0.0943 \pm 0.0022, & B_{2,4}(0) &= 0.3662 \pm 0.0022
+\end{align*}
+($95\%$ confidence intervals; point estimates $0.53943$, $0.09433$, and $0.36624$), compared with the one-move A sole-win probability $p_{1,4}(0) = 0.1551 \pm 0.0022$ (point estimate $0.15506$).
+\end{remark}
+
+\section{Further questions}\label{sec:questions}
+
+At $L=3$ and $a=4b$, one-move lookahead favors B and two-move lookahead favors A, whereas perfect play gives B a forced win. For every sufficiently large $b$, there is therefore a smallest finite common search depth $d^*(b) > 2$ at which A's score returns to at most $1/2$ from both starters. Is $d^*(b)$ bounded as $b\to\infty$, or does the defensive reversal persist to arbitrarily large fixed depths?
+
+A second problem asks for the complete two-move limiting law at word lengths $L\ge 5$. Theorem~\ref{thm:threshold} establishes a strict separation between depths one and two for every $L\ge 3$, and Theorem~\ref{thm:length-four} resolves $L=4$. Extending the full classification to $L\ge 5$, and determining optimal quotas across search depths, requires tracking the larger family of unbordered length-$L$ targets and their multi-word active stages.
+
+\appendix
+\section{Worked finite-state derivations for Theorem~\ref{thm:length-four}}\label{app:length-four}
+
+To make the finite-state mechanism of Theorem~\ref{thm:length-four} directly checkable by hand, we work out two representative calculations in full: the eight-state stationary drift chain for active set $\mathcal{A}=\{\wP\}$, and the eleven-state $0$-boundary endgame absorption chain for $\mathcal{A}=\{\wP,\wQ,\wC\}$ (identical to $\mathcal{A}=\{\wQ,\wC\}$).
+
+\paragraph{Eight-state chain and drift rates for $\mathcal{A}=\{\wP\}=\{0011\}$.}
+From an A-turn three-bit suffix $w_1w_2w_3$, appending $0$ never creates $0011$ or lets B create $0011$ on the next move. Appending $1$ hits $0011$ immediately from $001$, and allows B1 to hit $0011$ from $000$ or $100$. Thus A is forced to play $0$ on $\{000,001,100\}$ and chooses uniformly from $\{0,1\}$ on the remaining five suffixes, while B always plays a fair bit. Table~\ref{tab:worked-P} summarizes the resulting eight-state transition rule and stationary distribution $\pi$.
+
+\begin{table}[ht]
+\centering
+\caption{The eight-state A-turn suffix Markov chain for active set $\mathcal{A}=\{\wP\}=\{0011\}$.}
+\label{tab:worked-P}
+\begin{tabular}{@{}lclc@{}}
+\toprule
+Suffix $s$ & Safe A bits & Next A-turn suffixes (uniform) & Stationary weight $\pi(s)$ \\
+\midrule
+$000$ & $\{0\}$ & $000,\ 001$ & $5/22$ \\
+$001$ & $\{0\}$ & $100,\ 101$ & $5/22$ \\
+$010$ & $\{0,1\}$ & $000,\ 001,\ 010,\ 011$ & $1/44$ \\
+$011$ & $\{0,1\}$ & $100,\ 101,\ 110,\ 111$ & $1/44$ \\
+$100$ & $\{0\}$ & $000,\ 001$ & $2/11$ \\
+$101$ & $\{0,1\}$ & $100,\ 101,\ 110,\ 111$ & $2/11$ \\
+$110$ & $\{0,1\}$ & $000,\ 001,\ 010,\ 011$ & $3/44$ \\
+$111$ & $\{0,1\}$ & $100,\ 101,\ 110,\ 111$ & $3/44$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Because B's fair bit becomes the last bit of the next suffix, states come in equal-weight pairs $\pi(w_1 w_2 0)=\pi(w_1 w_2 1)=\mu_{w_1 w_2}/2$, where $\mu_{00}+\mu_{01}+\mu_{10}+\mu_{11}=1$. Summing incoming probabilities into each two-bit prefix $(w_1,w_2)$ gives
+\begin{align*}
+\mu_{01} &= \tfrac{1}{4}(\mu_{01}+\mu_{11}) \implies \mu_{11}=3\mu_{01}, \\
+\mu_{11} &= \tfrac{1}{4}(\mu_{01}+\mu_{10}+\mu_{11}) \implies \mu_{10}=8\mu_{01}, \\
+\mu_{10} &= \tfrac{1}{2}\mu_{00} + \tfrac{1}{4}(\mu_{01}+\mu_{10}+\mu_{11}) = \tfrac{1}{2}\mu_{00}+\mu_{11} \implies \mu_{00}=10\mu_{01}.
+\end{align*}
+Normalizing $(10+1+8+3)\mu_{01}=1$ yields $(\mu_{00},\mu_{01},\mu_{10},\mu_{11})=(10/22,1/22,8/22,3/22)$, giving the weights in Table~\ref{tab:worked-P}. From $\pi$, all six per-move drift rates follow directly:
+\begin{itemize}
+\item \emph{Symbols $0$ and $1$:} A is forced to play $0$ on $\{000,001,100\}$ (total weight $14/22=7/11$) and plays fairly on the remaining $4/11$, so A writes $0$ with probability $7/11 + 2/11 = 9/11$. Averaging with B's rate $1/2$ gives per-move rates $\frac{1}{2}(9/11 + 1/2) = 29/44$ for $0$ and $15/44$ for $1$.
+\item \emph{Word $\wP=0011$:} Rate $0$ by construction.
+\item \emph{Word $\wC=1000$:} A completes $1000$ from $100$ with probability $1$ ($\pi(100)=2/11$), and B completes $1000$ after A0 and B0 from $010$ or $110$ (combined weight $1/44+3/44=1/11$, probability $1/4$). Per pair: $2/11 + 1/44 = 9/44$; per move: $9/88$.
+\item \emph{Word $\wQ=1100$:} A completes $1100$ from $110$ with probability $1/2$ ($\pi(110)=3/44$), and B completes $1100$ after A0 and B0 from $011$ or $111$ (combined weight $1/44+3/44=1/11$, probability $1/4$). Per pair: $3/88 + 1/44 = 5/88$; per move: $5/176$.
+\item \emph{Word $\wD=0111$:} A completes $0111$ from $011$ with probability $1/2$ ($\pi(011)=1/44$), and B completes $0111$ after A1 and B1 from $101$ (weight $2/11$, probability $1/4$; note A is forced to $0$ at $001$). Per pair: $1/88 + 2/44 = 5/88$; per move: $5/176$.
+\end{itemize}
+
+\paragraph{Eleven-state $0$-boundary endgame for $\mathcal{A}=\{\wP,\wQ,\wC\}$ on $\mathcal{C}_{\wP\wQ\wC}$.}
+On the A-turn safe recurrent class $\mathcal{C}_{\wP\wQ\wC}=\{010,011,110,111\}$, A always plays $1$ (sending the intermediate B-turn suffix to $101$ or $111$) and B plays fairly, so the A-turn stationary distribution is uniform ($1/4$ on each suffix) and every $0$ is appended by B. Conditioning on a $0$ move gives the exact boundary arrival law $\frac{1}{2}\delta_{(\mathrm{A},010,2)} + \frac{1}{2}\delta_{(\mathrm{A},110,2)}$, where states are indexed by $(\text{turn},\text{suffix},\delta)$ with $0$-deficit $\delta\in\{1,2\}$. Let $\alpha(\text{turn},s,\delta)$ denote the eventual A sole-win probability under renewed depth-two play; no live move ever gives a B sole win, so the draw probability is $1-\alpha$.
+
+At deficit $\delta=1$:
+\begin{itemize}
+\item From $(\mathrm{B},100,1)$ and $(\mathrm{B},110,1)$, B0 simultaneously hits $0$'s quota and $\wC=1000$ (respectively $\wQ=1100$), giving an immediate draw (value $0$), whereas B1 lets A win alone on the next turn (value $+1$). Thus B strictly plays $0$, giving $\alpha(\mathrm{B},100,1)=\alpha(\mathrm{B},110,1)=0$.
+\item From $(\mathrm{B},101,1)$, B0 is an immediate A sole win, while B1 moves to $(\mathrm{A},011,1)$ where A0 is an immediate A sole win; hence $\alpha(\mathrm{B},101,1)=1$.
+\item From $(\mathrm{A},110,1)$, A0 hits $\wQ=1100$ simultaneously for an immediate draw (value $0$), while A1 moves to $(\mathrm{B},101,1)$ where B can withhold $0$ at the two-ply cutoff (value $0$). Both moves tie, so $\alpha(\mathrm{A},110,1) = \frac{1}{2}\cdot 0 + \frac{1}{2}\cdot 1 = 1/2$.
+\end{itemize}
+At deficit $\delta=2$:
+\begin{itemize}
+\item From $(\mathrm{A},011,2)$ and $(\mathrm{A},111,2)$, A0 moves to $(\mathrm{B},110,1)$ (where B0 draws, cutoff value $0$) and A1 moves to $(\mathrm{B},111,2)$ (cutoff value $0$). Both moves tie, giving $\alpha(\mathrm{A},011,2)=\alpha(\mathrm{A},111,2)=\frac{1}{2}\,\alpha(\mathrm{B},111,2)$.
+\item From $(\mathrm{B},111,2)$, B0 moves to $(\mathrm{A},110,1)$ (value $0$) and B1 moves to $(\mathrm{A},111,2)$ (value $0$). Both moves tie, so
+\[
+\alpha(\mathrm{B},111,2) = \frac{1}{2}\,\alpha(\mathrm{A},110,1) + \frac{1}{2}\,\alpha(\mathrm{A},111,2) = \frac{1}{4} + \frac{1}{4}\,\alpha(\mathrm{B},111,2) \implies \alpha(\mathrm{B},111,2) = \frac{1}{3},
+\]
+and hence $\alpha(\mathrm{A},011,2) = \alpha(\mathrm{A},111,2) = 1/6$.
+\item From $(\mathrm{B},101,2)$, B0 moves to $(\mathrm{A},010,1)$ where A0 wins immediately (value $+1$), whereas B1 moves to $(\mathrm{A},011,2)$ (value $0$); thus B strictly plays $1$ and $\alpha(\mathrm{B},101,2) = 1/6$.
+\item From $(\mathrm{A},110,2)$, A0 immediately completes $\wQ=1100$ (value $-1$), so A strictly plays $1$ to $(\mathrm{B},101,2)$, giving $\alpha(\mathrm{A},110,2) = 1/6$.
+\item From $(\mathrm{A},010,2)$, A0 moves to $(\mathrm{B},100,1)$ (value $0$) and A1 moves to $(\mathrm{B},101,2)$ (value $0$); both moves tie, giving $\alpha(\mathrm{A},010,2) = \frac{1}{2}\cdot 0 + \frac{1}{2}\cdot\frac{1}{6} = 1/12$.
+\end{itemize}
+Averaging over the arrival law yields the exact $0$-boundary A sole-win probability
+\[
+\frac{1}{2}\,\alpha(\mathrm{A},010,2) + \frac{1}{2}\,\alpha(\mathrm{A},110,2) = \frac{1}{2}\cdot\frac{1}{12} + \frac{1}{2}\cdot\frac{1}{6} = \frac{1}{8},
+\]
+with draw probability $7/8$ and B sole-win probability $0$, matching Table~\ref{tab:length-four}.
+
+\section*{Declarations}
+
+\paragraph{Funding.}
+Not applicable.
+
+\paragraph{Competing interests.}
+The author declares no competing interests.
+
+\paragraph{Data availability.}
+All companion Python verification scripts (requiring only the Python~3 standard library) are provided in the accompanying \texttt{verification/} directory:
+\begin{itemize}
+\item \texttt{check\_depth\_two.py}: length-three Gaussian quadrature, Theorem~\ref{thm:quotas} roots, and length-$L$ single-unbordered-edge cycles;
+\item \texttt{check\_endgames.py}: finite-state recursions and literal disjoint-packing checks for Lemma~\ref{lem:entry};
+\item \texttt{certify\_rule\_comparison.py}: rational midpoint quadrature certificate for Lemma~\ref{lem:quadrature-cert};
+\item \texttt{check\_balanced\_pair.py}: exact $10{,}669$-live-node $(2,4)$ versus $(4,2)$ game-tree solver for Theorem~\ref{thm:comparison};
+\item \texttt{check\_length\_four\_candidate.py}: exact covariance, $32$-set classification, $11$ drift rows, $22$ symbol endgames, coupled exit-word invariance, literal $b=50$ physical-word replay, $367$ exact rational regime cases, and seeded Monte Carlo evaluation for Theorem~\ref{thm:length-four}.
+\end{itemize}
+
+\paragraph{Declaration of AI.}
+Generative AI systems, specifically OpenAI Codex (GPT-series models) and Google Antigravity (Gemini-series models), were used extensively throughout this work under the author's direction, including problem formulation, proof discovery and development, verification software, literature and citation verification, and manuscript drafting and revision. All computational claims were checked by executing the deterministic Python programs in \texttt{verification/}, while all analytical proofs underwent author-directed review and multi-pass AI adversarial critique (without separate external human peer review). The author takes full responsibility for all mathematical arguments, certificates, citations, and claims in the manuscript.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

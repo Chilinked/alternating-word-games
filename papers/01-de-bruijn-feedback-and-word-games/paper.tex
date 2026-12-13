@@ -1,0 +1,1424 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Feedback bounds, optimal vertex orders, and alternating word games on de Bruijn graphs},
+  pdfauthor={Lin Kevin Qi}
+}
+
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\fas}{\operatorname{fas}}
+\newcommand{\fvs}{\operatorname{fvs}}
+\newcommand{\pref}{\operatorname{pref}}
+\newcommand{\suf}{\operatorname{suf}}
+
+\title{Feedback bounds, optimal vertex orders, and alternating word games on de Bruijn graphs}
+\author{Lin Kevin Qi}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove sharp feedback bounds for subgraphs of the $q$-letter de Bruijn
+digraph $B_q(k)$ \mbox{($q,k\ge2$)}. Every nonempty subgraph
+$H\subseteq B_q(k)$ of minimum out-degree at least $d\ge1$ requires at
+least $N_d(k)$ arc deletions and $N_d(k-1)$ vertex deletions to become
+acyclic, where $N_d(k)$ counts $d$-letter necklaces of length $k$. The
+proof embeds letters as Vandermonde vectors in $\mathbb{Q}^d$, shows that
+every feedback arc set spans the cyclic quotient of
+$(\mathbb{Q}^d)^{\otimes k}$, and extends to graphs with periodic
+minimum out-degrees. We also construct a single vertex order of $B_q(k)$
+achieving the unique least sorted ascending out-degree profile in weak
+submajorization. Finally, letting $m_q(n)$ be the minimum size of a
+winning set of length-$n$ words in the two-player alternating
+word-avoidance game, we establish even- and odd-length lower bounds and
+prove \mbox{$m_q(2k+1)/N_q(k)\to 1$} as $q\to\infty$ for arbitrary $k(q)\ge2$.
+\end{abstract}
+
+\medskip
+\noindent\textbf{2020 Mathematics Subject Classification:} Primary 05C20, 68R15; Secondary 05C35, 91A46.\\
+\noindent\textbf{Keywords:} de Bruijn digraph, unavoidable set, feedback arc set, Lyndon word, weak submajorization, alternating word game.
+
+\section{Introduction}
+
+Suppose we wish to choose a finite set of length-$k$ words over a
+$q$-letter alphabet so that every infinite sequence contains a word from
+the set. Such a set is called \emph{unavoidable}. Any unavoidable set
+must contain at least one word from every cyclic rotation class
+(necklace) of length $k$, because repeating a single length-$k$ word
+produces a periodic sequence meeting only that necklace. For example, on
+the binary alphabet $\{0,1\}$ at length $k=3$, the four necklaces are
+$\{000\}$, $\{001,010,100\}$, $\{011,110,101\}$, and $\{111\}$, and the
+four-word set $\{000,001,101,111\}$ is unavoidable. Mykkeltveit proved
+that one well-chosen word per necklace always suffices
+\cite{Mykkeltveit1972}, and Champarnaud, Hansel and Perrin later gave a
+purely word-combinatorial proof using Lyndon words
+\cite{ChamparnaudHanselPerrin2004}.
+
+How does this minimum threshold change when sequences are constrained
+locally? We study two natural constraints on the de Bruijn digraph.
+First, we restrict attention to arbitrary subgraphs in which every
+vertex retains at least $d$ outgoing arcs. Second, we consider a
+two-player game in which two players alternate appending letters to a
+shared word. One player tries to force a factor from a prescribed target
+set, while the other tries to avoid it indefinitely. Bounding dimension
+in the cyclic quotient of a tensor power unifies these problems and also
+yields a globally optimal vertex ordering of the full de Bruijn digraph.
+
+Let $\Sigma$ be a finite alphabet of size $q\ge2$. For $k\ge2$, the
+directed \emph{de Bruijn graph} $B_q(k)$ has vertex set $\Sigma^{k-1}$
+and an arc labeled $x_1\cdots x_k$ from $x_1\cdots x_{k-1}$ to
+$x_2\cdots x_k$ \cite{deBruijn1946Cycles}. Loops are included and count
+as outgoing arcs. Throughout this paper, $B_q(k)$ is indexed by the
+length $k$ of its arc labels so that length-$k$ words correspond
+directly to arcs; authors indexing by vertex length write $B_q(k-1)$ for
+the same digraph. For any digraph $H$, a \emph{feedback arc set} is a
+set of arcs whose removal leaves $H$ acyclic, and $\fas(H)$ denotes its
+minimum size. Likewise, $\fvs(H)$ denotes the minimum size of a
+\emph{feedback vertex set}, also called a \emph{decycling set} in the de
+Bruijn literature. A set $D\subseteq\Sigma^k$ is \emph{unavoidable} if
+every two-sided infinite word over $\Sigma$ contains a factor in $D$,
+equivalently if $D$ is a feedback arc set of $B_q(k)$.
+
+A \emph{necklace} is a cyclic rotation class of words. By Burnside's
+lemma, the number of length-$k$ necklaces over a $d$-letter alphabet is
+\[
+ N_d(k)=\frac{1}{k}\sum_{e\mid k}\varphi(k/e)d^e ,
+\]
+with $N_0(k)=0$ for $k\ge1$. Golomb conjectured that the binary de
+Bruijn digraph $B_2(k+1)$ (whose vertices have length $k$) contains at
+most $N_2(k)$ vertex-disjoint cycles \cite{Golomb1967}. Lempel
+formulated the stronger decycling conjecture $\fvs(B_q(k+1))=N_q(k)$
+for all alphabets \cite{Lempel1971}. Mykkeltveit proved Golomb's
+conjecture via a complex Fourier embedding \cite{Mykkeltveit1972}. Saker
+and Higgins analyzed the structure of minimal unavoidable sets
+\cite{SakerHiggins2002,HigginsSaker2006}, and Champarnaud, Hansel and
+Perrin gave a direct Lyndon-word proof for every $q\ge2$
+\cite{ChamparnaudHanselPerrin2004}.
+
+\subsection{Feedback bounds for subgraphs of \texorpdfstring{$B_q(k)$}{B\_q(k)}}
+
+When $k=2$, $B_q(2)$ is the complete digraph with loops on $q$ vertices.
+Let $H\subseteq B_q(2)$ be a nonempty subgraph of minimum out-degree at
+least $d$, and let $F$ be a feedback arc set of $H$. As Alon, McDiarmid
+and Molloy observed for digraphs without parallel arcs
+\cite[\S1]{AlonMcDiarmidMolloy1996}, taking a reverse topological order
+of $H-F$ forces $|F|\ge\sum_{i=0}^{d-1}(d-i)=\binom{d+1}{2}=N_d(2)$. In
+the same paper they conjectured that every $d$-regular digraph without
+parallel arcs (having all in-degrees and out-degrees equal to $d$)
+contains $\binom{d+1}{2}$ arc-disjoint cycles. For $k\ge3$, however,
+$B_q(k)$ is sparse. A subgraph $H\subseteq B_q(k)$ of minimum out-degree
+at least $d$ need not contain any cycles whose lengths divide $k$ (for
+example, when $k$ is odd and $H$ alternates between two disjoint letter
+classes). Direct necklace or cycle counting therefore breaks down.
+Replacing cycle counting by a linear-algebraic dimension bound settles
+every word length.
+
+\begin{theorem}\label{thm:feedback}
+Let $q,k\ge2$ and let $1\le d\le q$. Every nonempty subgraph $H$ of
+$B_q(k)$ with minimum out-degree at least $d$ satisfies
+\[
+ \fas(H)\ge N_d(k)\qquad\text{and}\qquad \fvs(H)\ge N_d(k-1).
+\]
+Equality holds in both bounds on the de Bruijn digraph $B_d(k)$ over any
+$d$-letter subalphabet.
+\end{theorem}
+
+The proof maps each letter of $\Sigma$ to a Vandermonde vector in
+$V=\mathbb{Q}^d$, so that any $d$ letter vectors form a basis. We work
+in the quotient $U=V^{\otimes k}/\langle z-\rho z\rangle$ obtained by
+identifying each tensor with its cyclic shifts; this space of
+\emph{cyclic coinvariants} has dimension $N_d(k)$. Lemma~\ref{lem:span}
+shows that the tensor classes of any feedback arc set of $H$ span the
+entire space $U$. This spanning property is strictly stronger than the
+cardinality bound $|F|\ge N_d(k)$ and supplies the key algebraic step in
+our odd-length word-game bound in Section~\ref{sec:game}.
+
+In Section~\ref{sec:feedback}, Theorem~\ref{thm:cyclic-phases} extends
+the same method to subgraphs whose vertices carry a cyclic phase in
+$\mathbb{Z}/p\mathbb{Z}$ with prescribed minimum out-degrees
+$d_0,\ldots,d_{p-1}\ge1$. Whenever $p\mid k$, it proves
+$\fas(H)\ge N_\Delta(k/p)$ with $\Delta=\prod_{i=0}^{p-1}d_i$. This
+bound is sharp whenever $q\ge\sum_{i=0}^{p-1}d_i$. {\'A}lvarez, Becher, Mereb, Pajor and Soto determined the exact
+decycling number of the \emph{astute graph} $G_{k-1,p}$, the tensor
+product of a full $d$-letter de Bruijn digraph with a directed $p$-cycle
+\cite[Lemma~4 and Corollary~1]{AlvarezBecherMerebPajorSoto2024}.
+Theorem~\ref{thm:cyclic-phases} recovers {\'A}lvarez et al.'s bound for
+$p\mid k$ (taking $d_i=d$ on the $p$-partite subgraph of $B_{dp}(k)$
+isomorphic to $G_{k-1,p}$) and extends it to arbitrary phase-labeled
+subgraphs of $B_q(k)$ under only a periodic minimum-out-degree
+hypothesis.
+
+\subsection{A single vertex order minimizing all out-degree excesses}
+
+Every feedback arc set $F$ of a digraph $G$ corresponds to a linear
+ordering of its vertices in which all arcs outside $F$ point in one
+direction. Specifically, for a total order $t$ of the vertex set
+$\Sigma^{k-1}$ of $B_q(k)$, call an arc $u\to v$ \emph{ascending} if
+$v\ge u$ in $t$ (including loops) and \emph{descending} if $v<u$ in $t$.
+Let $h_t(u)$ count the ascending arcs leaving vertex $u$. The set of all
+ascending arcs is a feedback arc set (removing them leaves only strictly
+descending arcs), and conversely any reverse topological order of
+$B_q(k)-F$ places all non-feedback arcs in the descending direction.
+
+Choosing $t$ to minimize the total number $\sum_u h_t(u)$ of ascending
+arcs is the classical unavoidable-set problem, whose minimum is
+$N_q(k)$. We ask whether one ordering can do much more by keeping the
+ascending out-degrees balanced across all vertices. Such an order would
+minimize not just their sum, but also $\sum_u h_t(u)^2$, the sum of the
+$m$ largest entries for every $m$, and every tail excess
+$\sum_u(h_t(u)-b)_+$ (where $(x)_+=\max(0,x)$). To state this precisely,
+let $h_t^{\downarrow}$ be the vector $(h_t(u))_{u\in\Sigma^{k-1}}$
+sorted in nonincreasing order. A nonnegative vector $x\in\mathbb{R}^N$
+is \emph{weakly submajorized} by $y\in\mathbb{R}^N$, written
+$x\prec_w y$, if
+$\sum_{i=1}^m x_i^{\downarrow}\le\sum_{i=1}^m y_i^{\downarrow}$ for all
+$1\le m\le N$ \cite{MarshallOlkinArnold2011}. Likewise, a function
+$\Phi:\mathbb{R}_{\ge0}^N\to\mathbb{R}$ is \emph{Schur-convex} if it
+preserves the majorization order ($\sum_i x_i=\sum_i y_i$ and
+$x\prec_w y$ imply $\Phi(x)\le\Phi(y)$).
+
+\begin{theorem}\label{thm:orders}
+Let $q,k\ge2$. For every integer $0\le b\le q$ and every total order $t$
+of $\Sigma^{k-1}$,
+\[
+ \sum_{u\in\Sigma^{k-1}}(h_t(u)-b)_+\ge N_{q-b}(k).
+\]
+There exists a single total order $t^*$ attaining equality for all $b$
+simultaneously. In fact, for any linear order on $\Sigma$, there exists
+a minimum unavoidable set $D\subseteq\Sigma^k$ whose representative of
+each necklace ends in its largest letter. Any reverse topological order
+$t^*$ of the acyclic digraph $B_q(k)-D$ then attains equality for every
+$b$. Equivalently, $h_{t^*}^{\downarrow}$ is the unique least element in
+the weak submajorization order among all total orders of $B_q(k)$, and
+$t^*$ simultaneously minimizes $\Phi(h_t)$ for every symmetric,
+coordinatewise nondecreasing, Schur-convex function
+$\Phi:\mathbb{R}_{\ge0}^{q^{k-1}}\to\mathbb{R}$.
+\end{theorem}
+
+The lower bound is a five-line corollary of Theorem~\ref{thm:feedback}.
+The upper bound adapts the main Lyndon division (principal-part
+construction) of Champarnaud, Hansel and Perrin
+\cite{ChamparnaudHanselPerrin2004} to blocks ending in the largest
+letter. In Section~\ref{sec:orders}, we also extend
+Theorem~\ref{thm:orders} to weighted appended letters
+(Corollary~\ref{cor:majorization}). For all $q>d\ge1$ and $k\ge2$, we
+also use $t^*$ to build strongly connected, loopless, $d$-out-regular
+subgraphs $H\subseteq B_q(k)$ with $\fas(H)=N_d(k)$ containing no copy
+of $B_d(k)$ (Corollary~\ref{cor:loopless-extremal}).
+
+\subsection{Alternating word games}
+
+Consider a two-player game in which players $\mathrm{A}$ and
+$\mathrm{B}$ take turns appending single letters from $\Sigma$ to a
+shared word, initially empty. Fix a set $\mathcal{F}\subseteq\Sigma^n$
+of target words of length $n$. Player $\mathrm{A}$ wins if the shared
+word ever contains a factor in $\mathcal{F}$, after a move by either
+player; player $\mathrm{B}$ wins by avoiding $\mathcal{F}$ indefinitely.
+Let $m_q(n)$ be the minimum size of a set $\mathcal{F}\subseteq\Sigma^n$
+for which $\mathrm{A}$ can force a win from either choice of starter.
+Lemma~\ref{lem:survival} shows that winning from one starter and winning
+from both are equivalent; this equivalence also follows from the
+shift-invariance of winning turn orders proved by Salo and T{\"o}rm{\"a}
+\cite[Proposition~3.4]{SaloTorma2014}.
+
+Related two-player word games appear across combinatorics on words. Salo
+and T{\"o}rm{\"a} study which turn orders win for a fixed subshift
+\cite{SaloTorma2014}, and Rosenfeld analyzes alternating games for
+avoiding repetitions \cite{Rosenfeld2024}. Amram, Rubin, Svoray and
+Weiss connect two-player games to de Bruijn shift rules
+\cite{AmramRubinSvorayWeiss2025}. Here we fix strictly alternating play
+and ask for the smallest winning set $\mathcal{F}\subseteq\Sigma^n$.
+
+Because players alternate moves, a length-$2k$ target fixes $k$ of
+$\mathrm{B}$'s letters in either parity alignment. By contrast, a
+length-$(2k+1)$ target fixes $k$ of $\mathrm{B}$'s letters when
+$\mathrm{A}$ starts the window and $k+1$ when $\mathrm{B}$ starts it.
+For example, at length~$3$ the $\mathrm{B}\text{--}\mathrm{A}\text{--}\mathrm{B}$
+alignment fixes both outside letters. Fixing $\mathrm{A}$'s moves to a
+single constant letter and using the $\mathrm{A}$-started alignment
+already gives $m_q(2k+1)\le N_q(k)$, and an involution pairing trims
+$\lfloor q/2\rfloor$ constant words at even lengths.
+
+Conversely, suppose
+$\mathrm{B}$ had to announce its entire infinite stream before play
+began. Then $\lceil N_q(k)/2\rceil$ targets would suffice at length $2k$
+(by pairing two length-$k$ words into each target), and
+$\lceil qN_q(k)/(q+1)\rceil$ targets would suffice at length $2k+1$
+(Remark~\ref{rem:disclosed-odd}). In the even-length regime $k=o(q)$,
+our third main theorem proves $m_q(2k)/N_q(k)\to 1$, strictly separating
+online play from the offline benchmark~$1/2$. For odd lengths, it
+determines the large-alphabet asymptotic $m_q(2k+1)/N_q(k)\to 1$ for
+arbitrary $k(q)\ge2$, while at fixed $q$ and large $k$ its lower bound
+matches the offline leading ratio $q/(q+1)$.
+
+Define integers $A_d(k)$ for $k\ge2$ recursively by
+\begin{equation}\label{eq:A-recurrence}
+ A_0(k)=0,\qquad
+ A_d(k)=\left\lceil\frac{N_d(k)+A_{d-1}(k)}{2}\right\rceil
+ \qquad(d\ge1).
+\end{equation}
+
+\begin{theorem}\label{thm:game}
+For all integers $q,k\ge2$,
+\begin{align}
+ \sum_{j=0}^{q-1}\frac{N_{q-j}(k)}{2^{j+1}}
+ &\le A_q(k)\le m_q(2k)\le N_q(k)-\lfloor q/2\rfloor,\label{eq:game-even}\\
+ \max\!\left\{A_q(k),\
+ \left\lceil\frac{N_q(k+1)+\lceil N_{q-1}(k+1)/q\rceil}{q+1}\right\rceil\right\}
+ &\le m_q(2k+1)\le N_q(k).\label{eq:game-odd}
+\end{align}
+Consequently:
+\begin{enumerate}
+ \item If $q\to\infty$ with $k/q\to\gamma<\infty$, then
+ \[
+  \liminf\frac{m_q(2k)}{N_q(k)}\ge\frac{1}{2-e^{-\gamma}},
+ \]
+ and in particular $m_q(2k)/N_q(k)\to 1$ whenever $k=o(q)$.
+ \item As $q\to\infty$, $m_q(2k+1)/N_q(k)\to 1$ for every sequence
+ $k=k(q)\ge2$.
+\end{enumerate}
+\end{theorem}
+
+The proof first reduces winning sets to a two-step arc-deletion process
+on $B_q(n-1)$ (Lemma~\ref{lem:deletion}). At even lengths, we
+iteratively remove arcs forced to cover both an $\mathrm{A}$-move and a
+$\mathrm{B}$-reply. This leaves subgraphs of $B_q(k)$ with minimum
+out-degrees $q, q-1, \ldots, 1$, and applying Theorem~\ref{thm:feedback}
+at each stage produces the recurrence $A_q(k)$ (compared with the
+single-stage bound from Theorem~\ref{thm:orders} in
+Remark~\ref{rem:psi-compare}). At odd lengths, stripping fully
+loaded arcs and applying Lemma~\ref{lem:span}'s tensor spanning property
+adds $\lceil N_{q-1}(k+1)/q\rceil$ to the numerator above the offline
+benchmark \mbox{$\lceil N_q(k+1)/(q+1)\rceil$}. Combining the leading
+odd-length bound for growing $k$ with the even-length bound for bounded
+$k$ yields part~(2).
+
+\medskip
+\noindent\textbf{Organization.} Sections~\ref{sec:feedback},
+\ref{sec:orders}, and~\ref{sec:game} prove Theorems~\ref{thm:feedback},
+\ref{thm:orders}, and~\ref{thm:game} together with their extensions and
+examples. Section~\ref{sec:open} records three remaining open problems
+on the alternating word game.
+
+\section{Sharp feedback bounds via cyclic tensors}\label{sec:feedback}
+
+Let $V=\mathbb{Q}^d$ and assign to each letter $a\in\Sigma$ the
+Vandermonde vector $v_a=(1,s_a,\ldots,s_a^{d-1})\in V$, where
+$(s_a)_{a\in\Sigma}$ are distinct rationals, so that any $d$ of the
+vectors $v_a$ form a basis of $V$. Let $\rho$ be the cyclic shift
+$z_1\otimes\cdots\otimes z_k\mapsto z_2\otimes\cdots\otimes z_k\otimes
+z_1$ on $V^{\otimes k}$, and form the cyclic quotient (coinvariant
+space)
+\[
+ U=V^{\otimes k}/\langle z-\rho z : z\in V^{\otimes k}\rangle .
+\]
+Because $\rho$ permutes the elementary tensors formed from a fixed basis
+of $V$, the quotient $U$ has one basis vector per cyclic rotation class
+of length-$k$ sequences over $\{1,\ldots,d\}$, whence
+$\dim U=N_d(k)$. For a word $x=x_1\cdots x_k\in\Sigma^k$, write $[x]$
+for the class of $v_{x_1}\otimes\cdots\otimes v_{x_k}$ in $U$.
+
+\begin{lemma}\label{lem:span}
+Let $q,k\ge2$ and $1\le d\le q$. If $H$ is a nonempty subgraph of
+$B_q(k)$ with minimum out-degree at least $d$ and $F$ is a feedback arc
+set of $H$, then $\{[e] : e\in F\}$ spans $U$.
+\end{lemma}
+
+\begin{proof}
+Let $L\subseteq U$ be the linear span of $\{[e] : e\in F\}$. Since $H-F$
+is acyclic, fix a reverse topological order of $V(H)$ in which every arc
+of $H-F$ points to a strictly earlier vertex. We show by induction along
+this order that $[ua]\in L$ for every $u\in V(H)$ and every $a\in\Sigma$.
+Consider an outgoing arc $u\to v$ of $H$, whose label is $ua=u_1v$
+(with $u_1$ the first letter of $u$). If this arc lies in $F$, then
+$[ua]\in L$ by definition; otherwise $v$ precedes $u$, so
+$[ua]=[vu_1]\in L$ by the induction hypothesis and cyclic invariance in
+$U$. Because $u$ has at least $d$ outgoing arcs in $H$, the
+corresponding vectors $v_a$ span $V$, and multilinearity in the last
+tensor factor yields $[ua]\in L$ for every $a\in\Sigma$.
+
+To show that $L=U$, retain exactly $d$ outgoing arcs at each vertex of
+$H$. We claim by induction on $j\ge1$ that for every $u_0\in V(H)$, the
+tensors $v_{a_1}\otimes\cdots\otimes v_{a_j}$ associated with the $d^j$
+retained length-$j$ walks starting at $u_0$ (where $a_i$ is the letter
+appended at step $i$) form a basis of $V^{\otimes j}$. For $j=1$ the $d$
+first-step vectors form a basis of $V$. For $j\ge2$, after each first
+step $a_1$ to a neighbor $u_1$, the induction hypothesis gives a basis
+of $V^{\otimes(j-1)}$ from the length-$(j-1)$ walks starting at $u_1$;
+although this basis depends on $a_1$, tensoring each with its
+corresponding basis vector $v_{a_1}\in V$ still yields a basis of
+$V\otimes V^{\otimes(j-1)}=V^{\otimes j}$. Fixing any $u_0\in V(H)$ and
+taking $j=k$, every length-$k$ walk $u_0\to\cdots\to u_{k-1}\to u_k$
+ends at an arc with tail $u_{k-1}=a_1\cdots a_{k-1}\in V(H)$ and label
+$a_1\cdots a_k$, so the preceding paragraph places every class
+$[a_1\cdots a_k]$ in $L$. Thus $L=U$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:feedback}]
+For any feedback arc set $F$ of $H$, Lemma~\ref{lem:span} gives
+$|F|\ge\dim U=N_d(k)$.
+
+For the feedback vertex bound, assign to each vertex
+$u=u_1\cdots u_{k-1}\in\Sigma^{k-1}$ its cyclic tensor class $[u]$ in
+the $(k-1)$-fold cyclic quotient
+$U'=V^{\otimes(k-1)}/\langle z-\rho' z\rangle$, which has dimension
+$N_d(k-1)$ (where $U'=V$ of dimension $d=N_d(1)$ when $k=2$). Let $S$
+be a feedback vertex set of $H$, let $L'\subseteq U'$ be the span of
+$\{[u] : u\in S\}$, and fix a reverse topological order of $H-S$. For
+each $u=u_1\cdots u_{k-1}\in V(H)\setminus S$, its at least $d$ outgoing
+neighbors in $H$ have the form $u_2\cdots u_{k-1}a$ as $a$ ranges over a
+set $A(u)$ of size at least $d$. Each neighbor either lies in $S$ or
+precedes $u$ in $H-S$ (since $u\notin S$ has no loop in $H$), so its
+class $[u_2\cdots u_{k-1}a]$ lies in $L'$. Because $\{v_a : a\in A(u)\}$
+spans $V$, expressing $v_{u_1}$ as a linear combination of
+$\{v_a : a\in A(u)\}$ and using cyclic invariance yields
+$[u]=[u_2\cdots u_{k-1}u_1]\in L'$. Hence $[u]\in L'$ for every
+$u\in V(H)$. Retaining $d$ outgoing arcs per vertex and applying the
+$(k-1)$-step walk-basis claim from the proof of Lemma~\ref{lem:span}
+shows that $\{[u] : u\in V(H)\}$ spans $U'$, so
+$|S|\ge\dim U'=N_d(k-1)$.
+
+On a full $d$-letter subalphabet $B_d(k)$, equality in $\fas$ holds by
+the minimum unavoidable-set theorem
+\cite{Mykkeltveit1972,ChamparnaudHanselPerrin2004} for $d\ge2$ and by
+the single loop for $d=1$; equality in $\fvs$ holds by removing the
+vertices of a minimum unavoidable $(k-1)$-word set (or all $d$ vertices
+when $k=2$).
+\end{proof}
+
+Reversing all words gives the same bounds under minimum in-degree at
+least $d$. The cyclic-tensor argument also accommodates phase-constrained
+subgraphs whose minimum out-degree varies periodically along walks. For the full $d$-letter de Bruijn digraph, its tensor product with a
+directed $p$-cycle is the \emph{astute graph} $G_{k-1,p}$ of
+{\'A}lvarez, Becher, Mereb, Pajor and Soto
+\cite[Definition~1]{AlvarezBecherMerebPajorSoto2024}; passing to its
+line digraph $G_{k,p}$, their feedback-vertex bound gives the exact
+minimum feedback arc set size $N_{d^p}(k/p)$ for $p\mid k$ on that full
+graph \cite[Lemma~4 and Corollary~1]{AlvarezBecherMerebPajorSoto2024}.
+Theorem~\ref{thm:cyclic-phases} extends this lower bound from the full
+graph to arbitrary nonempty phase-labeled subgraphs $H\subseteq B_q(k)$
+under only periodic minimum-out-degree hypotheses
+$1\le d_0,\ldots,d_{p-1}\le q$.
+
+\begin{theorem}\label{thm:cyclic-phases}
+Let $q,k\ge2$, $p\ge1$ with $p\mid k$, and $1\le d_0,\ldots,d_{p-1}\le q$.
+Suppose $H\subseteq B_q(k)$ is nonempty, each vertex $u\in V(H)$ carries
+a phase $\psi(u)\in\mathbb{Z}/p\mathbb{Z}$ such that every arc $u\to v$
+of $H$ satisfies $\psi(v)=\psi(u)+1$, and every vertex of phase $i$ has
+at least $d_i$ outgoing arcs in $H$. Setting
+$\Delta=\prod_{i=0}^{p-1}d_i$, we have
+\[
+ \fas(H)\ge N_\Delta(k/p).
+\]
+This bound is sharp for every tuple $(d_0,\ldots,d_{p-1})$ whenever
+$q\ge\sum_{i=0}^{p-1}d_i$.
+\end{theorem}
+
+\begin{proof}
+For each $i\in\mathbb{Z}/p\mathbb{Z}$, set $V_i=\mathbb{Q}^{d_i}$ with a
+Vandermonde letter assignment $a\mapsto v_a^{(i)}\in V_i$ whose subsets
+of size $d_i$ are bases of $V_i$. Assign an arc with tail phase $i$ and
+label $a_1\cdots a_k$ its tensor representative in
+\[
+ W_i=V_{i-k+1}\otimes V_{i-k+2}\otimes\cdots\otimes V_i,
+\]
+using assignment $v_{a_r}^{(i-k+r)}$ in factor $r$. On
+$\bigoplus_{i\in\mathbb{Z}/p\mathbb{Z}}W_i$, form the quotient $U_p$
+identifying each tensor in $W_i$ with its left cyclic rotation in
+$W_{i+1}$; this is well-defined because $i-k+1\equiv i+1\pmod{p}$. Every
+rotation orbit of elementary basis tensors meets $W_0$, where the
+remaining identification is rotation by $p$ positions. Grouping
+consecutive blocks of $p$ factors into superletters from a basis of size
+$\Delta$ gives $\dim U_p=N_\Delta(k/p)$.
+
+Let $F$ be a feedback arc set of $H$ and $L\subseteq U_p$ the span of
+the classes of $F$ in $U_p$. Inducting along a reverse topological order
+of $H-F$ exactly as in Lemma~\ref{lem:span}, every class $[ua]\in U_p$
+(represented in $W_i$) for a phase-$i$ vertex $u\in V(H)$ and any
+$a\in\Sigma$ lies in $L$: arcs in $H-F$ rotate into earlier vertices of
+phase $i+1$, and the at least $d_i$ available outgoing letters at $u$
+span $V_i$. Next, trim $H$ to exactly $d_i$ outgoing arcs at each
+phase-$i$ vertex. Because $H$ is nonempty and finite with positive
+minimum out-degree, it contains a directed cycle, which visits every
+phase in $\mathbb{Z}/p\mathbb{Z}$. For any target phase $i$, start at a
+vertex $u_0\in V(H)$ of phase $i-k+1$. By induction on $j=1,\ldots,k$,
+the tensors of the retained length-$j$ walks starting at $u_0$ form a
+basis of $V_{i-k+1}\otimes\cdots\otimes V_{i-k+j}$. At $j=k$, the final
+arc of each walk has tail phase $i$ and carries its full $k$-letter
+label, so $L$ contains the image of every $W_i$ in $U_p$. Thus $L=U_p$
+and $|F|\ge\dim U_p=N_\Delta(k/p)$.
+
+For sharpness, partition $\sum_{i=0}^{p-1}d_i$ letters into disjoint
+alphabets $\Sigma_0,\ldots,\Sigma_{p-1}$ of sizes $d_0,\ldots,d_{p-1}$,
+and let $H$ be the subgraph of $B_q(k)$ whose vertices are all locally
+admissible $(k-1)$-words under cyclic transitions
+$\Sigma_i\to\Sigma_{i+1}$ (with phase $i$ assigned to each vertex whose
+next admissible letter lies in $\Sigma_i$) and whose arcs are all
+transitions appending a letter of $\Sigma_i$ to a phase-$i$ vertex (so
+$H\cong G_{k-1,p}$ when every $d_i=d$). Grouping blocks of $p$ consecutive symbols starting in
+$\Sigma_0$ produces a full shift over $\Delta$ superletters; lifting a
+minimum unavoidable $(k/p)$-word set in that shift at this fixed phase
+alignment yields $N_\Delta(k/p)$ length-$k$ words hitting every cycle of
+$H$.
+\end{proof}
+
+When $p\nmid k$, let $F$ be any feedback arc set of $H$, trim $H$ to
+exactly $d_i$ outgoing arcs at each phase-$i$ vertex (which can only
+reduce the intersection with $F$), and put $k'=p\lceil k/p\rceil$. Form
+the subgraph $H_{k'}\subseteq B_q(k')$ whose arcs are the length-$k'$
+labels of $(k'-k+1)$-arc walks in the trimmed subgraph of $H$ (and whose
+vertices are their endpoints in $\Sigma^{k'-1}$), assigning each
+$(k'-1)$-block the phase of its final $(k-1)$-block. Marking all arcs of
+$H_{k'}$ whose length-$k$ prefix lies in $F$ yields a feedback arc set
+of $H_{k'}$, because taking length-$k$ prefixes projects any directed
+cycle of $H_{k'}$ to a closed walk in the trimmed subgraph of $H$, which
+must contain an arc of $F$. Each retained arc of $F$ of tail phase $i$
+(forming a subset $F_i$) extends to exactly
+$\prod_{s=1}^{k'-k}d_{i+s}$ marked arcs of $H_{k'}$, so
+Theorem~\ref{thm:cyclic-phases} at length $k'$ gives
+$\sum_i |F_i|\prod_{s=1}^{k'-k}d_{i+s}\ge N_\Delta(k'/p)$. In
+particular, if $d_i=d$ is constant, then
+$\fas(H)\ge d^{k-k'}N_{d^p}(k'/p)\ge d^k/\lceil k/p\rceil$, capturing
+the period factor $p$ directly without a mixing estimate. Finally,
+naming the arcs of an arbitrary finite digraph (or multigraph) $G$ by
+distinct symbols (padding the alphabet to size~$2$ when $|E(G)|\le 1$)
+embeds every subgraph of the iterated line digraph $L^{k-1}(G)$ into
+$B_{\max(2,|E(G)|)}(k)$, so Theorems~\ref{thm:feedback}
+and~\ref{thm:cyclic-phases} apply verbatim there.
+
+\section{One order minimizing all out-degree excesses}\label{sec:orders}
+
+We now prove Theorem~\ref{thm:orders} and derive its majorization and
+extremal-subgraph consequences.
+
+\begin{proof}[Proof of the lower bound in Theorem~\ref{thm:orders}]
+The endpoint $b=q$ is immediate since both sides vanish. For
+$0\le b<q$, retain $q-b$ outgoing arcs at each vertex $u$, choosing
+descending arcs first. Precisely $(h_t(u)-b)_+$ of the retained arcs out
+of $u$ are ascending, and removing all retained ascending arcs leaves
+only strictly descending arcs, hence an acyclic graph. Since the
+retained subgraph has minimum out-degree $q-b$,
+Theorem~\ref{thm:feedback} yields $\sum_u (h_t(u)-b)_+\ge N_{q-b}(k)$.
+\end{proof}
+
+\subsection{Choosing the necklace representatives}
+
+To match all lower bounds simultaneously, we construct a minimum
+unavoidable set $D\subseteq\Sigma^k$ whose representative of every
+necklace ends in its largest letter. Fix a linear order on $\Sigma$, let
+$z$ be its largest letter, and set $A=\Sigma\setminus\{z\}$. Call a word
+in $A^*z$ a \emph{$z$-block}, and define its \emph{weight} $|\tau|_*$ to
+be its length in letters. Order $z$-blocks by decreasing weight so that
+longer $z$-blocks are smaller ($|\tau|_* > |\tau'|_* \implies \tau <
+\tau'$), breaking ties lexicographically on letters. For a sequence $w$
+of $z$-blocks, write $|w|_*$ for its total weight (total length in
+letters), and order sequences of $z$-blocks lexicographically, with a
+proper prefix smaller than its extension.
+
+A \emph{Lyndon word} (over an ordered alphabet of $z$-blocks) is a
+primitive word that is strictly smallest among its cyclic rotations. We
+recall two standard properties of Lyndon words
+\cite[Props.~1 and~4]{ChamparnaudHanselPerrin2004} together with brief
+self-contained proofs (valid here because each comparison below involves
+only finitely many $z$-blocks).
+
+First, if $\ell$ is Lyndon, then $\ell^\omega$ is strictly smaller than
+each of its nontrivial shifts modulo $|\ell|$. If a nonempty proper
+suffix $s$ of $\ell$ were also a prefix, canceling $s$ from the
+comparison of $\ell^\omega$ against its shift starting at $s$ would
+yield a shift smaller than $\ell^\omega$. Hence $\ell$ is unbordered and
+strictly smaller than every nonempty proper suffix at a mismatch.
+Conversely, if a word is strictly smaller than every nonempty proper
+suffix, each comparison hits a mismatch before the suffix ends, so every
+nontrivial cyclic rotation is strictly larger and the word is Lyndon.
+
+Second, for any nonempty prefix $v$ of a Lyndon word $\ell$, let $p_0$
+be the shortest period of $v$ (in $z$-blocks) and $\ell_0$ its first
+$p_0$ $z$-blocks. For each $0<r<p_0$, comparing $v$ with its shift by
+$r$ hits a mismatch within their overlap (since $r$ is not a period),
+and its direction is inherited from $\ell$. Because $v$ is a prefix of
+$\ell_0^\omega$, this makes $\ell_0^\omega$ strictly smaller than all
+its nontrivial shifts modulo $p_0$, so $\ell_0$ is Lyndon and
+$v=\ell_0^i p$ for some $i\ge1$ and a proper prefix $p$ of $\ell_0$.
+
+Cutting a circular length-$k$ word containing $z$ immediately after each
+occurrence of $z$ gives a bijection between necklaces containing $z$ and
+circular $z$-block sequences of total weight $k$. Let $m$ be the
+lexicographically least $z$-block rotation in such a class. Because $m$
+is a power of a Lyndon $z$-block word, there exists a shortest (by
+number of $z$-blocks) nonempty Lyndon prefix $\ell_0$ of $m$ such that
+$\ell_0^j$ is a prefix of $m$, where $j=\lfloor k/|\ell_0|_*\rfloor$.
+Writing $m=\ell_0^j u$, we select the length-$k$ letter word represented
+by $u\ell_0^j$. This adapts the main Lyndon division (principal-part
+construction) of Champarnaud, Hansel and Perrin to letter weights
+\cite[Props.~7--9 and Thm.~2]{ChamparnaudHanselPerrin2004}. Applying
+this rule to every necklace containing $z$ and recursing on $A$ for the
+remaining necklaces (selecting the unique word on a one-letter alphabet)
+produces a set $D\subseteq\Sigma^k$ containing one word from each
+necklace, every one ending in its largest letter.
+
+\begin{example}\label{ex:b23}
+On $\Sigma=\{0<1\}$ at $k=3$, the necklace of $011$ splits into the
+$1$-blocks $01$ (weight $2$) and $1$ (weight $1$), ordered $01<1$. Its
+least block rotation is $m=(01)(1)$, with shortest eligible Lyndon
+prefix $\ell_0=(01)$, $j=\lfloor 3/2\rfloor=1$, and remainder $u=(1)$,
+so the rule selects $u\ell_0=101$. Across all four binary length-$3$
+necklaces the rule selects $D=\{000,001,101,111\}$. Removing $D$ from
+$B_2(3)$ leaves the four arcs $01\to 10$, $01\to 11$, $10\to 00$, and
+$11\to 10$, which admit the reverse topological order
+$t^*: 00 < 10 < 11 < 01$ with ascending out-degrees
+$(h_{t^*}(u))=(2,1,1,0)$ and excess sums $4,1,0$ matching
+$N_2(3),N_1(3),N_0(3)$ (Figure~\ref{fig:b23}).
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  >=Latex,
+  vtx/.style={circle,draw=black,thick,minimum size=22pt,inner sep=1pt,font=\small},
+  desc/.style={->,thick,black},
+  asc/.style={->,thick,dashed,black!70},
+  elbl/.style={font=\scriptsize,inner sep=1.5pt,fill=white}
+]
+  \node[vtx] (v00) at (0,0) {$00$};
+  \node[vtx] (v10) at (3.4,0) {$10$};
+  \node[vtx] (v11) at (6.8,0) {$11$};
+  \node[vtx] (v01) at (10.2,0) {$01$};
+
+  % Ascending out-degrees directly below nodes
+  \node[font=\footnotesize] at (0,-0.66) {$h_{t^*}=2$};
+  \node[font=\footnotesize] at (3.08,-0.66) {$h_{t^*}=1$};
+  \node[font=\footnotesize] at (6.8,-0.66) {$h_{t^*}=1$};
+  \node[font=\footnotesize] at (10.2,-0.66) {$h_{t^*}=0$};
+
+  % Descending arcs (solid, pointing left)
+  \draw[desc] (v10) -- node[elbl,below=2pt] {$100$} (v00);
+  \draw[desc] (v11) -- node[elbl,below=2pt] {$110$} (v10);
+  \draw[desc] (v01) -- node[elbl,below=2pt] {$011$} (v11);
+  \draw[desc] (v01.-140) .. controls (8.5,-1.65) and (5.3,-1.65) ..
+    node[elbl,below=1pt] {$010$} (v10.-25);
+
+  % Ascending arcs (dashed, loops and pointing right)
+  \draw[asc] (v00) to[out=125,in=65,looseness=5.5] node[elbl,above=1pt] {$000$} (v00);
+  \draw[asc] (v11) to[out=125,in=65,looseness=5.5] node[elbl,above=1pt] {$111$} (v11);
+  \draw[asc] (v10.35) .. controls (5.0,2.15) and (8.4,2.05) ..
+    node[elbl,pos=0.33,above=1pt] {$101$} (v01.152);
+  \draw[asc] (v00.25) .. controls (2.8,3.45) and (8.2,3.45) ..
+    node[elbl,pos=0.50,above=1pt] {$001$} (v01.108);
+
+  % Legend
+  \draw[desc] (-0.5,-2.35) -- (0.4,-2.35);
+  \node[right,font=\footnotesize] at (0.5,-2.35) {descending arcs ($B_2(3)-D$, acyclic)};
+  \draw[asc] (6.7,-2.35) -- (7.6,-2.35);
+  \node[right,font=\footnotesize] at (7.7,-2.35) {ascending arcs ($D$, feedback set)};
+\end{tikzpicture}
+\caption{The simultaneous optimal order $00<10<11<01$ of $B_2(3)$ in
+Example~\ref{ex:b23}. Removing the four dashed ascending arcs
+$D=\{000,001,101,111\}$ leaves only solid left-pointing arcs. In the
+original digraph, the ascending out-degree profile of this order is
+$(2,1,1,0)$.}
+\label{fig:b23}
+\end{figure}
+
+\begin{lemma}\label{lem:unavoidable}
+The selected set $D$ is unavoidable.
+\end{lemma}
+
+\begin{proof}
+Because any directed cycle in $B_q(k)-D$ generates a periodic two-sided
+word avoiding $D$, it suffices to show that $D$ meets every periodic
+two-sided word. Sequences containing no $z$ are covered by induction on
+$|\Sigma|$. Otherwise, split the periodic sequence into $z$-blocks. If
+some $z$-block has weight at least $k$, its last $k$ letters form a word
+in $A^{k-1}z$ with a single $z$ at the end, which is the selected
+representative of its one-block necklace. We may therefore assume that
+every $z$-block has weight strictly less than $k$, and choose the phase
+so that the periodic block sequence is $\ell^\omega$ for a Lyndon
+$z$-block word $\ell$.
+
+We first verify that $\ell$ has a Lyndon prefix $\ell_0$ such that
+$\ell_0^j$ is a prefix of $\ell^\omega$, where
+$j=\lfloor k/|\ell_0|_*\rfloor\ge1$. If $|\ell|_*\le k$, then
+$\ell_0=\ell$ works. Otherwise, let $v$ be the longest $z$-block prefix
+of $\ell$ of weight at most $k$; since every $z$-block has weight less
+than $k$, $v$ is nonempty and proper. By the Lyndon prefix property,
+write $v=\ell_0^i p$, where $\ell_0$ is Lyndon, $i\ge1$, and $p$ is a
+proper prefix of $\ell_0$. Let $c$ be the next $z$-block of $\ell_0$
+after $p$, and let $c'$ be the next $z$-block of $\ell$ after $v$.
+Comparing $\ell=pc\cdots$ with its proper suffix starting at $pc'$ gives
+$c\le c'$, and therefore $|c'|_*\le|c|_*$ by the block order.
+Consequently,
+\[
+ i|\ell_0|_*\le |v|_*\le k
+ < |v|_*+|c'|_*\le i|\ell_0|_*+|p|_*+|c|_*
+ \le (i+1)|\ell_0|_*,
+\]
+which forces $j=i$, so $\ell_0^j$ is indeed a prefix of $\ell$.
+
+Now choose $\ell_0$ to be the shortest (by number of $z$-blocks) such
+Lyndon prefix of $\ell$, and put $r=k-j|\ell_0|_*$. If $r=0$, then
+$\ell_0^j$ is the least rotation of its $z$-block necklace, and any
+shorter Lyndon prefix qualifying for $\ell_0^j$ would already qualify
+for $\ell^\omega$; thus $\ell_0^j\in D$, which occurs in $\ell^\omega$.
+Suppose instead that $0<r<|\ell_0|_*\le|\ell|_*$, and read the last $r$
+letters of $\ell$ as a $z$-block sequence $s$ (if the cut falls inside a
+$z$-block, the first block of $s$ is simply the shortened suffix ending
+at $z$). We claim that every nonempty $z$-block suffix $s'$ of $s$
+exceeds $\ell$ lexicographically at a mismatch within $\ell_0$. If $s'$
+begins at an original $z$-block boundary of $\ell$, then $s'$ is a
+proper suffix of the Lyndon word $\ell$ and hence $s'>\ell$; if instead
+$s'=s$ begins with a shortened block, that first block has weight
+strictly smaller than the first block of $\ell$ (which has maximum
+weight among all blocks in $\ell$), so again $s'>\ell$. Because
+$|s'|_*\le r<|\ell_0|_*$, neither can $s'$ be a proper prefix of $\ell$
+(which would force $s'<\ell$) nor can $\ell_0$ be a prefix of $s'$, so
+the comparison is decided at a mismatch within $\ell_0$.
+
+It follows that the $z$-block word $\ell_0^j s$ is Lyndon: any proper
+suffix beginning in $s$ exceeds $\ell_0^j s$ by the preceding claim, any
+suffix beginning at a later copy of $\ell_0$ reduces to the same
+comparison after canceling complete copies of $\ell_0$, and any suffix
+beginning strictly inside a copy of $\ell_0$ starts with a proper suffix
+of $\ell_0$, which exceeds $\ell_0$ at a mismatch by the Lyndon
+property. Moreover, $\ell_0$ is the shortest eligible Lyndon prefix of
+$\ell_0^j s$: if a shorter Lyndon prefix $\ell_1$ qualified and its
+required power lay inside $\ell_0^j$, then $\ell_1$ would already
+qualify in $\ell^\omega$, whereas otherwise $\ell_0$ would be a prefix
+of $\ell_1^\omega$ longer than $\ell_1$ and hence would have a nonempty
+proper border, contradicting that $\ell_0$ is Lyndon. Therefore
+$s\ell_0^j$ is selected in $D$, and it occurs in the expanded letter
+stream of $\ell^\omega$ straddling consecutive copies of $\ell$.
+\end{proof}
+
+\subsection{Attainment, weak submajorization, and loopless extremizers}
+
+\begin{proof}[Proof of attainment and majorization in Theorem~\ref{thm:orders}]
+Let $D\subseteq\Sigma^k$ be any minimum unavoidable set whose
+representative of each necklace ends in its largest letter (such a set
+exists by Lemma~\ref{lem:unavoidable}), and take any reverse topological
+order $t^*$ of the acyclic digraph $B_q(k)-D$. Every arc outside $D$ is
+strictly descending, so all ascending arcs belong to $D$; since the
+ascending arcs form a feedback arc set of $B_q(k)$ and $|D|=N_q(k)$, the
+ascending arcs are precisely $D$. The endpoints $b=0$ and $b=q$
+therefore give $|D|=N_q(k)$ and $0=N_0(k)$, respectively.
+
+For $0<b<q$, let $\Sigma_b$ consist of the $q-b$ smallest letters of
+$\Sigma$. If a vertex $u$ lies outside $\Sigma_b^{k-1}$, then $u$
+already contains a letter strictly larger than every element of
+$\Sigma_b$, so appending any $a\in\Sigma_b$ yields a word not ending in
+its maximum letter, hence outside $D$ and descending; thus
+$h_{t^*}(u)\le b$ and $(h_{t^*}(u)-b)_+=0$. Conversely, if
+$u\in\Sigma_b^{k-1}$, then appending any of the $b$ letters
+$c\in\Sigma\setminus\Sigma_b$ produces a word whose unique maximum
+letter is its final symbol $c$, which is the sole rotation of its
+necklace ending in its maximum and therefore lies in $D$. Hence
+$(h_{t^*}(u)-b)_+$ counts precisely the arcs of $D$ out of $u$ whose
+final letter lies in $\Sigma_b$. Summing over $u\in\Sigma_b^{k-1}$
+counts $|D\cap\Sigma_b^k|=N_{q-b}(k)$.
+
+To deduce weak submajorization, put $N=q^{k-1}$,
+$x=h_{t^*}^{\downarrow}$, and $y=h_t^{\downarrow}$ for an arbitrary
+total order $t$, and write $S_m(y)=\sum_{i=1}^m y_i$. For every
+nonincreasing integer vector $y\in\{0,\ldots,q\}^N$ and every
+$1\le m\le N$,
+\begin{equation}\label{eq:partial-sum-dual}
+ S_m(y)=\min_{b\in\{0,\ldots,q\}}
+ \left\{mb+\sum_{i=1}^N(y_i-b)_+\right\},
+\end{equation}
+because every right-hand expression dominates the sum of the $m$ largest
+entries and $b=y_m$ attains equality. Simultaneous minimization of every
+excess sum therefore gives
+\[
+ S_m(x)=\min_{b\in\{0,\ldots,q\}}\bigl\{mb+N_{q-b}(k)\bigr\}\le S_m(y)
+\]
+for all $1\le m\le N$, meaning $x\prec_w y$. Since partial sums
+determine a nonincreasing vector uniquely, $x$ is the unique least
+sorted profile.
+
+Finally, let $\Phi:\mathbb{R}_{\ge0}^N\to\mathbb{R}$ be symmetric,
+coordinatewise nondecreasing, and Schur-convex. Put
+$s=\sum_{i=1}^N x_i\le\sum_{i=1}^N y_i$. Truncate the nonincreasing
+vector $y$ after its cumulative sum reaches $s$, reducing the last
+retained entry if necessary and setting all later entries to~$0$. The
+resulting vector $z\in\mathbb{R}_{\ge0}^N$ satisfies $z\le y$
+coordinatewise, $\sum_{i=1}^N z_i=s$, and
+$S_m(z)=\min\{s,S_m(y)\}\ge S_m(x)$ for every $m$. Thus $x$ is majorized
+by $z$, so Schur-convexity and coordinatewise monotonicity yield
+$\Phi(x)\le\Phi(z)\le\Phi(y)$.
+\end{proof}
+
+We collect the quantitative profile of $t^*$ and an extension to
+weighted appended letters.
+
+\begin{corollary}\label{cor:majorization}
+In the order $t^*$ of Theorem~\ref{thm:orders}:
+\begin{enumerate}
+ \item For every integer $1\le m\le q$, the number of vertices with
+ $h_{t^*}(u)\ge m$ equals $N_{q-m+1}(k)-N_{q-m}(k)$, and for every
+ $1\le r\le q^{k-1}$,
+ \[
+  \min_t\sum_{i=1}^r h_t^{\downarrow}(i)
+  =\min_{b\in\{0,\ldots,q\}}\bigl\{rb+N_{q-b}(k)\bigr\}.
+ \]
+ \item A total order $t$ attains the least profile $h_{t^*}^{\downarrow}$
+ if and only if it minimizes $\sum_{u\in\Sigma^{k-1}} h_t(u)^2$.
+ \item Given nonnegative letter costs $c_1\le\cdots\le c_q$, rank the
+ letters of $\Sigma$ so that cheaper letters are larger, and let
+ $g_t(u)$ denote the total cost of letters appended along ascending arcs
+ out of $u$ in a total order $t$. Then $g_{t^*}\prec_w g_t$ for every
+ total order $t$ of $B_q(k)$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+Part~(1) follows from subtracting the excess sum at $b=m$ from that at
+$b=m-1$ and from~\eqref{eq:partial-sum-dual}. For part~(2), the identity
+$h^2=h+2\sum_{b=1}^{q-1}(h-b)_+$ has strictly positive coefficients on
+all $q$ simultaneous lower bounds, so equality holds if and only if
+every excess sum is minimized.
+
+For part~(3), put $W_j=\sum_{i=1}^j c_i$ with $W_0=0$. As shown in the
+attainment proof above, at any vertex $u$ in $t^*$, every letter larger
+than $\max u$ ascends and every letter smaller than $\max u$ descends,
+while only $\max u$ itself may either ascend or descend. Because cheaper
+letters are ranked larger, the ascending arcs out of $u$ in $t^*$ carry
+its $h_{t^*}(u)$ cheapest letters (up to cost ties), so
+$g_{t^*}(u)=W_{h_{t^*}(u)}$, whereas $g_t(u)\ge W_{h_t(u)}$ in every
+order $t$. For any real threshold $\theta\ge0$, the increments of
+$j\mapsto W_j$ are nonnegative and nondecreasing, so the piecewise
+linear interpolation $\psi_\theta:[0,q]\to\mathbb{R}_{\ge0}$ of
+$j\mapsto (W_j-\theta)_+$ (extended linearly on $[q,\infty)$ with slope
+$W_q-W_{q-1}$) is nondecreasing and convex on $\mathbb{R}_{\ge0}$. Hence
+$v\mapsto\sum_{i=1}^{q^{k-1}}\psi_\theta(v_i)$ is symmetric,
+coordinatewise nondecreasing, and Schur-convex on
+$\mathbb{R}_{\ge0}^{q^{k-1}}$, and Theorem~\ref{thm:orders} yields
+\[
+ \sum_u (g_t(u)-\theta)_+
+ \ge\sum_u (W_{h_t(u)}-\theta)_+
+ \ge\sum_u (W_{h_{t^*}(u)}-\theta)_+
+ =\sum_u (g_{t^*}(u)-\theta)_+
+\]
+for every $\theta\ge0$. Applying the real-threshold partial-sum identity
+$S_m(v^{\downarrow})=\min_{\theta\ge0}\{m\theta+\sum_i (v_i-\theta)_+\}$
+proves $g_{t^*}\prec_w g_t$.
+\end{proof}
+
+Theorem~\ref{thm:orders} also constructs nontrivial equality cases for
+Theorem~\ref{thm:feedback} at every word length.
+
+\begin{corollary}\label{cor:loopless-extremal}
+For all integers $q>d\ge1$ and $k\ge2$, there exists a strongly
+connected, loopless, $d$-out-regular subgraph $H$ of $B_q(k)$ with
+$\fas(H)=N_d(k)$. In particular, $H$ contains no copy of $B_d(k)$.
+\end{corollary}
+
+\begin{proof}
+Start from the order $t^*$ of Theorem~\ref{thm:orders} and discard
+$q-d\ge1$ outgoing arcs at each vertex $u$, discarding ascending arcs
+first and prioritizing the loop whenever $u$ has one. Every loop is
+ascending and is therefore discarded, leaving a loopless $d$-out-regular
+subgraph $H_0\subseteq B_q(k)$ whose remaining ascending arcs number
+exactly $\sum_u(h_{t^*}(u)-(q-d))_+=N_d(k)$ and form a feedback arc set.
+Let $H$ be a sink strongly connected component of $H_0$. Because no arc
+leaves $H$, every vertex of $H$ retains all $d$ of its outgoing arcs
+from $H_0$, so Theorem~\ref{thm:feedback} gives $\fas(H)\ge N_d(k)$,
+while restricting the ascending feedback set of $H_0$ to $H$ gives
+$\fas(H)\le N_d(k)$. Since $B_d(k)$ has loops and $H$ is loopless, $H$
+contains no copy of $B_d(k)$.
+\end{proof}
+
+\begin{remark}[Symmetry, subalphabet restriction, and failure on subgraphs]\label{rem:order-scope}
+Reversing words and reversing the vertex order preserves ascending arcs
+(including loops), so Theorem~\ref{thm:orders} applies equally to
+ascending in-degrees. Moreover, $t^*$ restricts simultaneously to an
+optimal order on $B_A(k)$ for every subalphabet $A\subseteq\Sigma$. By
+contrast, simultaneous minimization of all excess sums fails on general
+strongly connected out-regular subgraphs of $B_q(k)$. Already in
+$B_5(2)$ on vertices $\{1,\ldots,5\}$, take the $2$-out-regular subgraph
+with outgoing neighbor lists $1:\{1,2\}$, $2:\{1,3\}$, $3:\{1,4\}$,
+$4:\{4,5\}$, and $5:\{2,4\}$. The loops at $1,4$ and the arc-disjoint
+$2$-cycles $121,454$ force at least four ascending arcs, attained by the
+order $1<4<3<2<5$. Any order attaining four must make the four remaining
+arcs $23,31,34,52$ descending, forcing $1,4<3<2<5$; consequently $12$
+and $45$ are both ascending as well, so vertices $1$ and $4$ each have
+two ascending arcs and $\sum_u(h_t(u)-1)_+\ge2$. Yet the order
+$1<2<5<4<3$ has ascending out-degrees $(2,1,0,1,1)$ (listed by vertex
+label $1,\ldots,5$), giving $\sum_u(h_t(u)-1)_+=1$.
+\end{remark}
+
+\section{Alternating word games}\label{sec:game}
+
+Recall that players $\mathrm{A}$ and $\mathrm{B}$ alternate appending
+one letter from $\Sigma$ to a shared word, with $\mathrm{A}$ winning if
+a factor in $\mathcal{F}\subseteq\Sigma^n$ ever appears (after a move by
+either player) and $\mathrm{B}$ winning by avoiding $\mathcal{F}$
+indefinitely. We first reduce winning sets to a two-step
+arc-deletion process on $B_q(n-1)$ and then prove
+Theorem~\ref{thm:game}.
+
+\subsection{Reduction to two-step arc deletion}
+
+For a word $w$ of length at least $j$, write $\pref_j(w)$ and
+$\suf_j(w)$ for its length-$j$ prefix and suffix. For a target set
+$\mathcal{F}\subseteq\Sigma^n$, let
+$P(\mathcal{F})=\{\pref_{n-1}(w) : w\in\mathcal{F}\}$. For $n\ge3$,
+define the monotone safe-state operator $\mathcal{T}_{\mathcal{F}}$ on
+subsets of $\Sigma^{n-2}$ by
+\begin{equation}\label{eq:safe}
+ \mathcal{T}_{\mathcal{F}}(S)=\bigl\{v\in\Sigma^{n-2}:\
+  \forall a\in\Sigma\ \exists c\in\Sigma,\quad
+  vac\notin\mathcal{F},\quad \suf_{n-1}(vac)\notin P(\mathcal{F}),\quad
+  \suf_{n-2}(vac)\in S\bigr\}.
+\end{equation}
+Iterating $\mathcal{T}_{\mathcal{F}}$ downward from $\Sigma^{n-2}$
+reaches its greatest fixed point $S(\mathcal{F})$. The game is a finite
+reachability game whose states record the last $n-1$ letters (or the
+entire word while shorter than $n-1$) together with the player to move;
+standard backward induction partitions the game positions into states
+from which $\mathrm{A}$ forces a hit in finitely many moves and states
+from which $\mathrm{B}$ avoids $\mathcal{F}$ indefinitely.
+
+\begin{lemma}\label{lem:survival}
+For $n\ge3$ and $\mathcal{F}\subseteq\Sigma^n$, the following are
+equivalent:
+\textup{(i)} $\mathrm{A}$ forces a hit from at least one starter;
+\textup{(ii)} $\mathrm{A}$ forces a hit from both starters;
+\textup{(iii)} $S(\mathcal{F})=\emptyset$.
+\end{lemma}
+
+\begin{proof}
+(The equivalence of (i) and (ii) also follows directly from the
+shift-invariance of the winning turn-order shift in Salo and
+T{\"o}rm{\"a} \cite[Proposition~3.4]{SaloTorma2014}, taking $\mathrm{B}$
+in the role of the subshift player; we include the short self-contained
+proof because it simultaneously establishes~(iii).) It suffices to show
+that $\mathrm{B}$ has a surviving strategy from at least one starter if
+and only if $S(\mathcal{F})\neq\emptyset$, and that
+$S(\mathcal{F})\neq\emptyset$ yields survival from both starters.
+
+Suppose $\mathrm{B}$ survives from at least one starter. Let
+$S_0\subseteq\Sigma^{n-2}$ collect the length-$(n-2)$ suffixes of all
+histories reachable under this strategy just before $\mathrm{A}$ moves
+and after at least $n-1$ letters have been played. Every corresponding
+length-$(n-1)$ suffix avoids $P(\mathcal{F})$, since otherwise
+$\mathrm{A}$ would win on the next move. Given any $v\in S_0$ and any
+$\mathrm{A}$ move $a\in\Sigma$, the surviving strategy supplies a reply
+$c\in\Sigma$ such that $vac\notin\mathcal{F}$,
+$\suf_{n-1}(vac)\notin P(\mathcal{F})$, and
+$\suf_{n-2}(vac)\in S_0$. Thus $S_0$ is nonempty and satisfies
+$S_0\subseteq\mathcal{T}_{\mathcal{F}}(S_0)$, whence
+$S_0\subseteq S(\mathcal{F})$.
+
+Conversely, if $S(\mathcal{F})\neq\emptyset$, apply~\eqref{eq:safe} to
+any $v\in S(\mathcal{F})$ and any $a\in\Sigma$ to obtain a word
+$u=\suf_{n-1}(vac)\notin P(\mathcal{F})$ with
+$\suf_{n-2}(u)\in S(\mathcal{F})$. Treating $u$ as a fictitious history
+before $\mathrm{A}$'s first move (when $\mathrm{B}$ starts, $\mathrm{B}$
+opens with the last letter of $u$), every $\mathrm{A}$ turn begins with
+a simulated length-$(n-1)$ suffix outside $P(\mathcal{F})$, so
+$\mathrm{A}$ cannot complete a word in $\mathcal{F}$, and
+\eqref{eq:safe} yields a $\mathrm{B}$ reply that avoids $\mathcal{F}$
+and restores the invariant. Because the actual play is a suffix of the
+simulated sequence, $\mathrm{B}$ survives from both starters.
+\end{proof}
+
+\begin{lemma}\label{lem:deletion}
+For $n\ge3$, $m_q(n)$ equals the smallest size of a set $T$ of marked
+arcs in $B_q(n-1)$ permitting the deletion of every vertex, one at a
+time, by the following rule: a vertex $v$ may be removed from the
+remaining vertex set $S$ if there is an outgoing arc $e_1:v\to w$ such
+that
+\begin{equation}\label{eq:delete}
+ \bigl|\{e_2:w\to v',\ v'\in S,\ e_2\notin T\}\bigr|
+ \le \mathbf{1}_{\{e_1\in T\}} .
+\end{equation}
+\end{lemma}
+
+Informally, a marked arc $e\in T$ represents a length-$(n-1)$ prefix
+that appears in $\mathcal{F}$ (meaning $\mathrm{A}$ can complete at
+least one target if $e$ is reached). Condition~\eqref{eq:delete} says
+that from state $v$, player $\mathrm{A}$ can pick a move $e_1:v\to w$
+leaving $\mathrm{B}$ with no safe reply back into $S$, except possibly
+one reply that is directly killed by a word in $\mathcal{F}$ starting
+with $e_1$ (allowed only when $e_1$ itself is marked; see
+Figure~\ref{fig:deletion}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  >=Latex,
+  vtx/.style={circle,draw=black,thick,minimum size=22pt,inner sep=1pt,font=\small},
+  unmk/.style={->,thick,black},
+  mk/.style={->,thick,dashed,black!70},
+  elbl/.style={font=\scriptsize,inner sep=1.5pt,fill=white}
+]
+  % Left panel: e1 unmarked
+  \node[font=\small\bfseries] at (2.8,3.52) {Case 1: $e_1\notin T$};
+  \draw[rounded corners=7pt,black!55,thick] (-0.45,-0.95) rectangle (6.05,1.25);
+  \node[font=\footnotesize] at (-0.12,0.96) {$S$};
+  \draw[rounded corners=5pt,black!30,fill=black!4] (2.90,-0.78) rectangle (5.85,1.02);
+  \node[font=\scriptsize] at (4.375,-0.54) {reply endpoints in $S$};
+  \node[vtx] (v1) at (0.35,0.22) {$v$};
+  \node[font=\footnotesize] at (0.35,-0.54) {$v\in S$};
+  \node[vtx] (w1) at (2.35,2.76) {$w$};
+  \node[vtx] (u11) at (3.65,0.22) {$v'_1$};
+  \node[vtx] (u12) at (5.10,0.22) {$v'_2$};
+  \draw[unmk] (v1) -- node[elbl,pos=0.66,above=2pt,sloped] {$e_1$} (w1);
+  \draw[mk] (w1) -- node[elbl,pos=0.22,below=1.5pt,sloped] {$e_2\in T$} (u11);
+  \draw[mk] (w1) -- node[elbl,pos=0.33,above=2pt,sloped] {$e_2\in T$} (u12);
+  \node[font=\footnotesize,align=center] at (2.8,-1.32)
+    {all replies into $S$ must be marked};
+
+  % Right panel: e1 marked
+  \begin{scope}[xshift=7.45cm]
+    \node[font=\small\bfseries] at (2.8,3.52) {Case 2: $e_1\in T$};
+    \draw[rounded corners=7pt,black!55,thick] (-0.45,-0.95) rectangle (6.05,1.25);
+    \node[font=\footnotesize] at (-0.12,0.96) {$S$};
+    \draw[rounded corners=5pt,black!30,fill=black!4] (2.90,-0.78) rectangle (5.85,1.02);
+    \node[font=\scriptsize] at (4.375,-0.54) {reply endpoints in $S$};
+    \node[vtx] (v2) at (0.35,0.22) {$v$};
+    \node[font=\footnotesize] at (0.35,-0.54) {$v\in S$};
+    \node[vtx] (w2) at (2.35,2.76) {$w$};
+    \node[vtx] (u21) at (3.65,0.22) {$v'_1$};
+    \node[vtx] (u22) at (5.10,0.22) {$v'_2$};
+    \draw[mk] (v2) -- node[elbl,pos=0.66,above=2pt,sloped] {$e_1\in T$} (w2);
+    \draw[mk] (w2) -- node[elbl,pos=0.22,below=1.5pt,sloped] {$e_2\in T$} (u21);
+    \draw[unmk] (w2) -- node[elbl,pos=0.33,above=2pt,sloped] {$e_2\notin T$} (u22);
+    \node[font=\footnotesize,align=center] at (2.8,-1.32)
+      {at most one unmarked reply into $S$};
+  \end{scope}
+
+  % Legend
+  \draw[unmk] (2.3,-1.88) -- (3.2,-1.88);
+  \node[right,font=\footnotesize] at (3.3,-1.88) {unmarked arc ($\notin T$)};
+  \draw[mk] (7.8,-1.88) -- (8.7,-1.88);
+  \node[right,font=\footnotesize] at (8.8,-1.88) {marked arc ($\in T$)};
+\end{tikzpicture}
+\caption{The two-step arc-deletion rule~\eqref{eq:delete} of
+Lemma~\ref{lem:deletion} for deleting a vertex $v\in S$ from the
+remaining set $S$ via an $\mathrm{A}$-move $e_1:v\to w$ (where $w$ need
+not lie in $S$). Replies landing outside $S$ are already winning for
+$\mathrm{A}$ and impose no constraint.}
+\label{fig:deletion}
+\end{figure}
+
+\begin{proof}[Proof of Lemma~\ref{lem:deletion}]
+Assign each arc $e$ of $B_q(n-1)$ the weight $m(e)$ equal to the number
+of words in $\mathcal{F}$ having prefix $e$. By Lemma~\ref{lem:survival},
+if $\mathcal{F}$ forces a hit then $S(\mathcal{F})=\emptyset$, so every
+nonempty subset $S\subseteq\Sigma^{n-2}$ contains a vertex
+$v\in S\setminus\mathcal{T}_{\mathcal{F}}(S)$, which we delete next:
+by~\eqref{eq:safe}, some move $a$ has the property that every reply $c$
+whose successor lies in $S$ and whose second arc $e_2$ has weight zero
+must satisfy $vac\in\mathcal{F}$, so at most $m(e_1)$ such replies exist
+for $e_1=va$.
+
+Conversely, suppose nonnegative integer arc weights bounded by $q$ admit
+a complete vertex deletion order under this weighted rule. For each
+first arc $e_1=va$ used at a deletion step, place in $\mathcal{F}$ all
+words $vac$ needed to cover the surviving replies whose second arc has
+weight zero; because $v$ is deleted immediately, each arc is used as a
+first arc at most once. Padding each prefix class to its prescribed
+weight with arbitrary distinct final letters realizes the same deletion
+order in~\eqref{eq:safe} and produces a winning set of size
+$\sum_e m(e)$.
+
+It remains to reduce any weight $m(e)>1$ to~$1$ without increasing the
+total weight. Keep the same deletion order and first arcs. If $e$ is
+used as a first arc and has $s>1$ uncovered replies at its deletion
+step, raise the weight of $s-1$ of their second arcs from~$0$ to~$1$
+(these arcs are distinct and disjoint from $e$ because they had
+weight~$0$), and reduce $m(e)$ to~$1$. Because $s\le m(e)$, this repair
+increases the total weight by at most $(s-1)-(m(e)-1)\le 0$ and leaves
+at most one uncovered reply at that step; at all other steps, the set of
+positive-weight arcs only grows and no other first-arc weight decreases.
+If instead $e$ is never used as a first arc or has at most one uncovered
+reply, simply reduce its weight to~$1$, which likewise preserves the
+positive support. Repeating until all weights lie in $\{0,1\}$ yields a
+marked set $T$ satisfying~\eqref{eq:delete} at no extra cost.
+\end{proof}
+
+\subsection{Iterated even-length bounds and the odd-length tensor bound}
+
+For any word $w$ of length $r\ge1$ and letter $c\in\Sigma$, write
+$\sigma_c(w)=\suf_r(wc)$ for the word obtained by dropping the first
+letter of $w$ and appending $c$.
+
+The idea behind the lower bounds in Theorem~\ref{thm:game} is to project
+the two-step deletion order on $B_q(n-1)$ onto the letters controlled by
+one player. At even length $n=2k$, grouping vertices of $B_q(2k-1)$ into
+fibers by their even-position $(k-1)$-word $y$ and picking the earliest
+deleted vertex in each fiber induces a vertex order on $B_q(k)$ whose
+ascending arcs must be covered by the marked set $T$. Some marks in $T$
+are charged twice (once as a first arc and once as a second arc); by
+removing those marks charged twice and repeating on the remaining
+available vertices, each stage $i$ still preserves at least $q-i$ safe
+replies per fiber, so Theorem~\ref{thm:feedback} applies at every stage.
+At odd length $n=2k+1$, a similar fiber projection onto $B_q(k+1)$ lets
+each mark absorb up to $q+1$ charges, and stripping the fully loaded
+marks leaves a subgraph of minimum out-degree $q-1$ whose ascending arcs
+must span the $N_{q-1}(k+1)$-dimensional cyclic quotient of
+Lemma~\ref{lem:span}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:game}]
+We establish the even and odd lower bounds first, then the upper bounds
+and asymptotic limits.
+
+\emph{Even-length lower bound.} Take $n=2k$ and fix a winning marked arc
+set $T\subseteq E(B_q(2k-1))$ of size $m_q(2k)$, together with a
+complete deletion order and a witness move at each deletion, as in
+Lemma~\ref{lem:deletion}. Encode each vertex of $B_q(2k-1)$ (length
+$2k-2$) as $(x,y)\in\Sigma^{k-1}\times\Sigma^{k-1}$, where $x$ lists its
+odd-position letters and $y$ lists its even-position letters. From state
+$(x,y)$, moves $a,c\in\Sigma$ yield the successor state
+$(\sigma_a(x),\sigma_c(y))$. Encode each arc of $B_q(2k-1)$ (length
+$2k-1$) by its odd and even projections
+$(X,Y)\in\Sigma^k\times\Sigma^{k-1}$; its prefix (tail vertex) is then
+$(\pref_{k-1}(X),Y)$.
+
+We inductively construct pairwise disjoint subsets
+$K_0,\ldots,K_{q-1}\subseteq T$ and residual sets
+$R_i=T\setminus\bigcup_{j<i}K_j$ (starting with $R_0=T$). Call a state
+$(x,y)$ \emph{available at stage $i$} if it is not the prefix of any arc
+in $\bigcup_{j<i}K_j$. We maintain two invariants for every $j<i$:
+\begin{enumerate}
+ \item[(a)] the prefixes of $K_j$ occupy at most one state in each
+ fiber $\Sigma^{k-1}\times\{y\}$;
+ \item[(b)] from every state $(x,y)$ and after every move $a\in\Sigma$,
+ at most one reply $c\in\Sigma$ either traverses a second arc in $K_j$
+ or reaches a prefix of $K_j$.
+\end{enumerate}
+Both invariants are vacuous at $i=0$. Fix $0\le i<q$. By~(a), at most
+$i<q\le q^{k-1}$ states are unavailable in each $y$-fiber, so every
+$y$-fiber contains an available state. For each $y\in\Sigma^{k-1}$,
+select the first available state $(x_y,y)$ deleted in fiber $y$, let
+$a_y$ be its witness move, and order $\Sigma^{k-1}$ by these chosen
+deletion times. Put $G_y=x_ya_y\in\Sigma^k$ and
+$C_y=\suf_{k-1}(G_y)\in\Sigma^{k-1}$. Call a reply $c\in\Sigma$ at $y$
+\emph{safe} if its second arc does not belong to $\bigcup_{j<i}K_j$ and
+its successor state $(C_y,\sigma_c(y))$ is available. By~(b), at most
+$i$ replies are excluded, leaving at least $d=q-i$ safe replies at every
+$y\in\Sigma^{k-1}$. Retaining the projected arcs $y\to\sigma_c(y)$ for
+safe replies defines a subgraph $H_i\subseteq B_q(k)$ of minimum
+out-degree at least $q-i$.
+
+Consider any ascending arc $y\to\sigma_c(y)$ of $H_i$. Because
+$(C_y,\sigma_c(y))$ is available and $\sigma_c(y)$ has its first
+available deletion at or after that of $(x_y,y)$, the state
+$(C_y,\sigma_c(y))$ still belongs to the remaining set $S$ at the moment
+$(x_y,y)$ is deleted (including when $\sigma_c(y)=y$). By
+Lemma~\ref{lem:deletion}, all but at most one ascending reply $c$ at $y$
+have their second arc in $T$, and if one is absent then the first arc
+lies in $T$. Charge each ascending arc of $H_i$ to its second arc when
+that arc lies in $T$ and to the first arc for the single exception. In
+projection-pair notation, the two arcs are
+\[
+ e_1(y)=(G_y,y),\qquad e_2(y,c)=(yc,C_y).
+\]
+Every charge lands in $R_i$: second arcs were chosen outside
+$\bigcup_{j<i}K_j$, and $e_1(y)$ cannot lie in $\bigcup_{j<i}K_j$
+because its prefix $(x_y,y)$ is available. Moreover, each mark in $R_i$
+receives at most one first-arc charge (its second component recovers
+$y$) and at most one second-arc charge (its first component recovers
+$yc$). Let $K_i\subseteq R_i$ be the set of marks receiving both
+charges.
+
+An overlap $e_2(y,c)=e_1(v)$ holds if and only if
+\begin{equation}\label{eq:even-overlap}
+ v=C_y\qquad\text{and}\qquad G_v=yc.
+\end{equation}
+Thus the transitions $y\to v$ indexing $K_i$ have distinct sources $y$
+(since $y$ determines $v=C_y$) and distinct targets $v$ (since $v$
+determines $G_v=yc$, hence $y$). The prefix of the mark
+$(G_v,v)=(yc,v)$ is the state $(y,v)$. Distinctness of the targets $v$
+proves~(a) for $K_i$. For~(b), take any state $(x,y)$ and move
+$a\in\Sigma$, and put $w=\sigma_a(x)$. A reply $c$ has second arc
+$(yc,w)\in K_i$ only if $yc=G_w$ (at most one $c$). A reply $c'$ reaches
+a prefix $(w,\sigma_{c'}(y))$ of $K_i$ only if $\sigma_{c'}(y)=C_w$ (at
+most one $c'$, by distinctness of sources). If both occur, then
+\eqref{eq:even-overlap} gives
+$\sigma_{c'}(y)=C_w=\suf_{k-1}(G_w)=\sigma_c(y)$, forcing $c'=c$. This
+verifies~(b) for $K_i$.
+
+Because the ascending arcs of $H_i$ form a feedback arc set of $H_i$,
+Theorem~\ref{thm:feedback} supplies at least $N_{q-i}(k)$ charges. Only
+marks in $K_i$ receive two charges, so
+\[
+ N_{q-i}(k)\le |R_i|+|K_i|=2|R_i|-|R_{i+1}|
+\]
+for every $0\le i<q$. Starting from $|R_q|\ge0$ and inducting backwards
+over $d=q-i=1,\ldots,q$ yields $|R_{q-d}|\ge A_d(k)$, and hence
+$m_q(2k)=|R_0|\ge A_q(k)$. Dropping ceilings in~\eqref{eq:A-recurrence}
+gives the sum in~\eqref{eq:game-even}.
+
+\emph{Odd-length lower bound.} Truncating each target of length $2k+1$
+to its $2k$-prefix shows $m_q(2k+1)\ge m_q(2k)\ge A_q(k)$. For the
+second lower bound in~\eqref{eq:game-odd}, take $n=2k+1$ and fix a
+winning marked arc set $T\subseteq E(B_q(2k))$ of size $m_q(2k+1)$ with
+a complete deletion order and witnesses from Lemma~\ref{lem:deletion}.
+Encode each vertex of $B_q(2k)$ (length $2k-1$) as
+$(y,x)\in\Sigma^k\times\Sigma^{k-1}$, where $y$ now collects the
+odd-position letters (one letter longer than $x$, which collects the
+even-position letters; just as in the even case, an $\mathrm{A}$-move
+$a$ appends to $x$ and a $\mathrm{B}$-reply $c$ shifts $y$ to
+$\sigma_c(y)$). Encode each arc of $B_q(2k)$ (length $2k$) by its odd
+and even projections $(u,w)\in\Sigma^k\times\Sigma^k$; its prefix is
+$(u,\pref_{k-1}(w))$.
+
+Select the first deleted vertex $(y,x_y)$ in each $y$-fiber, order
+$\Sigma^k$ by these deletion times, and set $G_y=x_ya_y\in\Sigma^k$
+using its witness move $a_y$. For move $a_y$ and reply $c\in\Sigma$, the
+first and second arcs are
+\[
+ e_1(y)=(y,G_y),\qquad e_2(y,c)=(G_y,\sigma_c(y)),
+\]
+and the successor state is $(\sigma_c(y),\suf_{k-1}(G_y))$. Charge each
+ascending arc $yc$ of $B_q(k+1)$ to $e_2(y,c)$ if it lies in $T$ and
+otherwise to $e_1(y)$ (at most one exception per $y$). Each mark
+$(u,w)\in T$ receives at most one first-arc charge (pinning $y=u$) and
+at most $q$ second-arc charges (since $\sigma_c(y)=w$ pins $c=w_k$ and
+$y=s\,\pref_{k-1}(w)$ for some letter $s\in\Sigma$). Let $K\subseteq T$
+be the marks receiving all $q+1$ charges and set $R=T\setminus K$.
+Because the ascending arcs form a feedback arc set of $B_q(k+1)$, there
+are at least $N_q(k+1)$ charges, whence
+\begin{equation}\label{eq:odd-charge}
+ N_q(k+1)\le (q+1)|K|+q|R|=(q+1)|T|-|R|.
+\end{equation}
+
+Every mark $(u,w)\in K$ receives its first-arc charge and all $q$
+second-arc charges, so
+\begin{equation}\label{eq:odd-K}
+ G_u=w\qquad\text{and}\qquad G_{s\,\pref_{k-1}(w)}=u
+ \quad\text{for every }s\in\Sigma.
+\end{equation}
+Thus distinct marks $(u,w)\in K$ have distinct $u$ (from $w=G_u$) and
+distinct $\pref_{k-1}(w)$ (fixing any $s\in\Sigma$, the second identity
+recovers $u$ and hence $w$). Exclude the prefixes $(u,\pref_{k-1}(w))$
+of $K$; by distinctness of $u$, each $y$-fiber loses at most one state
+out of $q^{k-1}\ge q\ge2$ and therefore remains nonempty. Now take any
+state $(y,x)$ and move $a\in\Sigma$, and put $g=xa\in\Sigma^k$. A reply
+$c$ has second arc $(g,\sigma_c(y))\in K$ only if $\sigma_c(y)=G_g$ (at
+most one $c$). A reply $c'$ reaches a prefix
+$(\sigma_{c'}(y),\suf_{k-1}(g))$ of some $(u',w')\in K$ only if
+$\pref_{k-1}(w')=\suf_{k-1}(g)$ and $u'=\sigma_{c'}(y)$ (at most one
+$c'$ by distinctness of $\pref_{k-1}(w')$). If both occur, taking
+$s=g_1$ in the second identity of~\eqref{eq:odd-K} for $(u',w')$ gives
+$G_g=u'=\sigma_{c'}(y)$, while the first identity gives
+$G_g=\sigma_c(y)$, forcing $c'=c$.
+
+Call a state available if it is not a prefix of $K$. Select the first
+available state $(y,x'_y)$ deleted in each $y$-fiber under the original
+deletion order, retaining its original deletion time and witness move
+$a'_y$; set $G'_y=x'_ya'_y$, and order the fibers $\Sigma^k$ by these
+deletion times. Retaining replies $c$ at $(y,x'_y)$ that avoid both $K$
+as a second arc $(G'_y,\sigma_c(y))$ and prefixes of $K$ as successors
+$(\sigma_c(y),\suf_{k-1}(G'_y))$ produces a subgraph
+$H\subseteq B_q(k+1)$ of minimum out-degree at least $d=q-1$. For each
+ascending arc $yc$ of $H$, the head fiber $\sigma_c(y)$ has its first
+available deletion at or after the deletion of $(y,x'_y)$, so the
+available successor $(\sigma_c(y),\suf_{k-1}(G'_y))$ still lies in the
+original remaining set $S$ at the step when $(y,x'_y)$ is deleted.
+Applying Lemma~\ref{lem:deletion} at that step again charges every
+ascending arc of $H$ to its second arc (or, for at most one exception
+per $y$, to its first arc $(y,G'_y)$), and every such charge lands in
+$R$ because neither its safe second arc nor its available-prefix first
+arc can belong to $K$.
+
+By Lemma~\ref{lem:span} with $V=\mathbb{Q}^{q-1}$ and length $k+1$, the
+cyclic tensor classes of the ascending arcs of $H$ span the
+$N_{q-1}(k+1)$-dimensional quotient $U$. For each fixed mark
+$(u,w)\in R$, every ascending arc $yc$ charged to it as a second arc
+satisfies $\sigma_c(y)=w$, so its label has the form
+$sw=sw_1\cdots w_k$ ($s\in\Sigma$). Its tensor lies in
+$V\otimes v_{w_1}\otimes\cdots\otimes v_{w_k}$, a subspace of dimension
+$\dim V=q-1$. Including its at most one first-arc charge, the classes of
+all ascending arcs charged to $(u,w)$ span a subspace of $U$ of
+dimension at most $(q-1)+1=q$. Summing over $(u,w)\in R$ yields
+$N_{q-1}(k+1)\le q|R|$, hence $|R|\ge\lceil N_{q-1}(k+1)/q\rceil$.
+Substituting into~\eqref{eq:odd-charge} proves~\eqref{eq:game-odd}.
+
+\emph{Upper bounds.} For $n=2k+1$, fix $z\in\Sigma$, let $\mathrm{A}$
+always play $z$, and take the targets $zb_1z\cdots zb_kz$ as
+$b_1\cdots b_k$ ranges over a minimum unavoidable set of length $k$;
+$\mathrm{B}$'s move stream after $\mathrm{A}$'s first move must hit this
+set, yielding $m_q(2k+1)\le N_q(k)$.
+
+For $n=2k$, take a minimum unavoidable set $D\subseteq\Sigma^k$
+(which contains every constant word $c^k$), choose an involution $f$ on
+$\Sigma$ consisting of $\lfloor q/2\rfloor$ disjoint transpositions
+(plus a fixed point when $q$ is odd), and remove one constant word $c^k$
+from each transposed pair to obtain $D'$ of size
+$N_q(k)-\lfloor q/2\rfloor$. Set
+$\mathcal{F}=\{u_1f(u_1)\cdots u_kf(u_k) : u\in D'\}$, and let
+$\mathrm{A}$ reply to each $\mathrm{B}$ letter $c$ with $f(c)$ (playing
+arbitrarily on an opening move). Any occurrence of $u\in D'$ in
+$\mathrm{B}$'s stream produces its target in $\mathcal{F}$. If
+$\mathrm{B}$'s stream avoids $D'$, it follows the acyclic graph
+$B_q(k)-D$ with only the $\lfloor q/2\rfloor$ removed constant loops
+restored. Because $k\ge2$, these loops sit at distinct vertices
+$c^{k-1}$; once a walk leaves such a vertex it cannot return. Every
+infinite avoiding stream therefore stays eventually on some restored
+loop $c^k$, so the alternating play ends in $(cf(c))^\omega$, whose
+opposite alignment contains the target of $f(c)^k\in D'$. Thus
+$m_q(2k)\le N_q(k)-\lfloor q/2\rfloor$.
+
+\emph{Asymptotics.} Burnside's formula gives
+$N_d(k)=d^k(1+O(kd^{-k/2}))/k$ for every $d\ge2$. If $q\to\infty$ with
+$k/q\to\gamma<\infty$, then for every fixed $j\ge0$ we have
+$N_{q-j}(k)/N_q(k)\to e^{-j\gamma}$ (whether $k$ is bounded or grows
+with $q$). Truncating the sum in~\eqref{eq:game-even} at any fixed $M$,
+taking the limit inferior, and letting $M\to\infty$ gives
+\[
+ \liminf\frac{m_q(2k)}{N_q(k)}
+ \ge\sum_{j=0}^{\infty}\frac{e^{-j\gamma}}{2^{j+1}}
+ =\frac{1}{2-e^{-\gamma}},
+\]
+which tends to~$1$ as $\gamma\to0$. For part~(2), along any subsequence
+with $k$ bounded we have $k=o(q)$, so part~(1) gives
+$m_q(2k+1)/N_q(k)\ge m_q(2k)/N_q(k)\to1$; along any subsequence with
+$k\to\infty$, \eqref{eq:game-odd} and Burnside's formula give
+\[
+ \frac{m_q(2k+1)}{N_q(k)}
+ \ge\frac{N_q(k+1)}{(q+1)N_q(k)}
+ \sim\frac{qk}{(q+1)(k+1)}\to 1.
+\]
+Combining with $m_q(2k+1)\le N_q(k)$ completes the proof.
+\end{proof}
+
+\begin{remark}[Comparison with a single-stage ordering bound]\label{rem:psi-compare}
+Stage $i=0$ of the even-length proof alone already yields an explicit
+lower bound via Theorem~\ref{thm:orders}: writing $h_y$ for the number
+of ascending replies in fiber $y$ at stage~$0$, each fiber contributes
+at most one first-arc charge and at most one second-arc charge to $K_0$
+by~\eqref{eq:even-overlap}, and these come from distinct replies even on
+a self-overlap (since the first-arc charge covers an unmarked second
+arc). Hence $2|K_0|\le\sum_y\min(h_y,2)$ and
+$\sum_y h_y\le |T|+|K_0|$; subtracting and invoking
+Theorem~\ref{thm:orders} gives
+\[
+ m_q(2k)
+ \ge \min_t\left\lceil\frac12
+   \sum_{u\in\Sigma^{k-1}}\bigl(h_t(u)+(h_t(u)-2)_+\bigr)\right\rceil
+ =\left\lceil\frac{N_q(k)+N_{q-2}(k)}{2}\right\rceil=:\Psi(q,k).
+\]
+Iterating over all stages never weakens this bound and improves it
+asymptotically. Extending $N_x(k)$ to real $x\ge0$ via Burnside's
+polynomial and putting $N_x(k)=0$ for $x<0$ yields a convex function of
+$x$. For a geometric random variable $J$ with
+$\mathbb{P}(J=j)=2^{-(j+1)}$ ($j\ge0$), the sum in~\eqref{eq:game-even}
+equals $\mathbb{E}[N_{q-J}(k)]$. Conditional on $J\ge1$, $J$ has
+mean~$2$, so Jensen's inequality gives
+\[
+ A_q(k)\ge\left\lceil\sum_{j=0}^{q-1}\frac{N_{q-j}(k)}{2^{j+1}}\right\rceil
+ =\left\lceil\mathbb{E}[N_{q-J}(k)]\right\rceil
+ \ge\left\lceil\frac{N_q(k)+N_{q-2}(k)}{2}\right\rceil=\Psi(q,k).
+\]
+At $k=2$, direct induction on the recurrence~\eqref{eq:A-recurrence}
+gives equality $A_q(2)=\Psi(q,2)=q(q-1)/2+1$ for every $q\ge2$. By
+contrast, at $q=2$ strict inequality holds for every $k\ge3$ (since
+$N_2(k)$ is even, so $A_2(k)=\lceil(N_2(k)+1)/2\rceil=N_2(k)/2+1$,
+which already yields exact $m_2(6)=3$). In the proportional regime
+$k/q\to\gamma\in(0,\infty)$, iteration strictly raises the asymptotic
+lower ratio from $(1+e^{-2\gamma})/2$ to $1/(2-e^{-\gamma})$, and at
+fixed $q\ge3$ it raises the additive gain above $N_q(k)/2$ from order
+$N_{q-2}(k)$ to order $N_{q-1}(k)$ as $k\to\infty$.
+\end{remark}
+
+\begin{remark}[Offline benchmark at odd lengths]\label{rem:disclosed-odd}
+At fixed $q\ge2$ and large $k$, the odd-length lower bound
+in~\eqref{eq:game-odd} has leading ratio $q/(q+1)$ relative to $N_q(k)$.
+This coefficient is exact for the offline (disclosed-stream) game in
+which $\mathrm{B}$ must announce its entire infinite stream in advance.
+For the lower bound, test periodic streams repeating a representative of
+each length-$(k+1)$ necklace: a length-$(2k+1)$ target has one
+length-$(k+1)$ parity projection (matching at most one such necklace)
+and one length-$k$ parity projection (matching at most $q$ such
+necklaces upon appending one letter), so even offline
+$|\mathcal{F}|\ge\lceil N_q(k+1)/(q+1)\rceil$. For the matching upper
+bound, take a minimum unavoidable set of length-$k$ words of size
+$N=N_q(k)$, replace $r=\lfloor N/(q+1)\rfloor$ of its words $u$ by all
+$q$ extensions $uc$, and interleave the $N-r$ remaining $k$-words with
+the $qr$ resulting $(k+1)$-words (repeating entries from the shorter
+list if needed) into $N-r=\lceil qN/(q+1)\rceil$ targets of length
+$2k+1$. Because every tail of $\mathrm{B}$'s announced stream still
+meets this mixed unavoidable set, $\mathrm{A}$ can pick an occurrence
+starting after $\mathrm{B}$'s second move (so either parity alignment
+fits from either starter) and supply the complementary letters on
+$\mathrm{A}$'s turns. Raising the fixed-$q$ leading ratio above
+$q/(q+1)$ in the actual alternating game must therefore exploit the
+online sequential nature of play.
+\end{remark}
+
+\section{Open problems}\label{sec:open}
+
+Three natural questions remain open.
+
+\begin{enumerate}
+ \item \emph{Binary even-length asymptotics.} At $q=2$,
+ Theorem~\ref{thm:game} gives $m_2(2k)\ge\lceil(N_2(k)+1)/2\rceil$ and
+ $m_2(2k)\le N_2(k)-1$. For every $k\ge3$, the necklace count $N_2(k)$
+ is even: writing $k=2^a m$ with $m$ odd, every term $\varphi(k/e)2^e$
+ in Burnside's formula for $kN_2(k)$ is divisible by $2^{a+1}$ unless
+ $m=1$, in which case $a\ge2$ and the two terms $e=1,2$ each equal
+ $2^a$. Thus Theorem~\ref{thm:game} yields $m_2(2k)\ge N_2(k)/2+1$ for
+ all $k\ge3$. Does there exist $\varepsilon>0$ such that
+ $m_2(2k)\ge(1/2+\varepsilon)N_2(k)$ for all sufficiently large $k$?
+
+ \item \emph{Online separation at odd lengths.} For odd lengths at fixed
+ $q\ge2$, Theorem~\ref{thm:game} gives
+ \[
+  m_q(2k+1)\ge\left\lceil\frac{N_q(k+1)+\lceil N_{q-1}(k+1)/q\rceil}{q+1}\right\rceil,
+ \]
+ whose leading ratio $q/(q+1)$ relative to $N_q(k)$ matches the offline
+ disclosed-stream game of Remark~\ref{rem:disclosed-odd}. Does online
+ alternating play raise $\liminf_{k\to\infty} m_q(2k+1)/N_q(k)$ strictly
+ above $q/(q+1)$ for fixed $q\ge2$?
+
+ \item \emph{Subleading odd-length error at fixed $k$.} For every fixed
+ $k\ge3$ as $q\to\infty$, Theorem~\ref{thm:game} proves
+ $m_q(2k+1)/N_q(k)\to 1$ and determines $m_q(2k+1)$ up to an additive
+ error of $O_k(q^{k-1})$, since
+ $A_q(k)=N_q(k)-q^{k-1}+O_k(q^{k-2})\le m_q(2k+1)\le N_q(k)$. Does
+ $m_q(2k+1)=N_q(k)-o_k(q^{k-1})$ hold for every fixed $k\ge3$?
+ Conversely, for fixed $k\ge3$, does $m_q(2k+1)<N_q(k)$ occur for
+ infinitely many $q$?
+\end{enumerate}
+
+\section*{Declarations}
+\noindent\textbf{Funding.} Not applicable.\\
+\noindent\textbf{Competing interests.} The author declares no competing interests.\\
+\noindent\textbf{Data availability.} Data sharing is not applicable to this article as no datasets were generated or analyzed; all proofs are self-contained and computer-free.\\
+\noindent\textbf{Declaration of AI.} Generative AI systems---specifically
+OpenAI Codex (GPT-series models) and Google Antigravity (Gemini-series
+models)---were used extensively throughout this work under the author's
+direction, including problem formulation, proof discovery and
+development, exploratory finite-case checks, literature and citation
+verification, TikZ diagram coding, and manuscript drafting and revision.
+All proofs rely only on the cited mathematical results and are
+self-contained and computer-free. The analytical proofs underwent
+author-directed review and multi-pass AI adversarial critique, and have
+not yet undergone separate human peer refereeing. The author takes full
+responsibility for all mathematical arguments, citations, and claims in
+the manuscript.
+
+\setlength{\bibsep}{3pt plus 1pt}
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

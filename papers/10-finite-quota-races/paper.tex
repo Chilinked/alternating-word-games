@@ -1,0 +1,366 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,booktabs,mathtools}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xcolor}
+\usepackage[
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black
+]{hyperref}
+
+\hypersetup{
+  pdftitle={Winning and avoiding defeat in alternating binary pattern races},
+  pdfauthor={Lin Kevin Qi}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{conjecture}[theorem]{Conjecture}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\setlength{\belowcaptionskip}{6pt}
+
+\newcommand{\bit}[1]{\textup{\texttt{#1}}}
+\newcommand{\tA}{\mathrm{A}}
+\newcommand{\tB}{\mathrm{B}}
+\newcommand{\qzero}{q_{\mathrm{zero}}}
+
+\title{Winning and avoiding defeat in alternating binary pattern races}
+\author{Lin Kevin Qi}
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We determine the exact finite-quota sole-win boundaries in the alternating binary pattern race where player~$\tA$ seeks $a$ disjoint occurrences of some target word in the four-target family $x\bit{1}y\bit{1}$ or the eight-target family $x\bit{1}y\bit{1}z\bit{1}$ ($x,y,z\in\{\bit{0},\bit{1}\}$), while player~$\tB$ seeks $b$ ones; simultaneous completion is a tie and endless play without completion is a draw. For $a\ge 2$, the non-forced intermediate interval spans $a+1$ integer values of $b$ for four targets and $2a$ for eight targets. Both boundaries are certified for all $a\ge 2$ by explicit finite-memory controllers built from rounded lagging scores, with short opening trees sharpening $\tB$'s bound by one. At $a=1$, an elementary strategy determines the exact boundary at every target length.
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} Primary 91A46, 68R15; Secondary 91A05, 68Q45.\\
+\textbf{Keywords:} alternating word game, disjoint pattern occurrences, multi-energy game, finite-state controller, sole-win boundary.
+
+\section{The race and its two boundaries}
+
+In a finite-quota binary pattern race, two players, $\tA$ and $\tB$, take turns appending $\bit{0}$ or $\bit{1}$ to a shared binary word: $\tA$ aims to collect $a$ nonoverlapping copies of some target pattern of length $2k$ with $\bit{1}$ at every even position, whereas $\tB$ simply aims to accumulate $b$ ones in total. How large must $\tB$'s quota $b$ be before $\tA$ can force a sole win, and up to what quota can $\tB$ force a sole win first? On the word $s=\bit{01010101}$, for example, the pattern $\bit{0101}$ appears three times as a factor (starting at positions $1$, $3$, and $5$), yet at most two occurrences are pairwise disjoint (positions $1\text{--}4$ and $5\text{--}8$), yielding score $2$ against four ones. Because zeros advance neither score directly, preventing an opponent from stalling forever becomes part of the contest.
+
+For each integer $k\ge 1$, define the target set
+\[
+  F_k = \{x_1\bit{1}x_2\bit{1}\cdots x_k\bit{1} : x_1,\dots,x_k\in\{\bit{0},\bit{1}\}\}.
+\]
+Starting from the empty word, players $\tA$ and $\tB$ alternately append one bit per move under perfect information from a fixed starting player $t\in\{\tA,\tB\}$. For each target word $w\in F_k$ and any finite prefix $s\in\{\bit{0},\bit{1}\}^*$, let $P_w(s)$ be the maximum number of pairwise disjoint occurrences of $w$ in $s$; occurrences of different target words are allowed to overlap. Write
+\[
+  M(s) = \max_{w\in F_k} P_w(s) \qquad\text{and}\qquad Z(s) = |s|_{\bit{1}},
+\]
+where $|s|_{\bit{1}}$ denotes the number of $\bit{1}$s in $s$. Both scores update after every move. Given positive integer quotas $a,b\ge 1$, player~$\tA$ wins solely if $M(s)=a$ is reached strictly before $Z(s)=b$, and player~$\tB$ wins solely if $Z(s)=b$ is reached strictly before $M(s)=a$. Reaching $M(s)=a$ and $Z(s)=b$ on the same move ends the game in a tie, and an infinite play that reaches neither quota is a draw. All quotas $a$ and $b$ in what follows are positive integers.
+
+For a fixed starter $t\in\{\tA,\tB\}$ and quota $a\ge 1$, let $L_t(a)$ be the largest integer $b\ge 1$ for which $\tB$ can force a sole win, taking $L_t(a)=0$ as a sentinel when $\tB$ has no winning positive quota. Let $U_t(a)$ be the least integer $b\ge 1$ for which $\tA$ can force a sole win. Because increasing $b$ only gives $\tA$ more ones before $\tB$ completes its quota, $\tB$ can force a sole win for every $1\le b\le L_t(a)$ and $\tA$ can force a sole win for every $b\ge U_t(a)$.
+
+\begin{theorem}\label{thm:main}
+For the four-target family $F_2$ and the eight-target family $F_3$, the exact sole-win boundaries are given in Table~\ref{tab:main}, where each pair lists the value from starter $t=\tA$ first and starter $t=\tB$ second.
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\caption{Exact sole-win boundaries $(L_{\tA}(a),L_{\tB}(a))$ and $(U_{\tA}(a),U_{\tB}(a))$ for $F_2$ and $F_3$.}
+\label{tab:main}
+\begin{tabular}{lccc}
+\toprule
+Family &
+\begin{tabular}{@{}c@{}}Largest $b$ for a $\tB$ sole win\\(all $a\ge 1$)\end{tabular} &
+\begin{tabular}{@{}c@{}}Least $b$ for an $\tA$ sole win\\($a=1$)\end{tabular} &
+\begin{tabular}{@{}c@{}}Least $b$ for an $\tA$ sole win\\($a\ge 2$)\end{tabular} \\
+\midrule
+$F_2$ & $(6a-4,\; 6a-3)$   & $(4,5)$ & $(7a-2,\; 7a-1)$ \\
+$F_3$ & $(16a-12,\; 16a-11)$ & $(6,7)$ & $(18a-11,\; 18a-10)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+To illustrate Theorem~\ref{thm:main}, take $k=3$ and $a=2$ with $\tA$ moving first. Player~$\tB$ can force $20$ ones before $\tA$ reaches two disjoint copies of any target in $F_3$, whereas at budgets $b\in\{21,22,23,24\}$ each player has a strategy preventing the other's sole win (individual plays in this intermediate band can still finish with a winner). Once $b\ge 25$, player~$\tA$ can force a finite sole win. When $\tB$ starts instead, all three intervals shift upward by one. For general $a\ge 2$, the non-forced intermediate band contains $U_t(a)-L_t(a)-1=a+1$ integer quotas for $F_2$ and $2a$ integer quotas for $F_3$. Taking asymptotic slopes $a/b$ yields the finite-win and nonloss rates $1/7$ and $1/6$ for $F_2$, and $1/18$ and $1/16$ for $F_3$.
+
+This paper sits at the intersection of alternating word-building games and quantitative games on finite graphs. In combinatorics on words, \citet{SaloTorma2014} introduced alternating word-building games on subshifts, \citet{MarcusTorma2020} studied the descriptional complexity of winning sets of regular languages, and \citet{Pegden2011} and \citet{Rosenfeld2024} analyzed alternating nonrepetitive word-building games; here, tracking repeated disjoint multiplicities under a simultaneous-completion tie rule raises a quantitative rate-and-intercept problem beyond single-occurrence forcing. On the quantitative side, positional mean-payoff games go back to \citet{EhrenfeuchtMycielski1979} and \citet{ZwickPaterson1996}, while multi-dimensional energy and mean-payoff games were developed by \citet{ChatterjeeDoyenHenzingerRaskin2010}, \citet{ChatterjeeRandourRaskin2014}, and \citet{VelnerEtAl2015}.
+
+Our proof proceeds in four stages. Section~\ref{sec:a1} resolves the single-occurrence case $a=1$ at every $k\ge 1$ by elementary strategies (Proposition~\ref{prop:a1}). Section~\ref{sec:prefix} reduces exact sole-win boundaries at every quota to opposing linear prefix invariants with one-sided progress (Lemma~\ref{lem:prefix}). Section~\ref{sec:capped} introduces a finite-state capped-deficit automaton that certifies $\tB$'s multi-coordinate invariant without storing unbounded counts (Lemma~\ref{lem:capped}), and Section~\ref{sec:certs} supplies the integer potentials and short opening trees proving Theorem~\ref{thm:main}. Section~\ref{sec:starter} establishes general starter-shift bounds, resolves $F_1$ explicitly (Proposition~\ref{prop:f1}), and formulates a starter conjecture for all $F_k$. Section~\ref{sec:discussion} describes the deterministic computational verification and relates our constructions to the multi-energy and word-game literature. Appendix~\ref{app:f2} prints both complete $14$-state $\tA$-controllers for $F_2$ so that all edge inequalities and the zero-run bound can be checked directly.
+
+\section{One required occurrence at any length}\label{sec:a1}
+
+\begin{proposition}\label{prop:a1}
+For $a=1$ and every $k\ge 1$, set $D_0=2k-1$ when $t=\tA$ and $D_0=2k$ when $t=\tB$. Then
+\[
+  L_t(1) = D_0 - 1 \qquad\text{and}\qquad U_t(1) = D_0 + 1.
+\]
+Moreover, at $b=D_0$ each player can force the game to terminate in finitely many moves with at least a tie from that player's perspective.
+\end{proposition}
+
+\begin{proof}
+A target word in $F_k$ occurs in a binary word $s$ if and only if $k$ consecutive positions of the same parity carry $\bit{1}$ and the first of those $k$ ones is preceded by at least one earlier letter (so it does not lie at position $1$).
+
+We first construct $\tA$'s strategy. When $t=\tA$, player~$\tA$ plays $\bit{0}$ on move $1$ and plays $\bit{1}$ on its next $k$ turns (odd positions $3,5,\dots,2k+1$). If $\tB$'s first $k$ bits (even positions $2,4,\dots,2k$) are all $\bit{1}$, then a target in $F_k$ completes on move $2k$ because position $2$ is preceded by $\tA$'s initial $\bit{0}$; at that moment $\tA$ has placed $k-1$ ones and $\tB$ has placed $k$ ones, so $Z=2k-1=D_0$. Otherwise $\tB$ plays at least one $\bit{0}$ among its first $k$ moves, and $\tA$'s $k$ ones at positions $3,5,\dots,2k+1$ complete a target by move $2k+1$ with at most $k+(k-1)=2k-1=D_0$ ones in total. When $t=\tB$, player~$\tA$ plays $\bit{1}$ on every turn (even positions $2,4,\dots,2k$); position $2$ is preceded by $\tB$'s first bit, so a target completes by move $2k$ with at most $2k=D_0$ ones in total. Thus $\tA$ forces a sole win whenever $b\ge D_0+1$ and forces at least a finite tie at $b=D_0$.
+
+We next construct $\tB$'s strategy. For $k=1$, player~$\tB$ simply plays $\bit{1}$ on every turn: when $t=\tA$, every target completion uses at least one $\bit{1}$, so $Z\ge 1=D_0$; when $t=\tB$, move $1$ is a $\bit{1}$ without a preceding letter, so any target completion requires at least a second $\bit{1}$, giving $Z\ge 2=D_0$.
+
+Now assume $k\ge 2$. Player~$\tB$ begins its own sequence of moves with $k-1$ ones when $t=\tA$, or $k$ ones when $t=\tB$, and thereafter repeats the period-$k$ block $\bit{0}\bit{1}^{k-1}$. Every run of ones on $\tB$'s parity after the opening has length at most $k-1$, and the lone opening run of $k$ ones when $t=\tB$ starts at physical position $1$ without a preceding letter; thus $\tB$'s parity never completes a target in $F_k$. Consequently, the first target occurrence must use $k$ ones on $\tA$'s parity. By the move on which $\tA$ places its $k$-th one, $\tB$ has already taken at least $k-1$ turns when $t=\tA$ (and at least $k$ turns when $t=\tB$), contributing all of $\tB$'s initial ones. Hence $Z\ge k+(k-1)=2k-1$ when $t=\tA$ and $Z\ge k+k=2k$ when $t=\tB$ at the first target completion. Because $k\ge 2$, player~$\tB$ plays $\bit{1}$ infinitely often on every infinite continuation, so $Z\to\infty$. Thus $\tB$ forces a sole win for every positive $b\le D_0-1$ (giving $L_{\tA}(1)=0$ when $k=1$) and forces at least a finite tie at $b=D_0$.
+\end{proof}
+
+\begin{remark}
+The same proof applies over any alphabet of size at least $2$ when the free coordinates $x_1,\dots,x_k$ range over the full alphabet and $\tB$ counts occurrences of a single distinguished symbol.
+\end{remark}
+
+\section{From prefix inequalities to sole wins}\label{sec:prefix}
+
+Call a strategy for either player \emph{progressing} if $Z(s)\to\infty$ along every infinite play compatible with it. Fix a starter $t\in\{\tA,\tB\}$, a positive integer $D$, and integers $c,d$ satisfying $c+d=D-1$. We consider opposing linear prefix inequalities maintained by $\tA$ and $\tB$ of the form
+\begin{equation}\label{eq:prefix-inv}
+  Z(s) - D M(s) \le c \quad\text{(for $\tA$)}
+  \qquad\text{and}\qquad
+  D M(s) - Z(s) \le d \quad\text{(for $\tB$)}.
+\end{equation}
+The two strategies in Lemma~\ref{lem:prefix} below are independent and may satisfy different progress properties.
+
+\begin{lemma}\label{lem:prefix}
+Fix $t\in\{\tA,\tB\}$, a positive integer $D$, integers $c,d$ with $c+d=D-1$, and a quota $a\ge 1$.
+\begin{enumerate}
+  \item If $\tA$ can maintain $Z-DM\le c$ on every prefix and $\tB$ has a progressing strategy maintaining $DM-Z\le d$ on every nonempty prefix, then $L_t(a)=D(a-1)+c$ (including the sentinel $0$ when $D(a-1)+c=0$).
+  \item If $\tA$ has a progressing strategy maintaining $Z-DM\le c$ on every prefix and $\tB$ can maintain $DM-Z\le d$ on every prefix with $M\ge a$, then $U_t(a)=D(a-1)+c+2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For the first assertion, suppose $\tB$ wins solely against $\tA$'s strategy. At the finishing move we have $Z=b$ and $M\le a-1$, so $\tA$'s inequality gives $b\le D(a-1)+c$. In particular, if $D(a-1)+c=0$ then no positive $b$ allows a $\tB$ sole win, giving $L_t(a)=0$. Conversely, suppose $1\le b\le D(a-1)+c=Da-d-1$ and $\tB$ plays its progressing strategy. On the empty prefix we have $M=0<a$; on every nonempty prefix up to and including the first attainment of $Z=b$, we have $Z\le b$ and hence $DM\le Z+d\le b+d\le Da-1<Da$, so $M\le a-1$. Since $\tB$'s strategy progresses, $Z=b$ is reached in finitely many moves, giving $\tB$ a sole win. Therefore $L_t(a)=D(a-1)+c$.
+
+For the second assertion, suppose $b\ge D(a-1)+c+2$ and $\tA$ plays its progressing strategy. Because $Z\to\infty$, either $\tA$ reaches $M=a$ while $Z\le D(a-1)+c<b$, or the play reaches a first prefix with $Z=D(a-1)+c+1<b$. At that prefix, $\tA$'s inequality gives $DM\ge Z-c=D(a-1)+1$, and integrality of $M$ forces $M\ge a$. Thus $\tA$ wins solely. Conversely, suppose $b\le D(a-1)+c+1=Da-d$ and $\tB$ plays its strategy. On any first prefix attaining $M=a$, $\tB$'s inequality gives $Z\ge Da-d\ge b$, so $Z$ has already reached or crossed $b$ on or before that move, ruling out a sole win for $\tA$. Therefore $U_t(a)=D(a-1)+c+2$.
+\end{proof}
+
+Requiring progress can change the optimal slope $D$. In $F_2$, for example, player~$\tA$'s safety strategy at $D=6$ allows endless runs of zeros, whereas $\tA$'s progressing strategy requires $D=7$. Consequently, $L_t(a)$ and $U_t(a)$ grow with different leading slopes even though the target set and initial position are identical.
+
+\section{Finite strategies from rounded score differences}\label{sec:capped}
+
+To track disjoint occurrences of a single target $w\in F_k$, store the length of the longest proper prefix of $w$ that appears as a suffix of the word since the most recent accepted occurrence of $w$, and reset that target's matcher to $0$ immediately upon completing $w$. Greedy acceptance maximizes the disjoint count: the earliest completion of $w$ can always replace the leftmost occurrence in any optimal disjoint packing of $w$, leaving at least as long a suffix available for the remaining copies. Running these matchers in parallel for all $w\in F_k$ gives a deterministic finite joint matcher with $14$ reachable states for $F_2$ and $52$ reachable states for $F_3$ before attaching the turn indicator $\tau\in\{\tA,\tB\}$.
+
+On any move, appending a bit $z\in\{0,1\}$ produces a target-completion indicator vector $r=(r_1,\dots,r_{2^k})\in\{0,1\}^{2^k}$, ordered lexicographically by target word. Because every word in $F_k$ has the same length $2k$, distinct words in $F_k$ cannot simultaneously be suffixes of the current prefix, and every target ends in $\bit{1}$. Consequently, at most one target completes on any single move:
+\begin{equation}\label{eq:single-hit}
+  \sum_{i=1}^{2^k} r_i \le 1, \qquad\text{with } r=0 \text{ whenever } z=0.
+\end{equation}
+
+For player~$\tA$, fix nonnegative integer weights $\omega=(\omega_1,\dots,\omega_{2^k})$ with $\sum_{i=1}^{2^k}\omega_i=D$ and assign each edge the scalar cost $z-\omega\cdot r$. Since $\omega\cdot P(s)\le \bigl(\sum_i \omega_i\bigr)\max_i P_{w_i}(s)=D M(s)$, any uniform upper bound $c$ on the accumulated cost $Z(s)-\omega\cdot P(s)$ implies $Z(s)-DM(s)\le c$.
+
+For player~$\tB$, the physical maximum $M(s)=\max_i P_{w_i}(s)$ depends on unbounded score differences across the $2^k$ targets. The next lemma replaces those unbounded differences by a finite state space obtained by capping lagging scores from below.
+
+\begin{lemma}\label{lem:capped}
+Fix an integer cap $K\ge 1$. Augment the joint matcher state and turn bit with a capped lag vector $\ell=(\ell_1,\dots,\ell_{2^k})\in\{0,1,\dots,K\}^{2^k}$ satisfying $\min_i \ell_i=0$. On a move appending $z\in\{0,1\}$ with nonnegative integer hit vector $r$, update the virtual-maximum increment $\Delta$ and next lag vector $\ell'$ by
+\begin{equation}\label{eq:lag-update}
+  \Delta = \max_i (r_i - \ell_i), \qquad \ell'_i = \min\bigl(K,\; \ell_i + \Delta - r_i\bigr).
+\end{equation}
+If a finite-state strategy for $\tB$ on this arena admits a nonnegative integer potential $h$ satisfying $D\Delta - z \le h(u) - h(v)$ on every allowed edge $u\to v$ (retaining both opponent moves at every $\tA$-turn), then starting from the empty-word root $u_0$ with $\ell=(0,\dots,0)$ every prefix $s$ obeys $DM(s)-Z(s)\le h(u_0)$. Moreover, any uniform upper bound on the length of consecutive $\bit{0}$-runs in the policy graph also holds on every physical play under this strategy.
+\end{lemma}
+
+\begin{proof}
+Maintain a virtual maximum $J$, initialized at $0$ and incremented by $\Delta$ on each move; the controller itself stores only $\ell$ and not $J$. After the update~\eqref{eq:lag-update}, the virtual score $J+\Delta-\ell'_i$ of target $i$ satisfies
+\[
+  J + \Delta - \ell'_i = \max\bigl\{J + \Delta - K,\; J - \ell_i + r_i\bigr\}.
+\]
+Hence if $P_{w_i}\le J-\ell_i$ before the move, then $P_{w_i}+r_i \le J+\Delta-\ell'_i$ after the move. At the empty word we have $P_{w_i}=0=J-\ell_i$ for every $i$, so $P_{w_i}(s)\le J-\ell_i$ holds inductively on every prefix $s$. Any index $i$ realizing $\Delta=\max_j(r_j-\ell_j)$ satisfies $\ell'_i=0$, so $\min_i \ell'_i=0$ is preserved and $J+\Delta$ remains the virtual maximum; in particular, $M(s)\le J$ on every prefix.
+
+Telescoping $D\Delta - z \le h(u) - h(v)$ along any play from $u_0$ to a state $u$ gives $DJ - Z(s) \le h(u_0) - h(u) \le h(u_0)$ because $h\ge 0$, whence $DM(s)-Z(s)\le DJ - Z(s)\le h(u_0)$. Equivalently, for every target $i$ the inequality $\Delta\ge r_i-\ell_i$ together with $\ell'_i\le \ell_i+\Delta-r_i$ implies
+\[
+  D r_i - z \le D\Delta - z + D(\ell_i - \ell'_i) \le \bigl(h(u) + D\ell_i\bigr) - \bigl(h(v) + D\ell'_i\bigr),
+\]
+so $h(u)+D\ell_i$ is a valid physical potential for coordinate $i$. Finally, because both opponent letters are retained at every $\tA$-turn, every physical play maps to a directed walk in the policy graph, preserving any uniform bound on consecutive zeros.
+\end{proof}
+
+If $\tB$ switches to this finite controller after a short opening prefix $s_{\mathrm{sw}}$ with known exact counts $P_{w_i}(s_{\mathrm{sw}})$ and $M_{\mathrm{sw}}=M(s_{\mathrm{sw}})$, we initialize the virtual state at $J=M_{\mathrm{sw}}$ and $\ell_i=\min\bigl(K,\, M_{\mathrm{sw}}-P_{w_i}(s_{\mathrm{sw}})\bigr)$, reaching a vertex $u_{\mathrm{sw}}$. The same induction starts from $P_{w_i}(s_{\mathrm{sw}})\le J-\ell_i$ and yields
+\begin{equation}\label{eq:switch-bound}
+  D M(s) - Z(s) \le D M_{\mathrm{sw}} - Z(s_{\mathrm{sw}}) + h(u_{\mathrm{sw}})
+\end{equation}
+on every continuation $s$ of $s_{\mathrm{sw}}$.
+
+At cap $K=1$, the single-hit property~\eqref{eq:single-hit} collapses~\eqref{eq:lag-update} into three cases, where $\ell_i=0$ marks a virtual leader and $\ell_i=1$ marks a lagging target (with at least one leader always present):
+\begin{enumerate}
+  \item if no target completes ($r=0$), then $\Delta=0$ and $\ell'=\ell$;
+  \item if a lagging target $j$ completes ($r_j=1$ and $\ell_j=1$), then $\Delta=0$ and target $j$ is promoted to a leader ($\ell'_j=0$, all other coordinates unchanged);
+  \item if a virtual leader $j$ completes ($r_j=1$ and $\ell_j=0$), then $\Delta=1$ and target $j$ becomes the unique leader ($\ell'_j=0$ and $\ell'_i=1$ for all $i\neq j$).
+\end{enumerate}
+Lemma~\ref{lem:capped} provides a sufficient finite certificate. Its success at $K=1$ on $F_2$ and $F_3$ makes no completeness assumption for a failed cap or for another target family.
+
+\section{The integer certificates}\label{sec:certs}
+
+We compute all eight finite controllers (one for each player at each of the four boundaries in Table~\ref{tab:certs}) by exact integer value iteration. For player~$\tA$, the arena vertices are pairs $(q,\tau)$ of a joint matcher state $q$ and turn indicator $\tau\in\{\tA,\tB\}$, with edge cost $g(u,v)=z-\omega\cdot r$. For player~$\tB$, the arena vertices are triples $(\ell,q,\tau)$ at cap $K=1$ with $\ell\in\{0,1\}^{2^k}\setminus\{(1,\dots,1)\}$ and edge cost $g(u,v)=D\Delta-z$. In each instance, the player owning the cost minimizes the maximum accumulated cost over finite prefixes, while both outgoing moves $\bit{0}$ and $\bit{1}$ are retained at every opponent vertex.
+
+Because no word in $F_k$ contains $\bit{00}$, reading two consecutive zeros from any matcher state synchronizes the joint matcher to the same unique residual state $\qzero$, in which each target starting with $\bit{0}$ has matched prefix length $1$ and each target starting with $\bit{1}$ has matched prefix length $0$. To enforce progress ($Z\to\infty$) for the progressing player ($\tA$ at $U_t$ and $\tB$ at $L_t$), we restrict that player's allowed action to $\bit{1}$ whenever the matcher state is $\qzero$ on that player's turn. For the non-progressing player, both bits remain allowed at every own turn.
+
+Starting from $h_0\equiv 0$, we iterate
+\begin{equation}\label{eq:value-iter}
+  h_{n+1}(u) = \max\!\left(0,\; \operatorname*{opt}_{u\to v}\bigl\{g(u,v) + h_n(v)\bigr\}\right),
+\end{equation}
+where $\operatorname*{opt}$ denotes $\min$ over allowed moves when the controller owns $u$ and $\max$ over both moves $\{\bit{0},\bit{1}\}$ when the opponent owns $u$. Once~\eqref{eq:value-iter} reaches a fixed point $h$, we extract the deterministic controller policy by playing $\bit{1}$ at every forced vertex and otherwise choosing a minimizing move, breaking ties in favor of $\bit{1}$ (that is, choosing $\bit{1}$ whenever $g(u,v_{\bit{1}})+h(v_{\bit{1}})\le g(u,v_{\bit{0}})+h(v_{\bit{0}})$). Direct substitution verifies $g(u,v)\le h(u)-h(v)$ on every retained edge (and for $\tB$ also verifies every per-coordinate physical inequality from Lemma~\ref{lem:capped}).
+
+The lexicographically ordered target words are $(\bit{0101},\bit{0111},\bit{1101},\bit{1111})$ for $F_2$ and $(\bit{010101},\allowbreak\bit{010111},\allowbreak\bit{011101},\allowbreak\bit{011111},\allowbreak\bit{110101},\allowbreak\bit{110111},\allowbreak\bit{111101},\allowbreak\bit{111111})$ for $F_3$. In this order, the integer weight vectors for $\tA$ are
+\[
+  \omega = (2,2,1,2) \text{ at } D=7 \quad\text{and}\quad \omega = (0,3,3,0) \text{ at } D=6 \qquad\text{for } F_2,
+\]
+and
+\[
+  \omega = (3,2,1,3,1,5,0,3) \text{ at } D=18 \quad\text{and}\quad \omega = (0,0,0,5,4,5,2,0) \text{ at } D=16 \qquad\text{for } F_3.
+\]
+Table~\ref{tab:certs} summarizes the resulting root credits $(c_{\tA},c_{\tB})$ and $(d_{\tA},d_{\tB})$ together with the verified upper bounds on consecutive zeros along the progressing policies.
+
+\begin{table}[ht]
+\centering
+\caption{Integer prefix-credit certificates and consecutive-zero bounds for $F_2$ and $F_3$. Each credit pair lists starter $\tA$ first and starter $\tB$ second; starred $\tB$ credits hold on every prefix with $M\ge 2$ via the opening trees below.}
+\label{tab:certs}
+\begin{tabular}{lrccc}
+\toprule
+Boundary & $D$ & $\tA$ credits $(c_{\tA},c_{\tB})$ & $\tB$ credits $(d_{\tA},d_{\tB})$ & Longest $\bit{0}$-run (progressing policy) \\
+\midrule
+$F_2$, $\tA$ sole & $7$  & $(3,4)$ & $(3,2)^*$   & $2$ \\
+$F_2$, $\tB$ sole & $6$  & $(2,3)$ & $(3,2)$     & $3$ \\
+$F_3$, $\tA$ sole & $18$ & $(5,6)$ & $(12,11)^*$ & $2$ \\
+$F_3$, $\tB$ sole & $16$ & $(4,5)$ & $(11,10)$   & $3$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+From the empty word, the raw $\tB$ potentials in the starred rows give $(4,3)$ for $F_2$ ($D=7$) and $(13,12)$ for $F_3$ ($D=18$), each one unit above the complementary values needed for Lemma~\ref{lem:prefix}. To lower each credit by $1$ on all prefixes with $M\ge 2$, player~$\tB$ follows a short deterministic opening tree and switches to the $K=1$ controller via~\eqref{eq:switch-bound} upon reaching any leaf listed below. In each list, every proper prefix with $\tA$ to move has both continuations, every proper prefix with $\tB$ to move has a single chosen continuation, and direct disjoint counting gives $M\le 1$ on every proper prefix before switching; the integer in parentheses is the exact switch bound $D M_{\mathrm{sw}}-Z(s_{\mathrm{sw}})+h(u_{\mathrm{sw}})$:
+\begin{itemize}
+  \item \textbf{$F_2$, $\tA$ starts ($d_{\tA}=3$):} $\bit{1}\ (3)$, $\bit{010}\ (3)$, $\bit{01100}\ (2)$, $\bit{01101001}\ (3)$, $\bit{0110101}\ (3)$.
+  \item \textbf{$F_2$, $\tB$ starts ($d_{\tB}=2$):} $\bit{1010}\ (2)$, $\bit{101100}\ (1)$, $\bit{101101001}\ (2)$, $\bit{10110101}\ (2)$, $\bit{1110}\ (1)$, $\bit{11111}\ (2)$.
+  \item \textbf{$F_3$, $\tA$ starts ($d_{\tA}=12$):} $\bit{1}\ (12)$, $\bit{010}\ (12)$, $\bit{01110}\ (10)$, $\bit{0111100}\ (9)$, $\bit{01111011}\ (12)$.
+  \item \textbf{$F_3$, $\tB$ starts ($d_{\tB}=11$):} $\bit{1010}\ (11)$, $\bit{101110}\ (9)$, $\bit{10111100}\ (8)$, $\bit{101111011}\ (11)$, $\bit{1110}\ (10)$, $\bit{111110}\ (8)$, $\bit{1111111}\ (11)$.
+\end{itemize}
+Because every proper prefix satisfies $M\le 1$, any prefix with $M\ge 2$ must extend one of these switch leaves, and hence obeys $DM-Z\le d_t$ by~\eqref{eq:switch-bound}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+In every row of Table~\ref{tab:certs}, each opposing credit pair satisfies $c_t+d_t=D-1$. Applying Lemma~\ref{lem:prefix}(1) to the unstarred rows gives $L_t(a)$ for all $a\ge 1$. Applying Lemma~\ref{lem:prefix}(2) to the starred rows gives $U_t(a)$ for all $a\ge 2$, while Proposition~\ref{prop:a1} supplies $U_t(1)=(4,5)$ for $F_2$ and $(6,7)$ for $F_3$.
+\end{proof}
+
+For each boundary and starter, one fixed finite-state controller handles every quota $a\ge 2$, while Proposition~\ref{prop:a1} supplies the separate $\tA$ strategy at $a=1$. In our construction, the reachable turn-labeled state counts are $23$ and $61$ for $\tA$'s progressing policies at $D=7$ and $D=18$, and $154$ and $4{,}645$ for $\tB$'s progressing policies at $D=6$ and $D=16$.
+
+The same certificates give linear move-count bounds for forced sole wins. Restricting the progressing player to $\bit{1}$ at $\qzero$ already rules out four consecutive zeros, and topological inspection of the retained $\bit{0}$-edge subgraph confirms that it is acyclic with longest directed path $2$ for $\tA$'s progressing policies ($D=7,18$) and $3$ for $\tB$'s progressing policies ($D=6,16$). Because every target word in $F_k$ ends in $\bit{1}$, an $\tA$ sole win finishes on a $\bit{1}$ with $m\le b-1$ ones, so the winning word decomposes as $\bit{0}^{n_1}\bit{1}\cdots\bit{0}^{n_m}\bit{1}$ with each $n_j\le 2$; for $a\ge 2$ this yields a sole win within $3(b-1)=3b-3$ moves. At $a=1$, Proposition~\ref{prop:a1} gives deadlines $2k+1$ (from $\tA$-start) and $2k$ (from $\tB$-start), which also satisfy $2k+1\le 6k-3\le 3b-3$ since $b\ge U_{\tA}(1)=2k$. Similarly, a $\tB$ sole win finishes on the $b$-th $\bit{1}$ with at most $b$ preceding runs of at most $3$ zeros, hence within $4b$ moves.
+
+\section{Changing the starter}\label{sec:starter}
+
+\begin{proposition}\label{prop:starter}
+For any finite set of nonempty target words for $\tA$ (scored by pairwise disjoint occurrences against $\tB$ counting ones), whenever the relevant sole-win boundaries are finite at quota $a\ge 1$,
+\[
+  0 \le U_{\tB}(a) - U_{\tA}(a) \le 1
+  \qquad\text{and}\qquad
+  0 \le L_{\tB}(a) - L_{\tA}(a) \le 1.
+\]
+\end{proposition}
+
+\begin{proof}
+When $\tA$ starts, $\tA$ may prepend $\bit{0}$ on move $1$ and then follow any $\tB$-start strategy on the remaining suffix. This opening adds no ones and leaves every disjoint packing in the suffix available, so $U_{\tA}(a)\le U_{\tB}(a)$. Conversely, when $\tB$ starts, $\tA$ may ignore $\tB$'s first bit and follow any $\tA$-start strategy on the remaining suffix; $\tB$'s initial bit contributes at most one extra $\bit{1}$, so $U_{\tB}(a)\le U_{\tA}(a)+1$.
+
+For fixed quotas $(a,b)$, failure of $\tB$'s finite reachability objective (a sole win for $\tB$) yields a safety strategy for $\tA$ on the finite graph of truncated counts that prevents $\tB$ from winning solely. Applying the same two simulations to these safety strategies shows that if $\tA$ prevents a $\tB$ sole win at budget $b$ from $t=\tB$ then $\tA$ also prevents it at budget $b$ from $t=\tA$ (so $L_{\tA}(a)\le L_{\tB}(a)$), and if $\tA$ prevents it at budget $b$ from $t=\tA$ then $\tA$ prevents it at budget $b+1$ from $t=\tB$ (so $L_{\tB}(a)\le L_{\tA}(a)+1$).
+\end{proof}
+
+Before stating the general starter conjecture for $F_k$, we record the exact solution for $F_1=\{\bit{01},\bit{11}\}$.
+
+\begin{proposition}\label{prop:f1}
+For $F_1=\{\bit{01},\bit{11}\}$ and every integer $a\ge 1$,
+\[
+  \bigl(L_{\tA}(a),L_{\tB}(a)\bigr) = (a-1,\; a)
+  \qquad\text{and}\qquad
+  \bigl(U_{\tA}(a),U_{\tB}(a)\bigr) = (2a,\; 2a+1).
+\]
+\end{proposition}
+
+\begin{proof}
+For the lower boundary ($D=1$), let $\tA$ play $\bit{0}$ on every turn. Every $\bit{1}$ played by $\tB$ after move $1$ is immediately preceded by an $\tA$-zero, forming pairwise disjoint copies of $\bit{01}$; thus $Z-M\le Z-P_{\bit{01}}\le 0$ when $t=\tA$ and $\le 1$ when $t=\tB$. Conversely, let $\tB$ play $\bit{1}$ on every turn (which progresses). Every copy of $\bit{01}$ or $\bit{11}$ uses at least one $\bit{1}$, so $M-Z\le 0$ on every prefix. When $t=\tB$, the initial $\bit{1}$ at move $1$ cannot end a copy of $\bit{01}$ while $P_{\bit{11}}\le \lfloor Z/2\rfloor \le Z-1$ for all $Z\ge 1$, so $M-Z\le -1$ on every nonempty prefix. Lemma~\ref{lem:prefix}(1) with $D=1$ and $(c,d)=(0,0)$ for $t=\tA$ or $(1,-1)$ for $t=\tB$ gives $L_{\tA}(a)=a-1$ and $L_{\tB}(a)=a$.
+
+For the upper boundary ($D=2$), let $\tA$ open with $\bit{0}$ when $t=\tA$ and thereafter always play the complement of $\tB$'s preceding bit. Because $\tA$ replies $\bit{1}$ to every $\bit{0}$ from $\tB$, no prefix contains $\bit{000}$ and $\tA$'s strategy progresses. Put $c=0$ for $t=\tA$ and $c=1$ for $t=\tB$. We verify inductively that $Z-2P_{\bit{01}}\le c$ holds after any $\tA$-move ending in $\bit{0}$ (and on the preceding $\tB$-move), while $Z-2P_{\bit{01}}\le c-1$ holds immediately after any $\tA$-move ending in $\bit{1}$. From a word ending in $\bit{0}$, a $\bit{1}$ from $\tB$ completes a disjoint $\bit{01}$ and drops $Z-2P_{\bit{01}}$ by $1$ (followed by $\tA$ playing $\bit{0}$), whereas a $\bit{0}$ from $\tB$ lets $\tA$ reply $\bit{1}$ to complete a disjoint $\bit{01}$ and again drop $Z-2P_{\bit{01}}$ by $1$. From a word ending in $\bit{1}$, a $\bit{0}$ from $\tB$ lets $\tA$ reply $\bit{1}$ for another $\bit{01}$, whereas a $\bit{1}$ from $\tB$ raises $Z-2P_{\bit{01}}$ by $1$ to at most $c$ (followed by $\tA$ playing $\bit{0}$). Hence $Z-2M\le Z-2P_{\bit{01}}\le c$ on every prefix.
+
+Conversely, let $\tB$ open with $\bit{1}$ when $t=\tB$ and thereafter always copy $\tA$'s preceding bit. Unconditionally $2P_{\bit{11}}\le Z$. Moreover, every occurrence of $\bit{01}$ ends at the first $\bit{1}$ of a matched $\bit{11}$ pair after every earlier such pair has already received $\tB$'s matching $\bit{1}$ (plus $\tB$'s initial $\bit{1}$ when $t=\tB$). Thus $2P_{\bit{01}}-Z\le 1$ when $t=\tA$ and $\le 0$ when $t=\tB$, giving $2M-Z\le 1-c$ on every prefix. Lemma~\ref{lem:prefix}(2) with $D=2$ yields $U_{\tA}(a)=2a$ and $U_{\tB}(a)=2a+1$.
+\end{proof}
+
+\begin{conjecture}[Starter shift for $F_k$]\label{conj:starter}
+For every $k\ge 1$ and every $a\ge 1$, both starter differences equal one:
+\[
+  L_{\tB}(a) - L_{\tA}(a) = 1 \qquad\text{and}\qquad U_{\tB}(a) - U_{\tA}(a) = 1.
+\]
+\end{conjecture}
+
+Proposition~\ref{prop:a1} proves Conjecture~\ref{conj:starter} at $a=1$ for every $k\ge 1$, Proposition~\ref{prop:f1} proves it for $k=1$ and all $a\ge 1$, and Theorem~\ref{thm:main} proves it for $k=2,3$ and all $a\ge 1$. At $k=4$ and $a=2$, exact finite-game computation gives $(L_{\tA}(2),L_{\tB}(2))=(43,44)$ and $(U_{\tA}(2),U_{\tB}(2))=(49,50)$, leaving five intermediate budgets ($44\text{--}48$ from $\tA$-start and $45\text{--}49$ from $\tB$-start). A single verified instance with zero starter difference in either boundary would refute Conjecture~\ref{conj:starter}. The conjecture concerns only the starter intercepts and makes no assumption on the limiting slopes for $k\ge 4$.
+
+\section{Verification, prior work, and scope}\label{sec:discussion}
+
+The accompanying exact fixed-point solver reconstructs the joint matchers from the target words, computes all eight finite controllers and integer potentials, checks every scalar and physical per-coordinate edge inequality, certifies the consecutive-zero bounds on the reachable zero-bit subgraphs, verifies all four opening trees, and exports the eight complete action-table certificates. Separately, two exact finite-game reachability programs compute the strict sole-win frontiers directly from raw disjoint counts without taking any controller or weight parameters as input: one uses proper-prefix residual matchers, while the other maintains literal suffixes of length $2k-1$ together with independent per-target cooldown timers and cross-checks greedy counts against dynamic programming. Both treat simultaneous completion as a tie outside either sole-win objective. Direct reachability computations cover $a=1,\dots,24$ for $F_2$, $a=1,\dots,6$ for $F_3$, $a=1,2$ for $F_4$, and $a=1$ for $F_1$ through $F_8$, confirming Theorem~\ref{thm:main}, Proposition~\ref{prop:a1}, and the $F_4$ values at $a=2$. The proof for arbitrary $a$ relies solely on the finite prefix certificates of Sections~\ref{sec:a1}--\ref{sec:certs}.
+
+In the quantitative games literature, single-dimensional mean-payoff games admit memoryless optimal strategies \citep{EhrenfeuchtMycielski1979,ZwickPaterson1996}, whereas multi-dimensional energy and mean-payoff games require memory in general: finite memory suffices for multi-energy safety games, while multi-mean-payoff games can require infinite memory \citep{ChatterjeeDoyenHenzingerRaskin2010,ChatterjeeRandourRaskin2014,VelnerEtAl2015}. Specifically, Lemma~3 of \citet{ChatterjeeDoyenHenzingerRaskin2010} (pp.~509--510) establishes finite-memory winning strategies for the unknown-initial-credit multi-energy problem, and its self-covering argument preserves any fixed winning initial credit. Converting those infinite-horizon existence results into exact finite-quota sole-win boundaries requires four additional steps.
+
+First, $\tB$'s prefix invariant $DM-Z\le d$ is a multi-energy conjunction across all $|F_k|$ physical coordinates $z-Dr_i$, whereas $\tA$'s invariant $Z-DM\le c$ is a disjunction across targets that we scalarize using nonnegative integer weights $\omega_i$ ($\sum_i \omega_i=D$) into a single energy coordinate $\omega\cdot r-z$. Second, Lemma~\ref{lem:prefix} converts the two opposing prefix inequalities into separate sole-win boundaries $L_t(a)$ and $U_t(a)$. As Section~\ref{sec:prefix} shows, the player forcing a sole win must also force progress ($Z\to\infty$), which shifts the optimal slope (from $6$ to $7$ for $F_2$ and from $16$ to $18$ for $F_3$). For budgets strictly between $L_t(a)$ and $U_t(a)$, each player can prevent the other's sole win. This non-forced interval classifies forced outcomes rather than individual plays: at $a=1$, Proposition~\ref{prop:a1} yields a finite simultaneous tie at $b=D_0$, whereas for $a\ge 2$ it permits either a simultaneous tie or endless zero stalling. Conversely, an individual legal play can also end in a tie outside the interval: for instance, on $F_2$ from $\tA$-start at $a=2$ and $b=4<L_{\tA}(2)=8$, the play $\bit{01010101}$ completes both quotas simultaneously on ply~$8$ even though $\tB$ has a forced sole-win strategy.
+
+Third, progress ($Z\to\infty$) is enforced asymmetrically. At each boundary the progressing claimant follows the same forced-$\bit{1}$ rule at the synchronized two-zero matcher state $\qzero$; this caps consecutive zeros at $2$ for $\tA$ at $U_t$ and at $3$ for $\tB$ at $L_t$, and in multi-energy terms corresponds to routing forbidden stalls to an energy-losing sink. By contrast, the defending player needs only pure energy safety because infinite zero stalling already prevents the opponent from winning. Fourth, empty-word multi-energy safety produces raw $\tB$ credits $(4,3)$ for $F_2$ and $(13,12)$ for $F_3$, each one unit too large to match $\tA$'s upper-boundary credits; conditioning on $M\ge 2$ via the explicit opening trees reduces $\tB$'s credit by $1$ for every $a\ge 2$ (with Proposition~\ref{prop:a1} resolving $a=1$). Moreover, Lemma~\ref{lem:capped} at cap $K=1$ yields explicit finite action tables and integer potentials rather than mere existence.
+
+In combinatorics on words, alternating word-building games have been investigated for subshifts \citep{SaloTorma2014}, regular languages \citep{MarcusTorma2020}, and nonrepetitive sequences \citep{Pegden2011,Rosenfeld2024}, where the primary question is whether a player can force or avoid a target language. Introducing disjoint occurrence quotas and a simultaneous-completion tie rule adds an exact rate-and-intercept problem once single-occurrence forcing is known. Because $|F_k|=2^k$ doubles with each increment of $k$, determining the exact limiting slopes, deciding whether comparable capped-deficit certificates exist for $k\ge 4$, and resolving Conjecture~\ref{conj:starter} remain open.
+
+\appendix
+
+\section{Complete finite controllers for player~A on \texorpdfstring{$F_2$}{F2}}\label{app:f2}
+
+To make a complete finite certificate checkable directly on the page, Table~\ref{tab:f2-a-controllers} lists all $14$ states of the joint proper-prefix matcher for $F_2=\{w_1,w_2,w_3,w_4\}=\{\bit{0101},\bit{0111},\bit{1101},\bit{1111}\}$, its deterministic transitions $\delta(q,\bit{0})$ and $\delta(q,\bit{1})$ (with completed target on bit $\bit{1}$; no target completes on bit $\bit{0}$), and both optimal $\tA$-controllers: the progressing controller $(\pi_7,h_7)$ at $D=7$, $\omega=(2,2,1,2)$, and the safety controller $(\pi_6,h_6)$ at $D=6$, $\omega=(0,3,3,0)$.
+
+\begin{table}[ht]
+\centering
+\caption{Complete $14$-state joint matcher and both $\tA$-controllers for $F_2$ ($w_1=\bit{0101}$, $w_2=\bit{0111}$, $w_3=\bit{1101}$, $w_4=\bit{1111}$). State $q=0$ is the empty-word root and state $q=1$ is the two-zero synchronized state $\qzero$.}
+\label{tab:f2-a-controllers}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{rcrrc@{\hspace{1.0em}}ccc@{\hspace{1.0em}}ccc}
+\toprule
+ & & & & & \multicolumn{3}{c}{$D=7,\;\omega=(2,2,1,2)$} & \multicolumn{3}{c}{$D=6,\;\omega=(0,3,3,0)$} \\
+\cmidrule(lr{0.9em}){6-8}\cmidrule(l){9-11}
+$q$ & Matched prefixes & $\delta(q,\bit{0})$ & $\delta(q,\bit{1})$ & Hit & $\pi_7(q)$ & $h_7(q,\tA)$ & $h_7(q,\tB)$ & $\pi_6(q)$ & $h_6(q,\tA)$ & $h_6(q,\tB)$ \\
+\midrule
+0  & $(0,0,0,0)$ & 1 & 2  & --    & \bit{0} & 3 & 4 & \bit{0} & 2 & 3 \\
+1  & $(1,1,0,0)$ & 1 & 3  & --    & \bit{1} & 2 & 3 & \bit{0} & 2 & 2 \\
+2  & $(0,0,1,1)$ & 1 & 4  & --    & \bit{0} & 3 & 3 & \bit{0} & 2 & 3 \\
+3  & $(2,2,1,1)$ & 5 & 6  & --    & \bit{1} & 2 & 1 & \bit{1} & 1 & 2 \\
+4  & $(0,0,2,2)$ & 7 & 8  & --    & \bit{1} & 2 & 3 & \bit{0} & 2 & 3 \\
+5  & $(3,1,0,0)$ & 1 & 9  & $w_1$ & \bit{1} & 1 & 2 & \bit{0} & 2 & 2 \\
+6  & $(0,3,2,2)$ & 7 & 8  & $w_2$ & \bit{1} & 0 & 1 & \bit{1} & 1 & 0 \\
+7  & $(1,1,3,0)$ & 1 & 10 & $w_3$ & \bit{1} & 1 & 2 & \bit{1} & 0 & 2 \\
+8  & $(0,0,2,3)$ & 7 & 11 & $w_4$ & \bit{1} & 2 & 1 & \bit{0} & 2 & 3 \\
+9  & $(0,2,1,1)$ & 1 & 6  & --    & \bit{1} & 2 & 2 & \bit{1} & 1 & 2 \\
+10 & $(2,2,0,1)$ & 5 & 12 & --    & \bit{0} & 2 & 1 & \bit{0} & 2 & 2 \\
+11 & $(0,0,2,0)$ & 7 & 13 & --    & \bit{0} & 2 & 3 & \bit{0} & 2 & 3 \\
+12 & $(0,3,1,2)$ & 1 & 8  & $w_2$ & \bit{1} & 0 & 2 & \bit{1} & 1 & 2 \\
+13 & $(0,0,2,1)$ & 7 & 4  & --    & \bit{0} & 2 & 3 & \bit{0} & 2 & 3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Every row of Table~\ref{tab:f2-a-controllers} satisfies the three potential inequalities
+\begin{align*}
+  z - \omega\cdot r &\le h(q,\tA) - h\bigl(\delta(q,z),\tB\bigr) &&\text{for } z=\pi(q), \\
+  z - \omega\cdot r &\le h(q,\tB) - h\bigl(\delta(q,z),\tA\bigr) &&\text{for } z\in\{0,1\},
+\end{align*}
+giving the root credits $(h_7(0,\tA),h_7(0,\tB))=(3,4)$ and $(h_6(0,\tA),h_6(0,\tB))=(2,3)$ directly. Moreover, the zero-run bound for $\pi_7$ can be read off at a glance: every $\bit{0}$-transition maps into $\{1,5,7\}$, and $\pi_7(1)=\pi_7(5)=\pi_7(7)=\bit{1}$. Thus whenever $\tB$ plays $\bit{0}$, player~$\tA$ immediately replies $\bit{1}$, so no play under $\pi_7$ can contain three consecutive zeros. By contrast, $\pi_6(1)=\bit{0}$ loops at state $q=1$ on $\bit{0}$, illustrating directly why the $D=6$ safety controller does not enforce progress.
+
+\clearpage
+\section*{Declarations}
+
+\noindent\textbf{Funding.} Not applicable.
+
+\smallskip
+\noindent\textbf{Competing interests.} The author declares no competing interests.
+
+\smallskip
+\noindent\textbf{Data availability.} The release archive includes all verification code in \texttt{verification/} and all eight exported finite-controller JSON certificates in \texttt{verification/certs/}: specifically, the fixed-point controller solver \texttt{finite\_controllers.py} together with the two separate reachability verifiers \texttt{check\_fk\_frontiers.py} and \texttt{verify\_physical\_quotas.py}.
+
+\smallskip
+\noindent\textbf{Declaration of AI.} Generative AI systems, specifically OpenAI Codex (GPT-series models) and Google Antigravity (Gemini-series models), were used extensively throughout this work under the author's direction, including problem formulation, proof discovery and development, verification software, literature and citation verification, and manuscript drafting and revision. All finite-controller certificates and finite-quota frontiers are verified by executing the accompanying deterministic pure-integer Python scripts and exported JSON tables, while all analytical proofs underwent author-directed review and multi-pass adversarial AI critique and have not yet undergone separate human peer refereeing. This extensive use of AI is disclosed transparently, and the author takes full responsibility for all mathematical arguments, certificates, citations, and claims in the manuscript.
+
+\bibliographystyle{plainnat}
+{\small\setlength{\bibsep}{2.5pt plus 0.5pt}\raggedright\bibliography{references}}
+
+\end{document}

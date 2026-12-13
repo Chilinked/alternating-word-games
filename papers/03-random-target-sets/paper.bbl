@@ -1,0 +1,104 @@
+\begin{thebibliography}{13}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Balogh et~al.(2012)Balogh, Bollob{\'a}s, and
+  Morris]{BaloghBollobasMorris2012}
+J{\'o}zsef Balogh, B{\'e}la Bollob{\'a}s, and Robert Morris.
+\newblock Graph bootstrap percolation.
+\newblock \emph{Random Structures \& Algorithms}, 41\penalty0 (4):\penalty0
+  413--440, 2012.
+\newblock \doi{10.1002/rsa.20458}.
+
+\bibitem[Dvo{\v{r}}{\'a}k et~al.(2026)Dvo{\v{r}}{\'a}k, Mond, and
+  Souza]{DvorakMondSouza2026}
+Vojt{\v{e}}ch Dvo{\v{r}}{\'a}k, Adva Mond, and Victor Souza.
+\newblock The {Maker}--{Breaker} percolation game on the square lattice.
+\newblock \emph{Journal of Combinatorial Theory, Series B}, 177:\penalty0
+  31--66, 2026.
+\newblock \doi{10.1016/j.jctb.2025.10.010}.
+
+\bibitem[Fine and Wilf(1965)]{FineWilf1965}
+N.~J. Fine and H.~S. Wilf.
+\newblock Uniqueness theorems for periodic functions.
+\newblock \emph{Proceedings of the American Mathematical Society}, 16\penalty0
+  (1):\penalty0 109--114, 1965.
+\newblock \doi{10.1090/S0002-9939-1965-0174934-9}.
+
+\bibitem[Gale and Stewart(1953)]{GaleStewart1953}
+David Gale and Frank~M. Stewart.
+\newblock Infinite games with perfect information.
+\newblock In H.~W. Kuhn and A.~W. Tucker, editors, \emph{Contributions to the
+  Theory of Games, Volume II}, volume~28 of \emph{Annals of Mathematics
+  Studies}, pages 245--266. Princeton University Press, 1953.
+\newblock \doi{10.1515/9781400881970-014}.
+
+\bibitem[Grytczuk et~al.(2013)Grytczuk, Kozik, and
+  Micek]{GrytczukKozikMicek2013}
+Jaros{\l}aw Grytczuk, Jakub Kozik, and Piotr Micek.
+\newblock A new approach to nonrepetitive sequences.
+\newblock \emph{Random Structures \& Algorithms}, 42\penalty0 (2):\penalty0
+  214--225, 2013.
+\newblock \doi{10.1002/rsa.20411}.
+
+\bibitem[Hartarsky and Lichev(2026)]{HartarskyLichev2026}
+Ivailo Hartarsky and Lyuben Lichev.
+\newblock Explosive appearance of cores and bootstrap percolation on lattices.
+\newblock \emph{Combinatorica}, 46\penalty0 (3):\penalty0 Art.~17, 2026.
+\newblock \doi{10.1007/s00493-026-00213-2}.
+
+\bibitem[Janson and Luczak(2008)]{JansonLuczak2008}
+Svante Janson and Malwina~J. Luczak.
+\newblock Asymptotic normality of the {$k$}-core in random graphs.
+\newblock \emph{The Annals of Applied Probability}, 18\penalty0 (3):\penalty0
+  1085--1137, 2008.
+\newblock \doi{10.1214/07-AAP478}.
+
+\bibitem[McGoff(2012)]{McGoff2012}
+Kevin McGoff.
+\newblock Random subshifts of finite type.
+\newblock \emph{The Annals of Probability}, 40\penalty0 (2):\penalty0 648--694,
+  2012.
+\newblock \doi{10.1214/10-AOP636}.
+
+\bibitem[Mykkeltveit(1972)]{Mykkeltveit1972}
+Johannes Mykkeltveit.
+\newblock A proof of {Golomb}'s conjecture for the de {Bruijn} graph.
+\newblock \emph{Journal of Combinatorial Theory, Series B}, 13\penalty0
+  (1):\penalty0 40--45, 1972.
+\newblock \doi{10.1016/0095-8956(72)90006-8}.
+
+\bibitem[Pegden(2011)]{Pegden2011}
+Wesley Pegden.
+\newblock Highly nonrepetitive sequences: Winning strategies from the local
+  lemma.
+\newblock \emph{Random Structures \& Algorithms}, 38\penalty0 (1--2):\penalty0
+  140--161, 2011.
+\newblock \doi{10.1002/rsa.20354}.
+
+\bibitem[Pittel et~al.(1996)Pittel, Spencer, and
+  Wormald]{PittelSpencerWormald1996}
+Boris Pittel, Joel Spencer, and Nicholas Wormald.
+\newblock Sudden emergence of a giant {$k$}-core in a random graph.
+\newblock \emph{Journal of Combinatorial Theory, Series B}, 67\penalty0
+  (1):\penalty0 111--151, 1996.
+\newblock \doi{10.1006/jctb.1996.0036}.
+
+\bibitem[Rosenfeld(2024)]{Rosenfeld2024}
+Matthieu Rosenfeld.
+\newblock Ann wins the nonrepetitive game over four letters and the
+  erase-repetition game over six letters.
+\newblock \emph{European Journal of Combinatorics}, 118:\penalty0 103924, 2024.
+\newblock \doi{10.1016/j.ejc.2024.103924}.
+
+\bibitem[Salo and T{\"o}rm{\"a}(2014)]{SaloTorma2014}
+Ville Salo and Ilkka T{\"o}rm{\"a}.
+\newblock Playing with subshifts.
+\newblock \emph{Fundamenta Informaticae}, 132\penalty0 (1):\penalty0 131--152,
+  2014.
+\newblock \doi{10.3233/FI-2014-1037}.
+
+\end{thebibliography}

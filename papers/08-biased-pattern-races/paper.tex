@@ -1,0 +1,791 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,enumitem,microtype,xcolor}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,allcolors=blue!55!black]{hyperref}
+\hypersetup{
+  pdftitle={Rational power laws in biased-turn alternating pattern races},
+  pdfauthor={Lin Kevin Qi}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{problem}[theorem]{Open Problem}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\lo}{\underline\gamma}
+\newcommand{\hi}{\overline\gamma}
+\DeclareMathOperator{\Prb}{\mathbb P}
+
+\title{Rational power laws in biased-turn alternating pattern races}
+\author{Lin Kevin Qi}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Unequal periodic turn schedules transform the asymptotic growth of alternating pattern races over a $q$-letter alphabet ($q\ge 2$). Whereas strictly alternating play yields only integer powers of $q$, we prove that biased $(r_A:r_B)$ block schedules realize every rational $a/d>0$ as $\Theta_{a,d}(q^{a/d})$ against unrestricted history-dependent opponents without polylogarithmic loss. Here two players append letters to a shared word, racing for large quotas of disjoint occurrences of any length-$m$ word against any length-$(m+g)$ word. For $m=1$, we determine the exact exponent for every block schedule; for arbitrary periodic schedules, product strategies yield a lower bound with a half-integral exponent. Finally, we establish a three-parameter general-gap phase diagram, prove $\Theta_{r_A,m,S_B}(q^{1-1/r_A})$ for the worst-case sub-threshold ratio ($r_B=1$, $m\ge r_A$, $g=1$) over $S_B$-state responders, and match it against unrestricted opponents at $m\in\{r_A,r_A+1\}$.
+\end{abstract}
+
+\smallskip
+\noindent\textbf{MSC 2020:} Primary 05A05, 68R15; Secondary 91A46, 60G42.\\
+\noindent\textbf{Keywords:} alternating word games; biased turn schedules; disjoint pattern occurrences; rational power laws; radix hashing; supermartingale bounds.
+
+\section{Introduction and model}
+\label{sec:intro}
+
+When two players build a shared $q$-ary word by appending letters in unequal blocks of turns, racing to reach large quotas of pairwise disjoint occurrences of any pattern of length~$m$ against any pattern of length~$m+g$, which growth exponents~$q^\theta$ can occur as $q\to\infty$? Under strictly alternating ($1:1$) play, the asymptotic quota threshold always scales as an integer power $\Theta(q^{\lfloor g/2\rfloor})$ uniformly in~$m$ and~$g$ \cite{Qi2026UniformGaps}; in particular, at consecutive lengths $m=1$ and $L=2$ it never exceeds~$2$. Give the short-pattern player two moves for every reply of the opponent (schedule~$2:1$), and the threshold at $(m,L)=(1,2)$ jumps immediately to $\Theta(\sqrt{q})$, lying between $(\lfloor\sqrt{q}\rfloor^{-1}+\lfloor\sqrt{q}\rfloor q^{-1}+q^{-1})^{-1}$ and $2\sqrt{q}+2$ for every $q\ge 2$. Under $(3:1)$ play at $(m,L)=(2,3)$, it reaches $\Theta(q^{2/3})$. Our flagship result (Theorem~\ref{thm:unrestricted-biased-frontiers}(1)) proves that biased block schedules realize \emph{every} positive rational exponent $a/d\in\mathbb Q_{>0}$ two-sided as $\Theta_{a,d}(q^{a/d})$ against unrestricted history-dependent opponents, with no polylogarithmic loss.
+
+\medskip
+\noindent\textbf{Model and notation.}
+Fix an integer alphabet size $q\ge 2$ and set $\Sigma:=\{0,1,\dots,q-1\}$. All words $w=(w_0,\dots,w_{n-1})\in\Sigma^n$ are $0$-indexed, with factor notation $w[i..j]:=(w_i,\dots,w_j)$. Fix a periodic binary turn schedule $\tau=(\tau_0,\dots,\tau_{T-1})\in\{A,B\}^T$ of period $T\ge 2$ containing $r_A\ge 1$ positions equal to~$A$ and $r_B:=T-r_A\ge 1$ positions equal to~$B$. Given an initial phase $\iota\in\{0,\dots,T-1\}$, on ply $j\ge 1$ player $\tau_{(\iota+j-1)\bmod T}$ appends one letter from~$\Sigma$ to the shared word. Both players see the complete history and may use any letter of~$\Sigma$.
+
+In the \emph{biased $(r_A:r_B)$ block schedule}, $\tau=A^{r_A}B^{r_B}$. When $\iota=0$, the shared word partitions into $T$-ply rounds $t=0,1,\dots$, where round~$t$ consists of $A$'s block $X_t=(X_{t,0},\dots,X_{t,r_A-1})\in\Sigma^{r_A}$ followed by $B$'s block $Y_t=(Y_{t,0},\dots,Y_{t,r_B-1})\in\Sigma^{r_B}$, and $S_{nT}$ denotes the prefix of length~$nT$ after~$n$ full rounds. We use the shorthand $(r_A:r_B,m,L)$ for the biased $(r_A:r_B)$ race with short length $m\ge 1$ and long length $L=m+g$ ($g\ge 1$).
+
+For a finite word $S$ and a pattern $w\in\Sigma^j$, let $\nu_w(S)$ denote the maximum number of pairwise disjoint occurrences of~$w$ in~$S$, and set $F_j(S):=\max_{w\in\Sigma^j}\nu_w(S)$. Scanning from left to right and accepting an occurrence of~$w$ whenever it starts past the previously accepted endpoint attains $\nu_w(S)$ on every prefix. In the finite-quota race with parameters $(q,m,L)$ and positive integer quotas $(K,b)$, Player~$A$ wins when $F_m(S)\ge K$ strictly before $F_L(S)\ge b$, Player~$B$ wins when $F_L(S)\ge b$ strictly before $F_m(S)\ge K$, and simultaneous completion is a draw. Both goals are tested after every ply. Partitioning a play into disjoint length-$L$ blocks shows that $F_L(S)\ge b$ must occur by ply $L(q^L(b-1)+1)$ if play lasts that long, so every finite-quota race is a finite perfect-information game.
+
+Write $A_b^\iota$ for the largest $A$-quota~$K$ at which Player~$A$ can force a sole win against $B$-quota~$b$ from initial phase~$\iota$, taking $A_b^\iota=0$ if none exists, and write $W_b^\iota$ for the smallest $A$-quota~$K$ at which Player~$B$ can force a sole win against~$b$. Define the asymptotic quota endpoints
+\[
+ \lo^{(\tau)}(q,m,L)\ :=\ \liminf_{b\to\infty}\frac{A_b^\iota}{b},
+ \qquad
+ \hi^{(\tau)}(q,m,L)\ :=\ \limsup_{b\to\infty}\frac{W_b^\iota}{b},
+\]
+and write $\lo^{(r_A:r_B)},\hi^{(r_A:r_B)}$ when $\tau=A^{r_A}B^{r_B}$. Shifting the initial phase~$\iota$ removes or prepends fewer than~$T$ plies, changing both $F_m$ and $F_L$ on every prefix by at most~$T$, so neither endpoint depends on~$\iota$.
+
+To analyze bounded-memory opponents where unrestricted lower bounds remain open (specifically sub-threshold lengths $m\ge r_A+2$ in Theorem~\ref{thm:subthreshold-fs}(3)), let $\mathcal M_B=(Q_B,s_0,\delta,h)$ be a deterministic finite-state responder on $(r_A:r_B)$ with state space $Q_B$ of size $S_B:=|Q_B|\ge 1$, initial state $s_0\in Q_B$, round transition $\delta\colon Q_B\times\Sigma^{r_A}\to Q_B$, and reply map $h\colon Q_B\times\Sigma^{r_A}\to\Sigma^{r_B}$. No ergodicity or mixing assumption is imposed on $\mathcal M_B$. For a randomized $A$-strategy $\sigma_A$ producing the shared stream $(S_N)_{N\ge 1}$ against $\mathcal M_B$, define the asymptotic score ratio and the worst-case infimum over all deterministic responders with at most $S_B$ states by
+\begin{align*}
+ \alpha^{(r_A:r_B)}(\sigma_A;\mathcal M_B;\,q,m,L)
+ &\ :=\ \operatorname{ess\,inf}\liminf_{N\to\infty}\frac{F_m(S_N)}{F_L(S_N)},\\
+ \alpha^{(r_A:r_B)}(\mathcal M_B;\,q,m,L)
+ &\ :=\ \sup_{\sigma_A}\alpha^{(r_A:r_B)}(\sigma_A;\mathcal M_B;\,q,m,L),\\
+ \alpha^{(r_A:r_B)}_{\le S_B}(q,m,L)
+ &\ :=\ \inf_{|Q_B|\le S_B}\alpha^{(r_A:r_B)}(\mathcal M_B;\,q,m,L),
+\end{align*}
+where the supremum runs over all randomized $A$-strategies and the infimum runs over all deterministic responders $\mathcal M_B$ with $|Q_B|\le S_B$. All other theorems establish two-sided bounds directly for the unrestricted finite-quota endpoints $\lo^{(\tau)},\hi^{(\tau)}$ (or a lower bound on $\lo^{(\tau)}$).
+
+Finally, for any periodic schedule $\tau\in\{A,B\}^T$ and integer $w\ge 1$, define the minimum number of $A$-plies in a length-$w$ cyclic window of~$\tau$ by
+\[
+ a_{\min}(w;\tau)\ :=\ \min_{\psi\in\{0,\dots,T-1\}}
+ \bigl|\{j\in\{0,\dots,w-1\}:\tau_{(\psi+j)\bmod T}=A\}\bigr|.
+\]
+For the block schedule $\tau=A^{r_A}B^{r_B}$, this evaluates explicitly to $a_{\min}(w;r_A,r_B)=\lfloor w/T\rfloor r_A+\max(0,(w\bmod T)-r_B)$. Table~\ref{tab:summary} summarizes the growth exponents proved in this paper.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Schedule $(r_A:r_B)$ & Lengths $(m,L)$ & Quantity / opponent model & Growth in $q$ & Result \\
+\midrule
+$(r_A:r_B)$ & $(1,\,1+g)$ & Unrestricted $\lo,\hi$ & $\Theta_{r_A,r_B,g}(q^{E^*})$ & Thm.~\ref{thm:biased-m1}(1) \\
+Periodic $\tau\in\{A,B\}^T$ & $(1,\,1+g)$ & Unrestricted $\lo$ (product LB) & $\Omega_{\tau,g}(q^{E_{\mathrm{prod}}})$, $E_{\mathrm{prod}}\in\frac12\mathbb Z_{\ge0}$ & Thm.~\ref{thm:biased-m1}(2) \\
+$(c(d-1)+1:cd-1)$ & $(c(d-1),\,cd)$ & Unrestricted $\lo,\hi$ & $\Theta_{c,d}(q^{1/d})$ & Prop.~\ref{prop:radix-balanced} \\
+$((d+1)g:r_B)$, $r_B\le dg$ & $(dg,\,(d+1)g)$ & Unrestricted $\lo,\hi$ & $\Theta_{d,g}(q^{\max(\lfloor g/2\rfloor,\,g-r_B/(d+1))})$ & Thm.~\ref{thm:general-gap-phase} \\
+$(r_A:1)$, $m\ge r_A$ & $(m,\,m+1)$ & Worst-case $\alpha_{\le S_B}$ & $\Theta_{r_A,m,S_B}(q^{1-1/r_A})$ & Thm.~\ref{thm:subthreshold-fs} \\
+$((\kappa+1)d:r_B)$, $d\ge 2$, $r_B\le d$ & $(T-\kappa-1,\,T)$ & Unrestricted $\lo,\hi$ & $\Theta_{a,d}(q^{a/d})$, all $a/d\in\mathbb Q_{>0}$ & Thm.~\ref{thm:unrestricted-biased-frontiers}(1) \\
+$(r_A:1)$, $r_A\ge 2$ & $(r_A+1,\,r_A+2)$ & Unrestricted $\lo,\hi$ & $\Theta_{r_A}(q^{1-1/r_A})$ & Thm.~\ref{thm:unrestricted-biased-frontiers}(2) \\
+\bottomrule
+\end{tabular}
+\caption{Summary of biased-turn and periodic-schedule growth regimes established in this paper. Here $T=r_A+r_B$ and $a=(\kappa+1)d-r_B\ge 1$. Row~5 reports the worst-case infimum $\alpha^{(r_A:1)}_{\le S_B}(q,m,m+1)$ over deterministic responders with at most $S_B$ states (for an individual responder $\mathcal M_B$, Theorem~\ref{thm:subthreshold-fs}(3) gives $\alpha^{(r_A:1)}(\mathcal M_B;q,m,m+1)=\Omega_{r_A,m,S_B}(q^{1-1/r_A})$); at $m=r_A$ (Theorem~\ref{thm:subthreshold-fs}(2)) and $m=r_A+1$ (Row~7), matching $\Theta_{r_A}(q^{1-1/r_A})$ bounds hold for the unrestricted endpoints $\lo,\hi$.}
+\label{tab:summary}
+\end{table}
+
+\medskip
+\noindent\textbf{Previous work.}
+Self-overlaps of a word are governed classically by correlation polynomials \cite{GuibasOdlyzko1981} and Fine--Wilf periodicity \cite{FineWilf1965}. In passive random streams, Penney-ante races \cite{Penney1969,Li1980,GuibasOdlyzko1981} compare first-occurrence times of fixed strings, with recent work studying no-arbitrage odds \cite{Miller2026}, group-action orbits \cite{KhovanovaLi2022}, and permutation patterns \cite{ElizaldeLin2026}. Active alternating word games have been investigated for nonrepetitive avoidance \cite{GrytczukKozikMicek2013} and subshift-avoidance games \cite[Proposition~3.4]{SaloTorma2014}, while on the combinatorial side Gabric, Shallit, and Zhong \cite[Section~3]{gabric2021} bound the maximum length of words avoiding two disjoint copies of a factor. Quantitative finite-memory and bidding games analyze memory lower bounds \cite{DantamMayr2024} and threshold budgets \cite{AvniSadhukhan2026}. In the strictly alternating ($1:1$) pattern race, companion preprints establish strict separation for every gap $g\ge 2$ \cite{Qi2026LengthGaps}, consecutive-length ($g=1$) separations and finite-state barriers \cite{Qi2026ConsecutiveBarriers}, and uniform $\Theta(q^{\lfloor g/2\rfloor})$ bounds across all $m,g\ge 1$ \cite{Qi2026UniformGaps}. The present work develops the biased-turn and periodic-schedule theory, showing how unequal turn blocks unlock rational exponents across the entire positive rational half-line $\mathbb Q_{>0}$.
+
+\medskip
+\noindent\textbf{Overview of methods and organization.}
+Section~\ref{sec:m1-radix} determines the exact four-regime growth exponent for single-letter races ($m=1$) on every $(r_A:r_B)$ block schedule, shows that product-measure strategies on arbitrary periodic schedules yield a lower bound whose optimal linear-program exponent is always half-integral, and uses base-$\Delta$ radix hashing to realize $\Theta_{c,d}(q^{1/d})$ even under balanced or $B$-favored turn ratios. Section~\ref{sec:phase-subthreshold} establishes the three-parameter general-gap phase diagram $\Theta_{d,g}(q^{\max(\lfloor g/2\rfloor,\,g-r_B/(d+1))})$ by pairing a randomized round-pair branching protocol (analyzed via optional skipping) with period-$g$ complementary base-$Q_0$ northwest-corner digit packing. The same section proves universal $1$-round packed-hash upper bounds $O_{r_A,m}(q^{1-1/r_A})$ on $(r_A:1,m,m+1)$ and establishes matching unrestricted-memory $\Theta_{r_A}(q^{1-1/r_A})$ bounds along the diagonal $m=r_A$. For all $m\ge r_A$, threshold digraphs and component-preserving flush--reset cycles then yield $\Omega_{r_A,m,S_B}(q^{1-1/r_A})$ against every deterministic $S_B$-state responder, pinning the worst-case infimum $\alpha^{(r_A:1)}_{\le S_B}$ at $\Theta_{r_A,m,S_B}(q^{1-1/r_A})$. Section~\ref{sec:unrestricted} proves a scale-free two-stage supermartingale bound and uses it to drive two adaptive counter protocols: multi-level echo-harvesting realizes every rational $a/d\in\mathbb Q_{>0}$ as $\Theta_{a,d}(q^{a/d})$ against unrestricted history-dependent opponents with zero polylogarithmic loss, and escape-anchor probing establishes matching unrestricted-memory $\Theta_{r_A}(q^{1-1/r_A})$ bounds across the first sub-threshold layer $(r_A:1,r_A+1,r_A+2)$. Section~\ref{sec:open} states the main remaining open problems.
+
+\section{Single-letter targets, half-integrality, and radix hashing}
+\label{sec:m1-radix}
+
+We begin with single-letter short targets ($m=1$), where the full four-regime growth exponent for $(r_A:r_B)$ block schedules admits an exact closed form, while for arbitrary periodic schedules our product-measure strategies yield a lower bound whose exponent is always half-integral.
+
+\begin{theorem}[Single-letter races and periodic product-measure lower bounds]\label{thm:biased-m1}
+Fix integers $r_A,r_B,g\ge 1$ and put $L:=1+g$.
+\begin{enumerate}
+ \item Define
+ \[
+  E^*(r_A,r_B,1,1+g)\ :=\ \begin{cases}
+   0, & g<r_B,\\
+   \max\!\Bigl(a_{\min}(g;r_A,r_B),\;\min\!\bigl(g-r_B+1,\;\frac{r_A-1}{2}\bigr)\Bigr), & g\ge r_B.
+  \end{cases}
+ \]
+ For fixed $(r_A,r_B,g)$ as $q\to\infty$, both $\lo^{(r_A:r_B)}(q,1,1+g)$ and $\hi^{(r_A:r_B)}(q,1,1+g)$ grow on the order $\Theta_{r_A,r_B,g}(q^{E^*(r_A,r_B,1,1+g)})$. In particular, for all $k\ge 1$ and $r_B\ge 1$,
+ \[
+  \lo^{(2k:r_B)}(q,1,r_B+k),\;\hi^{(2k:r_B)}(q,1,r_B+k)\ =\ \Theta_{k,r_B}\!\bigl(q^{k-1/2}\bigr),
+ \]
+ and at $(2:1,1,2)$ every $q\ge 2$ satisfies, with $s:=\lfloor\sqrt{q}\rfloor$ and $M:=\lceil\sqrt{q}\rceil$,
+ \[
+  \frac{1}{\frac{1}{s}+\frac{s}{q}+\frac{1}{q}}
+  \ \le\ \lo^{(2:1)}(q,1,2)
+  \ \le\ \hi^{(2:1)}(q,1,2)
+  \ \le\ M+\left\lceil\frac{q}{M}\right\rceil+1
+  \ \le\ 2\sqrt{q}+2.
+ \]
+ \item For any periodic schedule $\tau\in\{A,B\}^T$ ($r_A,r_B\ge 1$) and $g\ge 1$ ($L=1+g$), index the $r_A$ positions of~$A$ inside one period by $1,\dots,r_A$, let $\mathrm{slot}(\ell)$ denote the $A$-slot index when $\tau_{\ell\bmod T}=A$, and set $\alpha_{\mathrm{slot}(\ell)}:=0$ when $\tau_{\ell\bmod T}=B$. Define the product-measure exponent linear program
+ \[
+  E_{\mathrm{prod}}(\tau,g)\ :=\ \max_{\alpha\in[0,1]^{r_A}}\;\min_{\psi\in\{0,\dots,T-1\}}
+  \left(\sum_{j=0}^{g}\alpha_{\mathrm{slot}(\psi+j)}-\mathbf 1_{\tau_\psi=A}\min_{1\le i\le r_A}\alpha_i\right).
+ \]
+ Then $\lo^{(\tau)}(q,1,1+g)=\Omega_{\tau,g}(q^{E_{\mathrm{prod}}(\tau,g)})$; the optimum is always attained with at most one $A$-slot at $x\in[0,1]$ and all remaining $r_A-1$ slots at~$1$; if $L>T$ then $E_{\mathrm{prod}}(\tau,g)=a_{\min}(g;\tau)\in\mathbb Z_{\ge 0}$; and for all $L\le T$ universal half-integrality holds: $E_{\mathrm{prod}}(\tau,g)\in\frac{1}{2}\mathbb Z_{\ge 0}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Set $T:=r_A+r_B$ and partition all triples $(r_A,r_B,g)\in\mathbb Z_{\ge 1}^3$ into four regimes matching $E^*$. Without loss of generality we assume initial phase $\iota=0$.
+
+\emph{Regime I ($g<r_B$, $E^*=0$).} Trivially $\lo\ge 1$, because any length-$L$ word contains its opening letter. If Player~$B$ always plays~$0$, every round contains $0^L$ inside~$Y_t$ while $F_1(S_{nT})\le nT$, giving $\hi\le T$.
+
+\emph{Regime II ($r_B\le g\le r_B+\lceil r_A/2\rceil-2$, $r_A\ge 3$, $E^*=g-r_B+1$).} Note that $L=g+1\le r_B+\lceil r_A/2\rceil-1<T$, so same-phase length-$L$ windows in distinct rounds are disjoint. For the lower bound, in every round~$t$ Player~$A$ plays the fixed letter~$0$ at slot $i_0:=\lfloor r_A/2\rfloor$ and draws independently from $\mathrm{Unif}(\Sigma)$ at all other $r_A-1$ slots of~$X_t$. Stopping when $F_1=K$ forces $n\le K$ because slot~$i_0$ emits~$0$ once per round. Fix any $W\in\Sigma^L$ and starting phase $\psi\in\{0,\dots,T-1\}$:
+\begin{itemize}
+ \item if the $L$-window lies wholly inside $X_t$, it covers at least $L-1=g\ge g-r_B+1$ uniform $A$-slots;
+ \item if it starts at $B$-slot $r_A+j$ ($0\le j<r_B$), it covers the first $\min(g-r_B+1+j,\,r_A)$ slots of $X_{t+1}$, which all precede~$i_0$ when $j=0$ (as $g-r_B+1\le\lceil r_A/2\rceil-1\le\lfloor r_A/2\rfloor=i_0$) and omit at most the single slot~$i_0$ when $j\ge 1$, giving at least $\min(g-r_B+1,\,r_A-1)=g-r_B+1$ uniform $A$-slots (as $g-r_B+1\le\lceil r_A/2\rceil-1\le r_A-1$ for $r_A\ge 3$);
+ \item if it starts in $X_t$ and ends inside $Y_t$, it contains the last $L-r_B=g-r_B+1$ slots of~$X_t$, which all lie strictly past~$i_0$ because $r_A-1-i_0=\lceil r_A/2\rceil-1\ge g-r_B+1$, giving at least $g-r_B+1$ uniform $A$-slots;
+ \item if it starts in $X_t$, spans all of $Y_t$, and ends in $X_{t+1}$, it covers $\ell_1\ge 1$ trailing slots of~$X_t$ and $\ell_2\ge 1$ leading slots of $X_{t+1}$ with $\ell_1+\ell_2=L-r_B=g-r_B+1$. Since $\ell_1<\lceil r_A/2\rceil-1=r_A-1-i_0$ and $\ell_2<\lceil r_A/2\rceil-1\le i_0$, all $\ell_1$ trailing slots lie strictly past~$i_0$ and all $\ell_2$ leading slots precede~$i_0$, giving $g-r_B+1$ uniform $A$-slots.
+\end{itemize}
+Splitting rounds into even and odd indices, applying stopped Azuma--Hoeffding \cite{Hoeffding1963,Azuma1967}, taking a union bound over $\Sigma^L$, and invoking finite-tree determinacy \cite{Kuhn1953} give $\lo=\Omega_{r_A,r_B,g}(q^{g-r_B+1})$. For the matching upper bound, Player~$B$ always plays~$0$. Each round's $B$-aligned length-$L$ window $(0^{r_B},X_{t+1,0},\dots,X_{t+1,g-r_B})$ takes at most $q^{g-r_B+1}$ values, and consecutive windows are disjoint ($L<T$), so $n\le q^{g-r_B+1}F_L(S_{nT})+1$. Since $F_1(S_{nT})\le nT$, this yields $\hi\le T q^{g-r_B+1}$.
+
+\emph{Regime III ($r_A=2k$ even, $g=r_B+k-1$, $L=r_B+k$, $E^*=k-\frac{1}{2}$).} Here $L=r_B+k\le r_B+2k=T$, so same-phase length-$L$ windows in distinct rounds are again pairwise disjoint. For the lower bound, fix $S\subseteq\Sigma$ of size $s:=\lfloor\sqrt{q}\rfloor$. In every round~$t$ independently, Player~$A$ draws $X_{t,k-1}\sim\mathrm{Unif}(S)$ and draws all remaining $2k-1$ coordinates of~$X_t$ independently from $\mathrm{Unif}(\Sigma)$. After $n$ rounds, slot $k-1$ contributes $n$ letters from~$S$, so pigeonhole gives $F_1(S_{nT})\ge n/s$, whence stopping at $F_1=K$ forces $n\le sK$ deterministically. Fix $W\in\Sigma^L$ and inspect every starting phase $\psi\in\{0,\dots,T-1\}$:
+\begin{itemize}
+ \item If $0\le\psi\le k-1$: since $L=r_B+k\ge k+1$, the window starts at or before slot $k-1$ and ends at ply $\psi+r_B+k-1\ge k$, so it covers slot $k-1$ together with at least $k$ uniform $\Sigma$-slots (if $\psi+r_B+k-1\le 2k-1$, it covers $L\ge k+1$ slots of~$X_t$; if $\psi+r_B+k-1\ge 2k$, it covers all $k+1$ slots $X_{t,k-1},\dots,X_{t,2k-1}$). Hence its match probability is at most $s^{-1}q^{-k}$, giving predictable sum $\le n s^{-1}q^{-k}\le K q^{-k}$.
+ \item If $k\le\psi\le 2k-1$: the window covers the $2k-\psi$ trailing uniform $\Sigma$-slots of~$X_t$ and $\max(0,\psi+k-2k)=\psi-k$ leading slots of~$X_{t+1}$, which all lie in $\{0,\dots,k-2\}$ (uniform on~$\Sigma$) because $\psi-k\le k-1$. Thus it covers $(2k-\psi)+(\psi-k)=k$ independent uniform $\Sigma$-slots, giving predictable sum $\le n q^{-k}\le K s q^{-k}\le K q^{-(k-1/2)}$.
+ \item If $\psi=2k+j$ ($0\le j<r_B$) is a $B$-slot: its opening letter $Y_{t,j}$ matches $W_0$ at most $K$ times up to $F_1=K$, and the remaining $L-1=r_B+k-1$ plies cover the first $\min(k+j,2k)$ slots of $X_{t+1}$, which always contain the first $k$ slots, namely slot $k-1$ (probability $\le 1/s$) together with at least $k-1$ uniform $\Sigma$-slots. Conditioned on the opening match, the suffix matches with probability $\le s^{-1}q^{-(k-1)}$, giving predictable sum $\le K s^{-1}q^{-(k-1)}$.
+\end{itemize}
+Combining all $T$ phases, splitting into even and odd rounds, and applying stopped Azuma--Hoeffding and determinacy \cite{Kuhn1953} yields $\lo=\Omega_{k,r_B}(q^{k-1/2})$. At $(2:1,1,2)$ ($k=1,r_B=1$), the three phases contribute $K/q$, $Ks/q$, and $K/s$, giving $\lo^{(2:1)}(q,1,2)\ge (s^{-1}+sq^{-1}+q^{-1})^{-1}$.
+
+For the matching upper bound in Regime~III, set $M:=\lceil\sqrt{q}\rceil$ and define $h(x):=x\bmod M$ (whose fibers have size at most $\lceil q/M\rceil$). In every round~$t$, Player~$B$ replies $Y_{t,0}=\dots=Y_{t,r_B-1}=h(X_{t,k})$. Assume $F_L(S_{nT})\le b-1$ and fix any letter $\sigma\in\Sigma$. Because $L\le T$, same-phase length-$L$ extensions in distinct rounds are pairwise disjoint:
+\begin{itemize}
+ \item each slot $X_{t,j}=\sigma$ ($0\le j\le k-1$, $t\ge 1$) extends leftward to the length-$L$ word $(h(X_{t-1,k})^{r_B},\allowbreak X_{t,0},\dots,X_{t,k-1})$, taking at most $M q^{k-1}$ values (at most $M q^{k-1}(b-1)+1$ occurrences per slot, counting $t=0$);
+ \item slot $X_{t,k}=\sigma$ extends rightward to $(\sigma,X_{t,k+1},\dots,X_{t,2k-1},\allowbreak h(\sigma)^{r_B})$, taking at most $q^{k-1}$ values;
+ \item each slot $X_{t,j}=\sigma$ ($k+1\le j\le 2k-1$) sits inside $(X_{t,k},\dots,X_{t,2k-1},\allowbreak h(X_{t,k})^{r_B})$ with $h(X_{t,k})$ determined by $X_{t,k}$, taking at most $q^{k-1}$ values per slot;
+ \item each slot $Y_{t,\ell}=\sigma$ ($0\le\ell<r_B$, possible only for $\sigma<M$) extends leftward to $(X_{t,k},\dots,\allowbreak X_{t,2k-1},\sigma^{r_B})$ with $X_{t,k}\in h^{-1}(\sigma)$, taking at most $\lceil q/M\rceil q^{k-1}$ values per slot.
+\end{itemize}
+Summing across all $T$ slots yields
+\[
+ \nu_\sigma(S_{nT})\ \le\ \bigl(kM+k+r_B\lceil q/M\rceil\bigr)q^{k-1}(b-1)+k,
+\]
+so $\hi=O_{k,r_B}(q^{k-1/2})$. At $(2:1,1,2)$ ($k=r_B=1$), this gives $\hi^{(2:1)}(q,1,2)\le M+\lceil q/M\rceil+1$. Writing $M=u+1$ with $u^2<q\le (u+1)^2$ ($u\ge 1$): if $q\le u^2+u$ then $\lceil q/(u+1)\rceil=u$ and $M+\lceil q/M\rceil+1=2u+2\le 2\sqrt{q}+2$; if $q\ge u^2+u+1$ then $(2u+1)^2=4u^2+4u+1<4q$, so $M+\lceil q/M\rceil+1=2u+3<2\sqrt{q}+2$.
+
+\emph{Regime IV ($g\ge r_B+\lfloor r_A/2\rfloor$, $E^*=a_{\min}(g;r_A,r_B)$).} If Player~$A$ plays i.i.d.\ $\mathrm{Unif}(\Sigma)$ at every $A$-ply, then after $n$ rounds $\sum_{\sigma\in\Sigma}\nu_\sigma(S_{nT})\ge r_A n$, so stopping at $F_1=K$ forces $n\le \frac{q}{r_A}K$ deterministically. Every $A$-starting $L$-window covers at least $1+a_{\min}(g)$ $A$-plies (predictable sum $\le n q^{-(1+a_{\min}(g))}\le\frac{K}{r_A}q^{-a_{\min}(g)}$), and every $B$-starting $L$-window has its opening symbol occurring at most $K$ times followed by at least $a_{\min}(g)$ future $A$-plies (predictable sum $\le K q^{-a_{\min}(g)}$). Partitioning rounds modulo $\lceil L/T\rceil+1$ and applying stopped Azuma--Hoeffding and determinacy gives $\lo=\Omega_{r_A,r_B,g}(q^{a_{\min}(g)})$.
+
+For the matching upper bound in Regime~IV, if $g\bmod T<r_B$ then $a_{\min}(L)=a_{\min}(g)$; under constant-$0$ play by~$B$, partitioning into $\lceil L/T\rceil$ disjoint round-moduli yields $\hi\le T\lceil L/T\rceil q^{a_{\min}(g)}$. Assume instead $g\bmod T\ge r_B$, and write $L=q_0 T+\mathrm{rem}$ with $r_B<\mathrm{rem}\le T$, so $a_{\min}(g)=q_0 r_A+\mathrm{rem}-r_B-1$. Player~$B$ uses repeated copy-last: $Y_{t,0}=\dots=Y_{t,r_B-1}=X_{t,r_A-1}$. Consider the two length-$L$ windows $W_1(t)$ (starting at $X_{t-1,r_A-1}$) and $W_2(t)$ (ending at $Y_{t,r_B-1}$). Every $Y$-block inside either window is a deterministic copy of the immediately preceding $A$-letter, which also lies inside that window, so each of $W_1(t)$ and $W_2(t)$ is uniquely determined by $a_{\min}(g)+1$ free $A$-plies; fixing any covered slot to~$\sigma$ fixes at least one of those $A$-plies, leaving at most $q^{a_{\min}(g)}$ distinct words. Moreover, $W_1(t)$ and $W_2(t)$ together cover every slot of round~$t$. For $q_0\ge 1$, $W_2(t)$ already covers all of round~$t$. For $q_0=0$, the hypothesis $g\ge r_B+\lfloor r_A/2\rfloor$ gives $\mathrm{rem}-r_B=g+1-r_B\ge\lfloor r_A/2\rfloor+1$, so the gap between the last slot $\mathrm{rem}-r_B-2$ of $W_1(t)$ in~$X_t$ and the first slot $r_A-(\mathrm{rem}-r_B)$ of $W_2(t)$ in~$X_t$ is $(r_A-\mathrm{rem}+r_B)-(\mathrm{rem}-r_B-2)\le r_A-2\lfloor r_A/2\rfloor\le 1$. Thinning each family into $\lceil L/T\rceil$ disjoint round-moduli yields $\hi=O_{r_A,r_B,g}(q^{a_{\min}(g)})$.
+
+\smallskip
+(2) Given $\alpha\in[0,1]^{r_A}$, let Player~$A$ sample each $A$-slot~$i$ independently from a fixed subset of~$\Sigma$ of size $\lfloor q^{\alpha_i}\rfloor$. Stopping at $F_1=K$ forces $n\le \lfloor q^{\min_i\alpha_i}\rfloor K$ deterministically by pigeonhole on the minimum-alphabet slot. Applying the unconditional bound on phases with $\tau_\psi=A$ and the opening-letter-anchored bound on phases with $\tau_\psi=B$ gives $\lo^{(\tau)}(q,1,1+g)=\Omega_{\tau,g}(q^{E_{\mathrm{prod}}(\tau,g)})$ by stopped Azuma--Hoeffding and determinacy.
+
+To evaluate the linear program, fix $\alpha\in[0,1]^{r_A}$, choose $i_0\in\arg\min_i\alpha_i$, and put $x:=\alpha_{i_0}\in[0,1]$. Let $c_{\psi,i}\in\mathbb Z_{\ge 0}$ be the multiplicity of $A$-slot~$i$ in $[\psi,\psi+L)$ modulo~$T$, and let $a(\psi;L):=\sum_{i=1}^{r_A}c_{\psi,i}$ be the total number of $A$-plies in $[\psi,\psi+L)$. Each phase objective reads
+\[
+ R_\psi(\alpha)\ =\ \sum_{i\neq i_0}c_{\psi,i}\alpha_i + (c_{\psi,i_0}-\mathbf 1_{\tau_\psi=A})x.
+\]
+Raising every $\alpha_i$ ($i\neq i_0$) to~$1$ preserves $\min_i\alpha_i=x$ and cannot decrease any $R_\psi(\alpha)$, reducing the problem to $\max_{x\in[0,1]}\min_\psi R_\psi(x)$, where $R_\psi(x)=(a(\psi;L)-c_{\psi,i_0})+(c_{\psi,i_0}-\mathbf 1_{\tau_\psi=A})x$ has integer intercept. If $L>T$, then every $A$-slot appears at least once in $[\psi,\psi+L)$, so $c_{\psi,i_0}\ge 1\ge\mathbf 1_{\tau_\psi=A}$ makes every slope nonnegative; the maximum occurs at $x=1$ with value $\min_\psi(a(\psi;L)-\mathbf 1_{\tau_\psi=A})=a_{\min}(g;\tau)\in\mathbb Z_{\ge 0}$. If $L\le T$, then $c_{\psi,i_0}\in\{0,1\}$, so every slope lies in $\{-1,0,+1\}$. The concave piecewise-linear function $\min_\psi R_\psi(x)$ on $[0,1]$ therefore attains its maximum either at $x\in\{0,1\}$ (an integer) or at an intersection $C_1+x=C_2-x$ with $C_1,C_2\in\mathbb Z$, yielding value $(C_1+C_2)/2\in\frac{1}{2}\mathbb Z_{\ge 0}$.
+\end{proof}
+
+As soon as $m\ge 2$, half-integrality disappears completely: every denominator $d\ge 2$ is realized as $\Theta_{c,d}(q^{1/d})$ even under balanced ($r_A=r_B$) or $B$-favored ($r_B>r_A$) turn ratios.
+
+\begin{proposition}[Balanced and $B$-favored $\Theta_{c,d}(q^{1/d})$ power laws]\label{prop:radix-balanced}
+Fix integers $d\ge 2$ and $c\ge 1$, and set $m:=c(d-1)$, $g:=c$, $L:=cd$, $r_A:=c(d-1)+1$, $r_B:=cd-1$, and $T:=r_A+r_B=2cd-c$. Put $s:=\lfloor q^{1/d}\rfloor$ and $\Delta:=\lceil q^{1/(cd)}\rceil$. For every $q\ge 2$, deterministic $(cd-1)$-digit base-$\Delta$ radix hashing by Player~$B$ enforces at every round $n\ge 1$
+\begin{equation}\label{eq:radix-fiber}
+ F_m(S_{nT})\ \le\ \left(m\Delta^c+m+\sum_{j=0}^{c-1}\Delta^j\left\lceil\frac{q}{\Delta^{j+m}}\right\rceil\right)F_L(S_{nT})+m,
+\end{equation}
+matching the lower bound
+\[
+ \left(\frac{cd-1}{s}+\frac{(m+1)s^{d-1}}{q}\right)^{-1}\ \le\ \lo^{(r_A:r_B)}(q,m,L)
+\]
+to give $\lo^{(r_A:r_B)}(q,m,L),\,\hi^{(r_A:r_B)}(q,m,L)=\Theta_{c,d}(q^{1/d})$ as $q\to\infty$. In particular, $c=1$ gives consecutive lengths at $(d:d-1,d-1,d)$, $c=2$ gives balanced turns $(2d-1:2d-1,2d-2,2d)$, and $c\ge 3$ gives $B$-favored turns ($r_B-r_A=c-2>0$) with polynomial growth $\Theta_{c,d}(q^{1/d})$.
+\end{proposition}
+
+\begin{proof}
+Because $L=cd<2cd-c=T$, same-phase length-$L$ windows in distinct rounds are pairwise disjoint.
+
+\emph{Lower bound.} Fix $S\subseteq\Sigma$ of size $s=\lfloor q^{1/d}\rfloor$. In each round~$t$ independently, Player~$A$ plays $X_{t,kc}\sim\mathrm{Unif}(S)$ for $0\le k\le d-2$, fixed~$0$ at all remaining slots of $\{0,\dots,m-1\}$, and $X_{t,m}\sim\mathrm{Unif}(\Sigma)$. At phase~$0$, $(X_{t,0},\dots,X_{t,m-1})$ lies in a subset of $\Sigma^m$ of size $s^{d-1}$, so pigeonhole forces $n\le s^{d-1}F_m(S_{nT})$ deterministically; stopping at $F_m=K$ thus enforces $n\le s^{d-1}K$. Fix $W\in\Sigma^L$ and inspect all $T$ starting phases:
+\begin{itemize}
+ \item For $0\le\psi\le m$: since $\psi+L-1\ge cd-1\ge m$, the window covers $X_{t,m}\sim\mathrm{Unif}(\Sigma)$, giving predictable sum at most $n/q\le \frac{s^{d-1}}{q}K$ per phase.
+ \item For $\psi=m+1+j$ ($0\le j\le cd-2$): the $m$-prefix of~$W$ matches at most $K$ times up to $F_m=K$, and the trailing future $c$-suffix begins at ply $\psi+m=2m+1+j=T+(j+1-c)$. Put $p:=j+1-c\in\{-(c-1),\dots,m-1\}$:
+ \begin{itemize}
+  \item if $0\le j\le c-2$, then $-(c-1)\le p\le -1$ and $p+c-1=j\ge 0$, so the future $c$-suffix covers $X_{t+1,0}\sim\mathrm{Unif}(S)$ (conditional probability $\le 1/s$);
+  \item if $c-1\le j\le m-1$, then $0\le p\le c(d-2)$, so $k:=\lceil p/c\rceil\in\{0,\dots,d-2\}$ satisfies $p\le kc\le p+c-1$ and the $c$-suffix covers $X_{t+1,kc}\sim\mathrm{Unif}(S)$ (conditional probability $\le 1/s$);
+  \item if $m\le j\le cd-2$ (present when $c\ge 2$), then $c(d-2)<p\le m-1<m\le j=p+c-1$, so the $c$-suffix covers the full-alphabet uniform coordinate $X_{t+1,m}\sim\mathrm{Unif}(\Sigma)$ (conditional probability $1/q\le 1/s$).
+ \end{itemize}
+ Thus each of these $cd-1$ phases contributes predictable sum at most $K/s$.
+\end{itemize}
+Splitting rounds into even and odd indices, applying stopped Azuma--Hoeffding and a union bound over $\Sigma^L$, and invoking finite-tree determinacy \cite{Kuhn1953} yields the stated lower bound.
+
+\emph{Upper bound.} Since $\Delta^{cd}\ge q$, every $x\in\Sigma=\{0,\dots,q-1\}$ has a unique base-$\Delta$ expansion $x=\sum_{i=0}^{cd-1}d_i(x)\Delta^i$ with digits $d_i(x)\in\{0,\dots,\Delta-1\}$. In round~$t$, Player~$B$ emits the $cd-1$ lowest digits of $X_{t,m}$:
+\[
+ (Y_{t,0},\dots,Y_{t,cd-2})\ :=\ \bigl(d_0(X_{t,m}),\,\dots,\,d_{cd-2}(X_{t,m})\bigr).
+\]
+Set $M_L:=F_L(S_{nT})$ and fix any $w\in\Sigma^m$. Partition the occurrences of~$w$ in $S_{nT}$ by starting phase $\psi\in\{0,\dots,T-1\}$ and extend each copy by $c$ plies to a length-$L$ word (pairwise disjoint across rounds):
+\begin{itemize}
+ \item phase $\psi=0$ prepends the last $c$ digits of $Y_{t-1}$ (for $t\ge 1$), taking at most $\Delta^c$ values ($\le\Delta^c M_L+1$ occurrences);
+ \item phases $1\le\psi\le m$ contain $X_{t,m}$ and extend $c$ plies rightward into deterministic digits of $X_{t,m}$, yielding a unique extension per phase ($\le mM_L$ total);
+ \item phases $\psi=m+1+j$ ($0\le j\le c-1$) fix the $m$ consecutive digits $d_j(X_{t,m}),\dots,d_{j+m-1}(X_{t,m})$ of $X_{t,m}$. Extending left by $j+1$ plies to $X_{t,m}$ and right by $c-1-j$ plies to $Y_{t,cd-2}$ produces the exact length-$L$ word $(X_{t,m},Y_{t,0},\dots,Y_{t,cd-2})$. Choosing the $j$ lower digits ($\Delta^j$ options) and the quotient $\lfloor X_{t,m}/\Delta^{j+m}\rfloor$ (at most $\lceil q/\Delta^{j+m}\rceil$ options) leaves at most $\Delta^j\lceil q/\Delta^{j+m}\rceil$ values of $X_{t,m}$. Each value uniquely determines all remaining digits of $Y_t$ both before~$\psi$ and after $\psi+m-1$, yielding at most $\Delta^j\lceil q/\Delta^{j+m}\rceil M_L$ occurrences;
+ \item phases $\psi=m+c+1+i$ ($0\le i\le m-2$) prepend $c$ preceding digits of $Y_t$, taking at most $\Delta^c$ values each (at most $(m-1)\Delta^c M_L+m-1$ occurrences, accounting for boundary truncations).
+\end{itemize}
+Summing all $T$ phases gives~\eqref{eq:radix-fiber}. Finally, since $\Delta\ge q^{1/(cd)}$ and $m=c(d-1)$,
+\[
+ \sum_{j=0}^{c-1}\Delta^j\left\lceil\frac{q}{\Delta^{j+m}}\right\rceil
+ \ \le\ \frac{c\,q}{\Delta^m}+c\Delta^{c-1}
+ \ =\ O_{c,d}\bigl(q^{1/d}\bigr). \qedhere
+\]
+\end{proof}
+
+\section{General-gap phase diagram and sub-threshold bounds}
+\label{sec:phase-subthreshold}
+
+In this section we determine the complete three-parameter unrestricted-memory phase diagram for general length gaps $g\ge 1$ on schedules $((d+1)g:r_B,dg,(d+1)g)$, and then analyze the sub-threshold consecutive-length regime $(r_A:1,m,m+1)$ for all $m\ge r_A$. We first record an elementary combinatorial lemma used in the finite-state lower bound.
+
+\begin{lemma}[Coordinate-fiber extraction]\label{lem:coord-fiber}
+For every integer $n\ge 1$ and every nonempty subset $E\subseteq\Sigma^n$, there exist an index $j^*\in\{0,\dots,n-1\}$, a fixed suffix $\mathrm{suf}\in\Sigma^{n-1-j^*}$, a letter subset $\mathcal U\subseteq\Sigma$ with $|\mathcal U|\ge |E|^{1/n}$, and prefixes $\mathrm{pre}(u)\in\Sigma^{j^*}$ ($u\in\mathcal U$) such that $(\mathrm{pre}(u),u,\mathrm{suf})\in E$ for every $u\in\mathcal U$.
+\end{lemma}
+
+\begin{proof}
+Induct on~$n$. For $n=1$, take $j^*=0$, the empty suffix, and $\mathcal U=E$. For $n\ge 2$, let $\pi_{n-1}(E)\subseteq\Sigma$ be the projection of~$E$ onto coordinate $n-1$, and for each $z\in\pi_{n-1}(E)$ set $E_z:=\{v\in\Sigma^{n-1}:(v,z)\in E\}$. Since $|E|=\sum_{z\in\pi_{n-1}(E)}|E_z|\le |\pi_{n-1}(E)|\max_z|E_z|$, either $|\pi_{n-1}(E)|\ge |E|^{1/n}$ (in which case take $j^*=n-1$, empty suffix, $\mathcal U=\pi_{n-1}(E)$, and one witness $\mathrm{pre}(u)\in E_u$ per $u\in\mathcal U$), or some $z^*$ satisfies $|E_{z^*}|\ge |E|^{(n-1)/n}$ (in which case applying the induction hypothesis to $E_{z^*}\subseteq\Sigma^{n-1}$ and appending~$z^*$ to its suffix completes the proof).
+\end{proof}
+
+\begin{theorem}[Complete unrestricted-memory general-gap phase diagram]\label{thm:general-gap-phase}
+Fix integers $d,g\ge 1$ with $m:=dg\ge 2$, set $r_A=L:=(d+1)g$, and let $1\le r_B\le dg$ be arbitrary. Put $T:=r_A+r_B$ and
+\[
+ \theta\ :=\ \max\!\left(\lfloor g/2\rfloor,\; g-\frac{r_B}{d+1}\right).
+\]
+For every $q\ge 2$, against arbitrary unrestricted history-dependent opponents,
+\[
+ \frac{1}{200\,m^2 T^2}\,q^\theta
+ \ \le\ \lo^{((d+1)g:r_B)}(q,dg,(d+1)g)
+ \ \le\ \hi^{((d+1)g:r_B)}(q,dg,(d+1)g)
+ \ \le\ C_{d,g}\,q^\theta,
+\]
+where $C_{d,g}:=\max\bigl(2^g T,\allowbreak(L+1)(2(d+1))^{g(d+1)}\bigr)$. In particular, $\lo^{(m+1:1)}(q,m,m+1)$ and $\hi^{(m+1:1)}(q,m,m+1)$ grow as $\Theta_m(q^{m/(m+1)})$ unconditionally (giving $\Theta(q^{2/3})$ at $(3:1,2,3)$), and for $g\ge 2$ the exponent exhibits a sharp phase-transition knee at $r_B=\lceil g/2\rceil(d+1)$ whenever $\lceil g/2\rceil(d+1)\le dg$.
+\end{theorem}
+
+\begin{proof}
+Assume without loss of generality that Player~$A$ starts ($\iota=0$).
+
+\medskip
+\noindent\textbf{Part 1: Unrestricted-memory lower bound.}
+We establish both $\lo\ge \frac{1}{2T}q^{\lfloor g/2\rfloor}$ (when $g\ge 2$) and $\lo\ge \frac{1}{200m^2T^2}q^{\theta_{\mathrm{sl}}}$, where $\theta_{\mathrm{sl}}:=g-\frac{r_B}{d+1}>0$. By Kuhn's finite-tree determinacy \cite{Kuhn1953}, to prove a lower bound $c_1 q^{\theta_0}$ it suffices to fix an arbitrary deterministic history-dependent strategy $\sigma_B^*$ for Player~$B$ and a large $B$-quota $b\to\infty$, and exhibit a randomized $A$-strategy winning $\{F_m\ge a_{\mathrm{targ}}\text{ and }F_L<b\}$ within a finite horizon with probability $1-o_b(1)>0$.
+
+\emph{Plateau branch ($g\ge 2$, lower bound $\frac{1}{2T}q^{\lfloor g/2\rfloor}$).}
+Set $g_L:=\lfloor g/2\rfloor\ge 1$ and $g_R:=\lceil g/2\rceil$, so $g_L+m+g_R=r_A$. In each round $t=0,\dots,N_0-1$ with $N_0:=\lfloor \frac{q^{g_L}b}{2T}\rfloor$, Player~$A$ plays $X_t:=(R_t^{(L)},0^m,R_t^{(R)})$ where $R_t^{(L)}\sim\mathrm{Unif}(\Sigma^{g_L})$ and $R_t^{(R)}\sim\mathrm{Unif}(\Sigma^{g_R})$ are mutually independent across all rounds. The length-$m$ word $0^m$ occurs disjointly once per round, so $F_m(S_{N_0T})\ge N_0$ deterministically. Consider any length-$L$ window ($L=m+g_L+g_R$) starting at offset $\ell\in\{0,\dots,T-1\}$ in round~$t$. Because $r_B\le m$ and $L=m+g$:
+\begin{itemize}
+ \item if $\ell=0$, the window equals $X_t$ and covers $g_L+g_R=g>g_L$ uniform coordinates;
+ \item if $1\le\ell\le g_L+m$, the window overlaps $0^m$ and enters $Y_t$, covering all $g_R\ge g_L$ uniform coordinates of $R_t^{(R)}$;
+ \item if $g_L+m<\ell\le r_A-1$, the window covers $r_A-\ell$ coordinates of $R_t^{(R)}$, all $r_B$ symbols of~$Y_t$, and $L-(r_A-\ell)-r_B=\ell-r_B$ leading symbols of $X_{t+1}$; if $\ell-r_B\ge g_L$ it covers all of $R_{t+1}^{(L)}$ ($g_L$ uniform coordinates), while if $\ell-r_B<g_L$ then $(r_A-\ell)+(\ell-r_B)=r_A-r_B\ge g>g_L$ uniform coordinates lie in $R_t^{(R)}\cup R_{t+1}^{(L)}$;
+ \item if $r_A\le\ell\le T-1$, the window starts inside~$Y_t$ and covers $L-(T-\ell)=m+g-(T-\ell)\ge g\ge g_L$ leading symbols of $X_{t+1}$, hence all $g_L$ uniform coordinates of $R_{t+1}^{(L)}$.
+\end{itemize}
+Because $L<T$, a window starting in round~$t$ touches at most rounds $t$ and $t+1$. Splitting $t$ into even and odd rounds gives predictable compensator at most $N_0 q^{-g_L}\le \frac{b}{2T}$ per offset ($T$ offsets total, sum $\le \frac{b}{2}$). Azuma--Hoeffding and a union bound over $\Sigma^L$ keep $F_L(S_{N_0T})<b$ with probability $1-O_{q,d,g}(e^{-\Omega_{q,d,g}(b)})$, giving $\lo\ge\frac{1}{2T}q^{g_L}\ge\frac{1}{200m^2T^2}q^{\lfloor g/2\rfloor}$.
+
+\emph{Sloped branch (all $1\le r_B\le dg$, lower bound $\frac{1}{200m^2T^2}q^{\theta_{\mathrm{sl}}}$).}
+Put $\delta_{\mathrm{gap}}:=\frac{r_B}{d+1}\in(0,g)$, so $\theta_{\mathrm{sl}}=g-\delta_{\mathrm{gap}}>0$. Define the branch exponents $e_k$ for $k=jg+r$ ($0\le j\le d-1$, $0\le r\le g-1$) and $e_m:=r_A-r_B=(d+1)\theta_{\mathrm{sl}}$ by
+\[
+ e_{jg+r}\ :=\ (j+1)\theta_{\mathrm{sl}}+\max(0,\,r-\delta_{\mathrm{gap}}).
+\]
+We verify four exact identities across all $1\le r_B\le dg$:
+\begin{enumerate}
+ \item[(I1)] \emph{$1$-Lipschitz monotonicity:} for every $0\le t\le m-1$, $0\le e_{t+1}-e_t\le 1$. Indeed, within a block ($r\to r+1$), $\max(0,r+1-\delta_{\mathrm{gap}})-\max(0,r-\delta_{\mathrm{gap}})\in[0,1]$; across a block boundary ($t=jg+g-1$ to $(j+1)g$), $e_{(j+1)g}-e_{jg+g-1}=\theta_{\mathrm{sl}}-\max(0,g-1-\delta_{\mathrm{gap}})=\min(\theta_{\mathrm{sl}},1)\in(0,1]$ (including $j=d-1$, where $e_m=(d+1)\theta_{\mathrm{sl}}$).
+ \item[(I2)] \emph{Exact $g$-shift:} $e_{t+g}=e_t+\theta_{\mathrm{sl}}$ for every $0\le t\le m-g$.
+ \item[(I3)] \emph{Strict dominance:} for every $0\le k\le m-1$, $e_k<\min(k+g,\,e_m)$. Indeed, writing $k=jg+r$: if $r\le\delta_{\mathrm{gap}}$, then $e_k=(j+1)\theta_{\mathrm{sl}}\le d\theta_{\mathrm{sl}}<e_m$ and $e_k<(j+1)g\le k+g$; if $r>\delta_{\mathrm{gap}}$, then $e_k=(j+1)\theta_{\mathrm{sl}}+r-\delta_{\mathrm{gap}}\le d\theta_{\mathrm{sl}}+g-1-\delta_{\mathrm{gap}}=e_m-1<e_m$ and $e_k=k+g-(j+2)\delta_{\mathrm{gap}}<k+g$.
+ \item[(I4)] \emph{Top-block boundary:} for $j=d-1$ and $0\le r\le g-1$, we have $e_{(d-1)g+r}=e_m-\theta_{\mathrm{sl}}$ when $r\le\delta_{\mathrm{gap}}$ and $e_{(d-1)g+r}=dg+r-r_B$ when $r>\delta_{\mathrm{gap}}$.
+\end{enumerate}
+
+Set the rational constants
+\[
+ c\ :=\ \frac{1}{10\,mT},\qquad c_0\ :=\ \frac{1}{20\,T},\qquad c_1\ :=\ \frac{1}{200\,m^2T^2},
+\]
+round-pair horizon $N_0:=\lfloor c_0 q^{r_A-r_B}b\rfloor$, and target $a_{\mathrm{targ}}:=\lfloor c_1 q^{\theta_{\mathrm{sl}}}b\rfloor$ (with $b$ large enough that $a_{\mathrm{targ}}\ge 1$). Let $\mathcal F_t:=\sigma(X_0,Y_0,\dots,X_t,Y_t)$ for $t\ge 0$ (with $\mathcal F_{-1}$ trivial). Player~$A$ executes $N_0$ round pairs $(2n,2n+1)$ ($0\le n\le N_0-1$):
+\begin{itemize}
+ \item \emph{Even round $2n$:} Player~$A$ draws $X_{2n}\sim\mathrm{Unif}(\Sigma^{r_A})$ independently of $\mathcal F_{2n-1}$, and $\sigma_B^*$ replies $Y_{2n}\in\Sigma^{r_B}$.
+ \item \emph{Odd round $2n+1$:} Independently of $\mathcal F_{2n}$, Player~$A$ draws a mode $\beta_n\in\{\mathsf{unif},\allowbreak\mathsf{branch}_0,\dots,\mathsf{branch}_{m-1}\}$ with
+ \[
+  \delta_k\ :=\ \Prb(\beta_n=\mathsf{branch}_k)\ :=\ c\,q^{e_k-e_m}\qquad (0\le k\le m-1),
+  \qquad
+  \Prb(\beta_n=\mathsf{unif})\ :=\ 1-\sum_{k=0}^{m-1}\delta_k.
+ \]
+ By~(I3), $e_k<e_m$, so $\delta_k<c$ and $\sum_{k=0}^{m-1}\delta_k<mc=\frac{1}{10T}<\frac{1}{2}$. In mode $\mathsf{unif}$, Player~$A$ draws $X_{2n+1}\sim\mathrm{Unif}(\Sigma^{r_A})$. In mode $\mathsf{branch}_k$, Player~$A$ plays
+ \[
+  X_{2n+1}\ :=\ \bigl(0^{m-k},\,R'_{m-k},\dots,R'_{r_A-1}\bigr),
+ \]
+ where $R'_{m-k},\dots,R'_{r_A-1}\stackrel{\mathrm{i.i.d.}}{\sim}\mathrm{Unif}(\Sigma)$ are $k+g$ fresh independent uniform letters. Then $\sigma_B^*$ replies $Y_{2n+1}\in\Sigma^{r_B}$.
+\end{itemize}
+
+Let $S_{(n)}$ denote the shared word through $Y_{2n+1}$ ($S_{(-1)}:=\emptyset$) and define the stopping time
+\[
+ \tau\ :=\ \min\bigl(N_0,\;\min\{n\ge 0: F_m(S_{(n)})\ge a_{\mathrm{targ}}\}\bigr).
+\]
+By prefix monotonicity, $\{n<N_0,\,n\le\tau\}=\{n<N_0,\,F_m(S_{(n-1)})<a_{\mathrm{targ}}\}\in\mathcal F_{2n-1}\subset\mathcal F_{2n}$. For $n\le\tau-1$, every $u\in\Sigma^m$ has at most $m(a_{\mathrm{targ}}-1)$ total (possibly overlapping) occurrences in $S_{(\tau-1)}$; block $n=\tau$ adds at most~$1$ occurrence at any fixed offset.
+
+Whenever $\beta_n=\mathsf{branch}_0$ ($e_0=\theta_{\mathrm{sl}}$), $X_{2n+1}=(0^m,R'_m,\dots,R'_{r_A-1})$ emits $0^m$ disjointly across blocks. Since $\delta_0 N_0=c c_0 q^{\theta_{\mathrm{sl}}}b-O_{q,d,g}(1)$ and $c c_0=\frac{1}{200mT^2}=m c_1\ge 2c_1$, a Chernoff bound yields $\Prb(\tau=N_0\text{ and }F_m(S_{(N_0-1)})<a_{\mathrm{targ}})\le\exp(-\Omega_{q,d,g}(b))$.
+
+Now fix any $w\in\Sigma^L$ ($L=r_A<T$) and start offset $\ell\in\{0,\dots,2T-1\}$ modulo $2T$. Each length-$L$ window starting in block~$n$ ends before $Y_{2n+2}$, is $\mathcal F_{2n+2}$-measurable (hence $\mathcal F_{2n+3}$-measurable), and touches at most one $B$-block. Partitioning $n\in\{0,\dots,N_0-1\}$ into even indices $n=2j$ and odd indices $n=2j+1$ yields two adapted filtrations $(\mathcal F_{4j+3})_{j\ge 0}$ (with initial $\sigma$-field $\mathcal F_{-1}$) and $(\mathcal F_{4j+5})_{j\ge 0}$ (with initial $\sigma$-field $\mathcal F_1$) on which consecutive windows do not overlap. At every step~$n$ in either parity, the preceding $\sigma$-field is $\mathcal F_{2n-1}$, so the stopping indicator $\{n<N_0,\,n\le\tau\}\in\mathcal F_{2n-1}$ is strictly predictable. We bound every window type on $\{n<N_0,\,n\le\tau\}$:
+\begin{enumerate}
+ \item \emph{Baseline ($\mathsf{unif}$, windows inside $(X_{2n},Y_{2n})$, and windows starting inside $Y_{2n+1}$):} Every such window covers at least $r_A-r_B=e_m$ chronologically revealed fresh uniform $A$-coordinates drawn after round $2n-1$, giving conditional hit probability at most $q^{-e_m}$ given $\mathcal F_{2n-1}$ and pathwise compensator at most $N_0 q^{-e_m}\le c_0 b$ per offset (total at most $2T c_0 b=\frac{1}{10}b$).
+ \item \emph{Right-windows starting at $X_{2n+1,k_{\mathrm{start}}}$ ($1\le k_{\mathrm{start}}\le r_A-1$) and entering $Y_{2n+1}$ under $\mathsf{branch}_k$:} The window spans $[k_{\mathrm{start}},k_{\mathrm{start}}+r_A-1]$ measured from the start of $X_{2n+1}$. It covers $\max(0,r_A-\max(m-k,k_{\mathrm{start}}))$ uniform coordinates of~$R'$ in $X_{2n+1}$ and $\max(0,k_{\mathrm{start}}-r_B)$ uniform coordinates of $X_{2n+2}$ revealed after $Y_{2n+1}$, totaling
+ \[
+  u_{\mathrm{slots}}(k,k_{\mathrm{start}})
+  \ :=\ \max\bigl(0,\,r_A-\max(m-k,k_{\mathrm{start}})\bigr)+\max(0,\,k_{\mathrm{start}}-r_B).
+ \]
+ If $k_{\mathrm{start}}\le m-k$, then $u_{\mathrm{slots}}\ge r_A-(m-k)=k+g$; if $k_{\mathrm{start}}>m-k$, then $u_{\mathrm{slots}}=(r_A-k_{\mathrm{start}})+\max(0,k_{\mathrm{start}}-r_B)=\max(r_A-k_{\mathrm{start}},r_A-r_B)\ge e_m$. Hence $u_{\mathrm{slots}}(k,k_{\mathrm{start}})\ge\min(k+g,e_m)>e_k$ by~(I3). Conditioning first on $(\mathcal F_{2n},\beta_n)$ and then on $\mathcal F_{2n+1}$ gives pathwise compensator at most $N_0\delta_k q^{-u_{\mathrm{slots}}}\le c c_0 q^{e_k-u_{\mathrm{slots}}}b\le c c_0 b$ per pair $(k,k_{\mathrm{start}})$.
+ \item \emph{Cross-windows from round $2n$ into $X_{2n+1}$, ending at $X_{2n+1,\kappa}$ ($0\le\kappa\le r_A-1$) under $\mathsf{branch}_k$:} Put $u_R:=\max(0,\kappa+1-(m-k))$ for the number of fresh uniform $R'$-coordinates covered.
+ \begin{itemize}
+  \item \emph{Case $u_R\ge g$:} All $g$ trailing symbols $w[m..m+g-1]$ are fresh uniform draws from $R'$. Let $\mathcal G_{n,\kappa}:=\sigma(\mathcal F_{2n},\beta_n,X_{2n+1,0..\kappa-g})$. Across all modes~$k$ combined at fixed~$\kappa$, the $m$-prefix $u:=w[0..m-1]$ ends at $X_{2n+1,\kappa-g}$ at most $m a_{\mathrm{targ}}+1$ times up to $n=\tau$, giving pathwise $\mathcal G_{n,\kappa}$-compensator at most $(m a_{\mathrm{targ}}+1)q^{-g}\le m c_1 q^{\theta_{\mathrm{sl}}-g}b+1\le m c_1 b+1$ (at most $r_A m c_1 b+r_A$ summed over $\kappa$).
+  \item \emph{Case $u_R<g$:} Put $s_{\mathrm{in}}:=\max(0,\kappa+1-g)$, $k':=m-s_{\mathrm{in}}$, and $u_{\mathrm{left}}:=\max(0,L-(\kappa+1)-r_B)$ (the number of uniform $X_{2n}$-coordinates inside the window). Note that since $u_R<g$, we have $s_{\mathrm{in}}<\kappa+1-u_R\le m-k$ whenever $s_{\mathrm{in}}>0$, so $k'>k$ always. We introduce two dominance tests:
+  \begin{itemize}
+   \item \emph{Method A ($e_k\le e_{k'}+u_R-\theta_{\mathrm{sl}}$):} When $s_{\mathrm{in}}=0$ ($k'=m$), the entire $m$-prefix $u=w[0..m-1]$ ends inside $(X_{2n},Y_{2n})$, so the $\mathcal F_{2n}$-measurable event $\mathcal E_n:=\{n<N_0,\,n\le\tau,\text{ the }m\text{-prefix matches }u\}$ occurs at most $m a_{\mathrm{targ}}+1$ times pathwise. Since $(\beta_n,R')$ is independent of $\mathcal F_{2n}$, the pathwise $\mathcal F_{2n}$-compensator satisfies
+   \[
+    (m a_{\mathrm{targ}}+1)\delta_k q^{-u_R}
+    \ \le\ c m c_1 q^{e_k-(e_m+u_R-\theta_{\mathrm{sl}})}b+1
+    \ \le\ m c_1 b+1.
+   \] When $s_{\mathrm{in}}\ge 1$ ($k+1\le k'\le m-1$), matching~$w$ under $\mathsf{branch}_k$ requires $w[m-s_{\mathrm{in}}..m-1]=0^{s_{\mathrm{in}}}$, which is also emitted on $X_{2n+1,0..s_{\mathrm{in}}-1}$ by $\mathsf{branch}_{k'}$. Let $\mathcal E_n:=\{n<N_0,\,n\le\tau,\,(X_{2n},Y_{2n})\text{ ends in }w[0..m-s_{\mathrm{in}}-1]\}\in\mathcal F_{2n}$ and $K:=\sum_{n=0}^{N_0-1}\mathbf 1_{\mathcal E_n}$. Couple $(\beta_n,R')$ at the $s$-th arrival of $\mathcal E_n$ to an i.i.d.\ sequence $(\tilde\beta_s,\tilde R^{(s)})$ by optional skipping. Every arrival with $\tilde\beta_s=\mathsf{branch}_{k'}$ produces an occurrence of $u=w[0..m-1]$ ending at $X_{2n+1,s_{\mathrm{in}}-1}$, so $\sum_{s=1}^K\mathbf 1\{\tilde\beta_s=\mathsf{branch}_{k'}\}\le m a_{\mathrm{targ}}+1$ deterministically. Putting $K_0:=\lceil 2(m a_{\mathrm{targ}}+1)/\delta_{k'}\rceil$, a Chernoff bound gives $\Prb(K>K_0)\le\exp(-\Omega_{q,d,g}(b))$. On $\{K\le K_0\}$, the $\mathsf{branch}_k$ hits are dominated by $\mathrm{Bin}(K_0,\delta_k q^{-u_R})$, whose mean is at most $2(m a_{\mathrm{targ}}+1)q^{e_k-e_{k'}-u_R}+1\le 2m c_1 b+3$ by Method~A, so Chernoff caps the count at $4m c_1 b+6$ outside probability $\exp(-\Omega_{q,d,g}(b))$.
+   \item \emph{Method B ($e_k\le u_{\mathrm{left}}+u_R$):} Conditioning chronologically on $\mathcal F_{2n-1}$ (matching the $u_{\mathrm{left}}$ uniform coordinates of $X_{2n}$ with probability $q^{-u_{\mathrm{left}}}$) and then on $\mathcal F_{2n}$ (matching $\beta_n=\mathsf{branch}_k$ and $u_R$ fresh $R'$-coordinates with probability $\delta_k q^{-u_R}$) gives pathwise compensator at most $N_0\delta_k q^{-(u_{\mathrm{left}}+u_R)}\le c c_0 q^{e_k-(u_{\mathrm{left}}+u_R)}b\le c c_0 b$.
+  \end{itemize}
+  We now verify that Method~A or Method~B holds for every $(k,\kappa)$ with $u_R<g$ (writing $k=jg+r$):
+  \begin{enumerate}
+   \item \emph{$\kappa+1\le g$ ($s_{\mathrm{in}}=0$, $k'=m$):} If $j\le d-2$, or if $j=d-1$ and $r\le\delta_{\mathrm{gap}}$, then $e_k\le d\theta_{\mathrm{sl}}=e_m-\theta_{\mathrm{sl}}\le e_m+u_R-\theta_{\mathrm{sl}}$ (Method~A). If $j=d-1$ and $r>\delta_{\mathrm{gap}}$, then $m-k=g-r$ and $L-(\kappa+1)-r_B\ge dg-r_B\ge 0$; thus for $\kappa+1\le g-r$ we have $u_{\mathrm{left}}\ge (d+1)g-(g-r)-r_B=dg+r-r_B=e_k$ by~(I4), and for $\kappa+1>g-r$ we have $u_{\mathrm{left}}+u_R=(d+1)g-(\kappa+1)-r_B+(\kappa+1)-(g-r)=dg+r-r_B=e_k$ (Method~B).
+   \item \emph{$\kappa+1>g$ and $\kappa+1\le m-k$ ($u_R=0$):} Here $k'=m+g-(\kappa+1)\ge k+g$, so (I1) and (I2) give $e_{k'}\ge e_{k+g}=e_k+\theta_{\mathrm{sl}}$ (Method~A).
+   \item \emph{$\kappa+1>\max(g,m-k)$ ($1\le u_R\le g-1$):} Here $k'=k+g-u_R$. If $k\ge u_R$, then (I2) and (I1) give $e_{k'}-\theta_{\mathrm{sl}}=e_{k-u_R}\ge e_k-u_R$ (Method~A). If $k<u_R$, then $k<g-1$ forces $j=0$, $r=k$, and $k'=k+g-u_R\in\{1,\dots,g-1\}$, so
+   \begin{align*}
+    e_{k'}+u_R-\theta_{\mathrm{sl}}
+    &\ =\ u_R+\max(0,\,k+g-u_R-\delta_{\mathrm{gap}})
+    \ =\ \max(u_R,\,k+\theta_{\mathrm{sl}})\\
+    &\ \ge\ k+\theta_{\mathrm{sl}}
+    \ \ge\ \max(\theta_{\mathrm{sl}},\,k+\theta_{\mathrm{sl}}-\delta_{\mathrm{gap}})
+    \ =\ e_k
+   \end{align*}
+   (Method~A).
+  \end{enumerate}
+ \end{itemize}
+\end{enumerate}
+
+We now sum the four contributions for a fixed word $w\in\Sigma^L$. Baseline offsets contribute at most $2T c_0 b$, and $u_R\ge g$ cross-window offsets contribute at most $r_A m c_1 b$. At most $r_A m$ Method~A pairs contribute at most $4r_A m^2 c_1 b$, and at most $2r_A m$ Method~B and right-window pairs contribute at most $2r_A m c c_0 b$. The total drift plus Chernoff cap for~$w$ is therefore bounded by $O_{q,d,g}(1)$ plus
+\[
+ \left(\frac{1}{10}+\frac{r_A}{200mT^2}+\frac{4r_A}{200T^2}+\frac{2r_A}{200T^2}\right)b
+ \ =\ \left(\frac{1}{10}+\frac{r_A(6m+1)}{200mT^2}\right)b
+ \ <\ \left(\frac{1}{10}+\frac{7}{200T}\right)b
+ \ <\ \frac{1}{4}b.
+\]
+Applying Azuma--Hoeffding to the even-$n$ and odd-$n$ martingales (each having $O_{q,d,g}(b)$ bounded increments) and a union bound over all $q^L$ words $w\in\Sigma^L$ keeps $F_L(S_{(\min(N_0-1,\tau))})<b$ while $F_m(S_{(\tau)})\ge a_{\mathrm{targ}}$ with probability $1-O_{q,d,g}(e^{-\Omega_{q,d,g}(b)})>0$. Finite-tree determinacy gives $\lo\ge\frac{1}{200m^2T^2}q^{\theta_{\mathrm{sl}}}$.
+
+\medskip
+\noindent\textbf{Part 2: Matching deterministic $1$-round upper bound.}
+If $q<(2(d+1))^{d+1}$, extending each disjoint occurrence of $w\in\Sigma^m$ by $g$ plies to the right yields $F_m(S_N)\le(L+1)q^g F_L(S_N)+g$ unconditionally; since $q^{g-\theta}\le q^g<(2(d+1))^{g(d+1)}$, we obtain $\hi\le C_{d,g}q^\theta$.
+
+Assume now $q\ge(2(d+1))^{d+1}$. Put $D:=d+1$ and $Q_0:=\lfloor q^{1/D}\rfloor\ge 2D$. Then
+\[
+ Q_0^D\ \le\ q\ <\ (Q_0+1)^D\ =\ Q_0^D\left(1+\frac{1}{Q_0}\right)^D\ \le\ Q_0^D\left(1+\frac{1}{2D}\right)^D\ <\ 2Q_0^D,
+\]
+so every symbol $x\in\Sigma=\{0,\dots,q-1\}$ admits a unique base-$Q_0$ expansion with a binary top bit:
+\[
+ x\ =\ q_{\mathrm{top}}(x)\,Q_0^D+\sum_{r=0}^{D-1}b_r(x)\,Q_0^r,
+ \qquad q_{\mathrm{top}}(x)\in\{0,1\},\quad b_r(x)\in\{0,\dots,Q_0-1\}.
+\]
+Because $Q_0^D\le q$, packing any tuple of at most~$D$ digits from $\{0,\dots,Q_0-1\}$ into a single symbol $Y_{t,j}\in\{0,\dots,Q_0^D-1\}\subseteq\Sigma$ incurs zero overflow.
+
+Set $s:=g-\theta=\min(\lceil g/2\rceil,\frac{r_B}{D})\in(0,\lceil g/2\rceil]$, noting that both $D\theta$ and $Ds$ are integers. Define the complementary period-$g$ weight vectors $u,v\in(\frac{1}{D}\mathbb Z_{\ge 0})^g$ for $0\le r\le g-1$ by
+\[
+ u(r)\ :=\ \min\bigl(1,\,\max(0,\,\theta-r)\bigr),\qquad
+ v(r)\ :=\ \min\bigl(1,\,\max(0,\,s-(g-1-r))\bigr).
+\]
+Because $\theta+s=g$, we have $u(r)+v(r)=1$ identically for every $0\le r\le g-1$, with $\sum_{r=0}^{g-1}u(r)=\theta$ and $\sum_{r=0}^{g-1}v(r)=s$. Define row capacities $y_w[j]:=u((j-r_B)\bmod g)$ ($0\le j<r_B$) and column demands $x_w[i]:=0$ for $0\le i<r_B$ and $x_w[i]:=v((i-r_B)\bmod g)$ for $i\in X_{\mathrm{hi}}:=\{r_B,\dots,r_A-1\}$. Since $r_A=Dg$ comprises $D$ complete periods of~$g$,
+\begin{align*}
+ \sum_{j=0}^{r_B-1}y_w[j]-\sum_{i=r_B}^{r_A-1}x_w[i]
+ &\ =\ \sum_{j=0}^{r_B-1}u\bigl((j-r_B)\bmod g\bigr)-\left(Ds-\sum_{j=0}^{r_B-1}v\bigl((j-r_B)\bmod g\bigr)\right)\\
+ &\ =\ r_B-Ds\ \ge\ 0,
+\end{align*}
+using $s\le r_B/D$. Because every $Dy_w[j]$ and $Dx_w[i]$ is a nonnegative integer in $\{0,\dots,D\}$, greedy northwest-corner allocation produces a nonnegative integer digit-allocation matrix $K[j,i]=D\cdot C[j,i]\in\mathbb Z_{\ge 0}$ ($0\le j<r_B$, $0\le i<r_A$) with row sums $\sum_i C[j,i]\le y_w[j]\le 1$, column sums $\sum_j C[j,i]=x_w[i]$, and $C[j,i]=0$ for $i<r_B$. In each round~$t$, Player~$B$ partitions the first $Dx_w[i]$ base-$Q_0$ digits of each $X_{t,i}$ ($i\in X_{\mathrm{hi}}$) into disjoint chunks of sizes $K[j,i]$ and packs the at most~$D$ digits assigned to row~$j$ into $Y_{t,j}\in\{0,\dots,Q_0^D-1\}\subseteq\Sigma$ (padding unused digit slots with~$0$).
+
+Fix $w\in\Sigma^m$ and round offset $\ell\in\{0,\dots,T-1\}$. Because $T=r_A+r_B>L$, extending every occurrence of~$w$ at offset~$\ell$ by $(g_L,g_R)$ plies ($g_L+g_R=g$) produces pairwise disjoint length-$L$ occurrences across rounds (dropping at most~$1$ boundary occurrence). For each round~$t'$ touched by the extended window, let $O_X(t'),O_Y(t')$ denote the index sets of $X_{t'},Y_{t'}$ observed inside~$w$, and $E_X(t'),E_Y(t')$ those covered by the extended length-$L$ window. Every unobserved $X$-coordinate $i\in E_X(t')\setminus O_X(t')$ has its $D\sum_{j\in O_Y(t')}C[j,i]$ digits inside $O_Y(t')$ fixed by~$w$, leaving $D(1-\sum_{j\in O_Y(t')}C[j,i])$ unknown base-$Q_0$ digits (plus $q_{\mathrm{top}}\in\{0,1\}$). Every unobserved $Y$-coordinate $j\in E_Y(t')\setminus O_Y(t')$ carries $q_{\mathrm{top}}=0$ and contributes only those digits $D\cdot C[j,i]$ coming from $i\notin O_X(t')\cup E_X(t')$ (since digits from $O_X(t')$ are fixed and digits from $E_X(t')\setminus O_X(t')$ are already counted above). Thus the unknown base-$Q_0$ digit count is $D\cdot W$, where
+\[
+ W\ :=\ \sum_{t'}\left[\sum_{i\in E_X(t')\setminus O_X(t')}\left(1-\sum_{j\in O_Y(t')}C[j,i]\right)
+ +\sum_{j\in E_Y(t')\setminus O_Y(t')}\sum_{i\notin O_X(t')\cup E_X(t')}C[j,i]\right],
+\]
+and since at most~$g$ unobserved $X$-coordinates lie in the extension, the number of valid extensions is at most $2^g Q_0^{DW}\le 2^g q^W$. We verify $W\le\theta$ across all four offset regimes:
+\begin{enumerate}
+ \item \emph{$0\le\ell\le\min(\lfloor g/2\rfloor,r_B)$, choose $(g_L,g_R)=(g,0)$:} Inside round~$t$, $w$ lies inside $X_t$ and the extension adds $X_t[0..\ell-1]$ (weight~$\ell$). Inside round~$t-1$, $O_X(t-1)=O_Y(t-1)=\emptyset$ and the extension covers the trailing $g-\ell$ plies. If $g-\ell\le r_B$, these are $Y_{t-1,j}$ for $r_B-(g-\ell)\le j<r_B$, contributing $\le\sum_{j}y_w[j]=\sum_{r=\ell}^{g-1}u(r)$. If $g-\ell>r_B$, the extension covers all of $Y_{t-1}$ plus $E_X(t-1)=\{r_A-(g-\ell-r_B),\dots,r_A-1\}\subseteq X_{\mathrm{hi}}$; regrouping gives
+ \[
+  \sum_{i\in E_X(t-1)}1+\sum_{j=0}^{r_B-1}\sum_{i\notin E_X(t-1)}C[j,i]
+  \ =\ \sum_{i\in E_X(t-1)}(1-x_w[i])+\sum_{j=0}^{r_B-1}\sum_{i=0}^{r_A-1}C[j,i]
+  \ \le\ \sum_{r=\ell}^{g-1}u(r),
+ \]
+ because $r_A\equiv 0\pmod g$ splits $(i-r_B)\bmod g$ on $E_X(t-1)$ and $(j-r_B)\bmod g$ on $\{0,\dots,r_B-1\}$ into $\{\ell,\dots,g-r_B-1\}$ and $\{g-r_B,\dots,g-1\}$. Since $\ell\le\lfloor g/2\rfloor\le\theta$ implies $u(r)=1$ for $0\le r<\ell$, we get $W\le\ell+\sum_{r=\ell}^{g-1}u(r)=\theta$.
+ \item \emph{$\lfloor g/2\rfloor+1\le\ell\le r_B$, choose $(g_L,g_R)=(0,g)$:} The extended window $[\ell,\ell+r_A-1]$ lies in round~$t$ and contains all of $X_{\mathrm{hi}}$, so the $E_Y\setminus O_Y$ sum vanishes. If $\ell\ge g$ then $E_X(t)\setminus O_X(t)=\emptyset$ and $W=0$; if $\ell<g$ then $W\le |E_X(t)\setminus O_X(t)|=g-\ell\le g-(\lfloor g/2\rfloor+1)\le\lfloor g/2\rfloor\le\theta$.
+ \item \emph{$r_B+1\le\ell\le g+r_B-1$, set $\kappa:=\ell-r_B\in\{1,\dots,g-1\}$ and choose $(g_L,g_R)=(\kappa,g-\kappa)$:} The extended window is $[r_B,T-1]=X_{\mathrm{hi}}\cup Y_t$, so again the $E_Y\setminus O_Y$ sum vanishes. If $g-\kappa\ge r_B$, then $O_Y(t)=\emptyset$ and $W\le |E_X(t)\setminus O_X(t)|=\kappa+(g-\kappa-r_B)=g-r_B<g-r_B/D\le\theta$. If $g-\kappa<r_B$, then $E_X(t)\setminus O_X(t)=\{r_B,\dots,r_B+\kappa-1\}$ and the unobserved $Y$-indices are $J_U:=\{r_B-(g-\kappa),\dots,r_B-1\}$. When $\kappa\le\theta$ we have $W\le\kappa\le\theta$; when $\kappa>\theta$, every $j\in J_U$ has $(j-r_B)\bmod g\in\{\kappa,\dots,g-1\}$, where $u(r)=0$, so $y_w[j]=0$ and all nonzero rows of~$C$ lie in $O_Y(t)$, giving $W=\sum_{i=r_B}^{r_B+\kappa-1}(1-x_w[i])=\sum_{r=0}^{\kappa-1}u(r)\le\theta$.
+ \item \emph{$g+r_B\le\ell\le T-1$, choose $(g_L,g_R)=(g,0)$:} Only round~$t$ has unobserved symbols. If $\ell\le r_A$, then $O_Y(t)=\{0,\dots,r_B-1\}$ and $E_X(t)\setminus O_X(t)=\{\ell-g,\dots,\ell-1\}\subseteq X_{\mathrm{hi}}$ spans one full period of~$g$, giving $W=\sum_{r=0}^{g-1}u(r)=\theta$. If $\ell\ge r_A+g$, then $E_X(t)\setminus O_X(t)=\emptyset$ and $E_Y(t)\setminus O_Y(t)$ spans one full period of~$g$, giving $W\le\theta$. Finally, if $r_A<\ell<r_A+g$, put $k_Y:=\ell-r_A\in\{1,\dots,g-1\}$ and $k_X:=g-k_Y$; then $O_X(t)=\emptyset$, $O_Y(t)=\{k_Y,\dots,r_B-1\}$, $E_X(t)=\{r_A-k_X,\dots,r_A-1\}\subseteq X_{\mathrm{hi}}$, and $E_Y(t)\setminus O_Y(t)=\{0,\dots,k_Y-1\}$, so regrouping yields
+ \begin{align*}
+  W&\ =\ \sum_{i=r_A-k_X}^{r_A-1}(1-x_w[i])+\sum_{j=0}^{k_Y-1}\sum_{i=0}^{r_A-1}C[j,i]\\
+  &\ \le\ \sum_{i=r_A-k_X}^{r_A-1}u\bigl((i-r_B)\bmod g\bigr)+\sum_{j=0}^{k_Y-1}u\bigl((j-r_B)\bmod g\bigr)
+  \ =\ \theta,
+ \end{align*}
+ as the $k_X+k_Y=g$ indices cover a complete residue system modulo~$g$.
+\end{enumerate}
+Summing over all $T$ offsets yields $F_m(S_N)\le 2^g T q^\theta F_L(S_N)+T$, completing the proof.
+\end{proof}
+
+We now turn to the sub-threshold consecutive-length regime $(r_A:1,m,m+1)$ with $m\ge r_A\ge 2$, where $L=m+1\ge T$ and every length-$m$ word is at least as long as $A$'s block.
+
+\begin{theorem}[Sub-threshold $(r_A:1,m,m+1)$ upper, diagonal, and finite-state bounds]\label{thm:subthreshold-fs}
+Fix integers $r_A\ge 2$ and $m\ge r_A$, and set $T:=r_A+1$, $k_0:=\lfloor m/T\rfloor$, and $K_{\mathrm{thin}}:=\lceil(m+1)/T\rceil$. For every $q\ge 2$:
+\begin{enumerate}
+ \item \emph{(Universal $1$-round packed-hash upper bound.)} There exists a deterministic $1$-round memoryless strategy ($1$-state responder) for Player~$B$ enforcing
+ \[
+  \hi^{(r_A:1)}(q,m,m+1)\ \le\ \max\bigl(2TK_{\mathrm{thin}},\,2r_A(m+2)\bigr)\,q^{1-1/r_A}.
+ \]
+ \item \emph{(Matching unrestricted-memory lower bound along the diagonal $m=r_A$.)} Against arbitrary unrestricted history-dependent opponents,
+ \[
+  \lo^{(r_A:1)}(q,r_A,r_A+1)\ \ge\ \frac{1}{2000\,r_A^2(r_A+1)^2}\,q^{1-1/r_A},
+ \]
+ so $\lo^{(r_A:1)}(q,r_A,r_A+1)$ and $\hi^{(r_A:1)}(q,r_A,r_A+1)$ grow as $\Theta_{r_A}(q^{1-1/r_A})$.
+ \item \emph{(Finite-state-$B$ lower bound and worst-case $S_B$-state scaling for all $m\ge r_A$.)} For every deterministic $S_B$-state responder $\mathcal M_B=(Q_B,s_0,\delta,h)$ ($S_B\ge 1$, with no ergodicity assumption), there exists a randomized $A$-strategy satisfying
+ \[
+  \alpha^{(r_A:1)}(\mathcal M_B;\,q,m,m+1)\ \ge\ \frac{1}{4(2k_0+2+S_B)TS_B}\,q^{1-1/r_A}.
+ \]
+ Consequently, combining this lower bound with the $1$-state packed-hash responder of part~(1) yields $\alpha^{(r_A:1)}_{\le S_B}(q,m,m+1)=\Theta_{r_A,m,S_B}(q^{1-1/r_A})$ for the worst-case infimum over all deterministic responders with at most $S_B$ states.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) If $q<(2r_A)^{r_A}$, unconditional $1$-ply right extension gives $F_m(S_N)\le(m+2)qF_{m+1}(S_N)+1$ and $q^{1/r_A}<2r_A$, proving the bound. Assume $q\ge(2r_A)^{r_A}$ and put $Q_0:=\lfloor q^{1/r_A}\rfloor\ge 2r_A$, so $Q_0^{r_A}\le q<2Q_0^{r_A}$ and every $x\in\Sigma$ has a unique base-$Q_0$ expansion with top bit $q_{\mathrm{top}}(x)\in\{0,1\}$ and lowest digit $b_0(x)\in\{0,\dots,Q_0-1\}$. Put $r_{\mathrm{rem}}:=m\bmod T\in\{0,\dots,r_A\}$ and define the packed index set
+\[
+ I_{\mathrm{pack}}\ :=\ \begin{cases}
+  \{0,\dots,r_A-1\}, & r_{\mathrm{rem}}=r_A,\\
+  \{0,\dots,r_A-1\}\setminus\{r_A-1-r_{\mathrm{rem}}\}, & 0\le r_{\mathrm{rem}}\le r_A-1.
+ \end{cases}
+\]
+Player~$B$ packs the $|I_{\mathrm{pack}}|\le r_A$ base-$Q_0$ digits $\{b_0(X_{t,i}):i\in I_{\mathrm{pack}}\}$ into $Y_t\in\{0,\dots,Q_0^{|I_{\mathrm{pack}}|}-1\}\subseteq\Sigma$.
+
+Fix $w\in\Sigma^m$ and round offset $\ell\in\{0,\dots,T-1\}$. Partitioning occurrences of~$w$ at offset~$\ell$ by round index modulo $K_{\mathrm{thin}}$ separates consecutive occurrences in each class by $K_{\mathrm{thin}}T\ge m+1$ plies, so any $1$-ply extension produces pairwise disjoint length-$(m+1)$ occurrences inside each class (dropping at most~$1$ boundary occurrence per class):
+\begin{itemize}
+ \item \emph{$\ell=0$:} When $r_{\mathrm{rem}}=r_A$, the final $r_A$ plies of~$w$ form a complete $X_{t'}$-block, uniquely fixing $Y_{t'}$ on the right ($1$ extension). When $0\le r_{\mathrm{rem}}\le r_A-1$, left extension lands on $Y_{t-1}$, which takes at most $Q_0^{r_A-1}\le q^{1-1/r_A}$ values.
+ \item \emph{$1\le\ell\le r_A$ and $r_{\mathrm{rem}}=r_A$:} Because $m\ge r_A$, we have $\ell+m-1\ge r_A$, so $w$ covers $Y_t$ in the round~$t$ containing $\ell-1$. Left extension lands on $X_{t,\ell-1}$ with $\ell-1\in I_{\mathrm{pack}}$; since $Y_t$ fixes $b_0(X_{t,\ell-1})$, at most $2Q_0^{r_A-1}\le 2q^{1-1/r_A}$ extensions exist.
+ \item \emph{$1\le\ell\le r_A$ and $0\le r_{\mathrm{rem}}\le r_A-1$:} Set $i^*:=r_A-1-r_{\mathrm{rem}}$. For every $\ell\neq i^*+1$, left extension lands on $X_{t,\ell-1}$ with $\ell-1\in I_{\mathrm{pack}}$ while $Y_t$ lies inside~$w$, giving at most $2Q_0^{r_A-1}\le 2q^{1-1/r_A}$ extensions. At the unique remaining offset $\ell=i^*+1=r_A-r_{\mathrm{rem}}$, right extension lands at $\ell+m\equiv r_A\pmod T$, which is a $B$-reply $Y_{t'}$; since $|I_{\mathrm{pack}}|=r_A-1$, $Y_{t'}$ takes at most $Q_0^{r_A-1}\le q^{1-1/r_A}$ values.
+\end{itemize}
+Summing over all $T$ offsets and $K_{\mathrm{thin}}$ classes gives $F_m(S_N)\le 2TK_{\mathrm{thin}}q^{1-1/r_A}F_{m+1}(S_N)+TK_{\mathrm{thin}}$, proving part~(1).
+
+\medskip
+\noindent(2) Put $m:=r_A\ge 2$, $L=T:=r_A+1$, and $\theta_{\mathrm{sub}}:=1-1/r_A$. Fix an arbitrary deterministic history-dependent strategy $\sigma_B^*$ for Player~$B$ and a large quota $b\to\infty$. Set
+\[
+ c\ :=\ \frac{1}{20\,r_A T},\qquad c_0\ :=\ \frac{1}{20\,T},\qquad c_1\ :=\ \frac{1}{2000\,r_A^2T^2},
+\]
+$N_0:=\lfloor c_0 q^{r_A}b\rfloor$, $a_{\mathrm{targ}}:=\lfloor c_1 q^{\theta_{\mathrm{sub}}}b\rfloor$, and for $0\le k\le r_A-2$ define
+\[
+ e_k\ :=\ (k+1)\theta_{\mathrm{sub}}+1\ =\ k+2-\frac{k+1}{r_A}\ <\ r_A,\qquad
+ \delta_k\ :=\ c\,q^{e_k-r_A}.
+\]
+Because $e_k<r_A$, we have $\sum_{k=0}^{r_A-2}\delta_k<(r_A-1)c<\frac{1}{20T}<\frac{1}{2}$. Player~$A$ executes $N_0$ round pairs $(2n,2n+1)$: in round~$2n$, $A$ draws $X_{2n}\sim\mathrm{Unif}(\Sigma^{r_A})$ and observes $Y_{2n}$; in round~$2n+1$, independently of $\mathcal F_{2n}$, $A$ draws $\beta_n\in\{\mathsf{unif},\mathsf{branch}_0,\dots,\mathsf{branch}_{r_A-2}\}$ with $\Prb(\beta_n=\mathsf{branch}_k)=\delta_k$, playing $X_{2n+1}\sim\mathrm{Unif}(\Sigma^{r_A})$ on $\mathsf{unif}$ and
+\[
+ X_{2n+1}\ :=\ \bigl(Y_{2n},\,0^{r_A-2-k},\,R'_{r_A-1-k},\dots,R'_{r_A-1}\bigr)
+\]
+with $R'_j\stackrel{\mathrm{i.i.d.}}{\sim}\mathrm{Unif}(\Sigma)$ ($k+1$ fresh uniform letters) on $\mathsf{branch}_k$. Set $\tau:=\min(N_0,\min\{n\ge 0:F_{r_A}(S_{(n)})\ge a_{\mathrm{targ}}\})$. On $\mathsf{branch}_0$ ($e_0=\theta_{\mathrm{sub}}+1$), the length-$r_A$ word $(Y_{2n},Y_{2n},0^{r_A-2})$ occurs disjointly across blocks and ranges over only~$q$ words; since $\delta_0 N_0=c c_0 q^{\theta_{\mathrm{sub}}+1}b-O(1)$ and $\frac{1}{2}c c_0=\frac{1}{800r_A T^2}\ge 5c_1>2c_1$, Chernoff's bound and pigeonhole over~$\Sigma$ yield $\Prb(\tau=N_0\text{ and }F_{r_A}<a_{\mathrm{targ}})\le\exp(-\Omega_{q,r_A}(b))$.
+
+Fix $w\in\Sigma^{r_A+1}$ and audit all $2T$ offsets up to~$\tau$, splitting~$n$ into even and odd parities. Because same-offset occurrences of any $r_A$-word in distinct blocks are separated by $2T>r_A$ plies (hence pairwise disjoint), every $r_A$-word occurs at most $a_{\mathrm{targ}}+1$ times up to $n=\tau$ at any fixed offset:
+\begin{itemize}
+ \item \emph{Baseline ($\mathsf{unif}$, windows inside $(X_{2n},Y_{2n})$, and windows starting at $Y_{2n+1}$):} Each window covers $r_A$ chronologically revealed uniform $A$-letters, giving compensator $\le N_0 q^{-r_A}\le c_0 b$ per offset (total $\le 2Tc_0 b=\frac{1}{10}b$).
+ \item \emph{Cross-windows ending at $X_{2n+1,i}$ ($0\le i\le r_A-1$) in mode $\mathsf{branch}_k$:}
+ \begin{itemize}
+  \item If $i\ge r_A-1-k$: $X_{2n+1,i}=R'_i$ is freshly uniform, so conditioning on $(\mathcal F_{2n},\beta_n,X_{2n+1,0..i-1})$ across all~$k$ combined gives compensator $\le (a_{\mathrm{targ}}+1)q^{-1}\le c_1 b+1$ per offset (total $\le r_A c_1 b+r_A$).
+  \item If $i=0$: the $r_A$-prefix $(X_{2n}[1..r_A-1],Y_{2n})$ is $\mathcal F_{2n}$-measurable and occurs at most $a_{\mathrm{targ}}+1$ times up to~$\tau$, giving compensator $\le(a_{\mathrm{targ}}+1)\delta_k\le c c_1 q^{\theta_{\mathrm{sub}}+e_k-r_A}b+1\le c c_1 b+1$ (since $\theta_{\mathrm{sub}}+e_k-r_A\le r_A\theta_{\mathrm{sub}}+1-r_A=0$).
+  \item If $1\le i\le r_A-2-k$: set $k':=r_A-1-i\in\{k+1,\dots,r_A-2\}$. The prefix event $\mathcal E_n:=\{(X_{2n}[i+1..r_A-1],Y_{2n},Y_{2n},0^{i-1})=w[0..r_A-1]\}\in\mathcal F_{2n}$ emits $w[0..r_A-1]$ whenever $\beta_n=\mathsf{branch}_{k'}$. Optional skipping at $K_0:=\lceil 2(a_{\mathrm{targ}}+1)/\delta_{k'}\rceil$ gives $\mathrm{Bin}(K_0,\delta_k)$ mean $\le 2c_1 q^{\theta_{\mathrm{sub}}+e_k-e_{k'}}b+3\le 2c_1 b+3$ (as $k'\ge k+1$), capped by Chernoff at $4c_1 b+6$ per pair $(k,i)$ (at most $\binom{r_A-1}{2}<\frac{1}{2}r_A^2$ pairs, totaling $\le 2r_A^2 c_1 b$).
+ \end{itemize}
+ \item \emph{Right-windows starting at $X_{2n+1,s}$ ($0\le s\le r_A-1$) in mode $\mathsf{branch}_k$:}
+ \begin{itemize}
+  \item If $s=0$: matching~$w$ requires $\mathcal E'_n:=\{Y_{2n}=w_0\}\in\mathcal F_{2n}$, $\beta_n=\mathsf{branch}_k$, and $k+1$ fresh uniform symbols $R'$. Optional skipping coupled to $\mathsf{branch}_0$ at $K'_0:=\lceil 2(a_{\mathrm{targ}}+1)/\delta_0\rceil$ yields $\mathrm{Bin}(K'_0,\delta_k q^{-(k+1)})$ mean $\le 2c_1 q^{\theta_{\mathrm{sub}}+e_k-e_0-(k+1)}b+3=2c_1 q^{-(k+1)/r_A}b+3\le 2c_1 b+3$, capped at $4c_1 b+6$ per~$k$ (total $\le 4r_A c_1 b$).
+  \item If $1\le s\le r_A-1$: the window covers $u(k,s):=\min(r_A-s,k+1)+s=\min(r_A,s+k+1)\ge\min(r_A,k+2)>e_k$ fresh uniform coordinates across $(X_{2n+1},X_{2n+2})$, giving compensator $\le N_0\delta_k q^{-u(k,s)}\le c c_0 b$ per pair $(k,s)$ (total $\le r_A^2 c c_0 b$).
+ \end{itemize}
+\end{itemize}
+Summing all coefficients bounds the total drift plus Chernoff cap by
+\[
+ \left(2Tc_0+r_A c_1+(r_A-1)cc_1+2r_A^2 c_1+4r_A c_1+r_A^2 cc_0\right)b
+ \ <\ \left(\frac{1}{10}+\frac{2r_A^2+6r_A}{2000r_A^2 T^2}+\frac{r_A}{400T^2}\right)b
+ \ <\ \frac{1}{4}b.
+\]
+Azuma--Hoeffding, a union bound over $\Sigma^{r_A+1}$, and finite-tree determinacy prove part~(2).
+
+\medskip
+\noindent(3) Let $\mathcal M_B=(Q_B,s_0,\delta,h)$ be any deterministic $S_B$-state responder on $(r_A:1)$, and write $m=k_0 T+r_{\mathrm{rem}}$ with $r_{\mathrm{rem}}\in\{0,\dots,r_A\}$. Form the \emph{threshold digraph} $G_{\mathrm{thr}}$ on vertex set $Q_B$ by placing a directed arc $s\to s'$ whenever the transition fiber $A(s\to s'):=\{x\in\Sigma^{r_A}:\delta(s,x)=s'\}$ satisfies
+\[
+ |A(s\to s')|\ \ge\ \tau_0\ :=\ \frac{1}{2S_B}\,q^{r_A-1/r_A}.
+\]
+Because $\sum_{s'\in Q_B}|A(s\to s')|=q^{r_A}\ge S_B\tau_0$ for every $s\in Q_B$, every vertex of $G_{\mathrm{thr}}$ has out-degree at least~$1$. Hence $G_{\mathrm{thr}}$ contains a sink strongly connected component $C_{\mathrm{thr}}\subseteq Q_B$ reachable from $s_0$ in at most $S_B-1$ deterministic rounds (which do not affect asymptotic score ratios).
+
+For each $s\in C_{\mathrm{thr}}$, put $A_{\mathrm{stay}}(s):=\{x\in\Sigma^{r_A}:\delta(s,x)\in C_{\mathrm{thr}}\}$. Every transition exiting $C_{\mathrm{thr}}$ fails the threshold, so
+\begin{equation}\label{eq:stay-set}
+ |A_{\mathrm{stay}}(s)|\ >\ q^{r_A}-S_B\tau_0\ =\ q^{r_A}\left(1-\frac{1}{2}q^{-1/r_A}\right)\ >\ \frac{1}{2}\,q^{r_A}
+ \qquad(\forall\,s\in C_{\mathrm{thr}}).
+\end{equation}
+Two basic move primitives inside $C_{\mathrm{thr}}$ follow immediately:
+\begin{itemize}
+ \item \emph{Staying flush:} From any $s\in C_{\mathrm{thr}}$, drawing $X_t\sim\mathrm{Unif}(A_{\mathrm{stay}}(s))$ keeps $\mathcal M_B$ in $C_{\mathrm{thr}}$ deterministically, and every single coordinate $i\in\{0,\dots,r_A-1\}$ satisfies $\Prb(X_{t,i}=\sigma)<q^{r_A-1}/(\frac{1}{2}q^{r_A})=2/q$ for all $\sigma\in\Sigma$.
+ \item \emph{High-entropy reset:} Since $C_{\mathrm{thr}}$ is strongly connected in $G_{\mathrm{thr}}$, for any $u,v\in C_{\mathrm{thr}}$ there is a simple directed path $u=v_0\to v_1\to\dots\to v_\ell=v$ in $G_{\mathrm{thr}}$ of length $0\le\ell\le|C_{\mathrm{thr}}|-1\le S_B-1$. Drawing $X_t\sim\mathrm{Unif}(A(v_r\to v_{r+1}))$ along this path drives $\mathcal M_B$ from~$u$ to~$v$ in~$\ell$ rounds while every coordinate satisfies
+ \begin{equation}\label{eq:reset-marginal}
+  \Prb(X_{t,i}=\sigma)\ \le\ \frac{q^{r_A-1}}{\tau_0}\ =\ 2S_B\,q^{-(1-1/r_A)}
+  \qquad(\forall\,\sigma\in\Sigma).
+ \end{equation}
+\end{itemize}
+
+For each $s\in C_{\mathrm{thr}}$, set $p_{\max}^{\mathrm{stay}}(s):=\max_{y\in\Sigma}|\{x\in A_{\mathrm{stay}}(s):h(s,x)=y\}|/q^{r_A}$. Choose $s^*\in C_{\mathrm{thr}}$ and $y^*\in\Sigma$ attaining $\rho^*:=\max_{s\in C_{\mathrm{thr}}}p_{\max}^{\mathrm{stay}}(s)\in(\frac{1}{2q},1]$, and choose $s_1^*\in C_{\mathrm{thr}}$ maximizing the joint staying fiber $E^*:=\{x\in A(s^*\to s_1^*):h(s^*,x)=y^*\}$, so $|E^*|\ge\frac{\rho^*}{S_B}q^{r_A}$.
+
+\emph{Reusable plant--suffix--flush--reset cycle.}
+Suppose an active coordinate $j^*\in\{0,\dots,r_A-1\}$ admits a suffix $\mathrm{suf}\in\Sigma^{r_A-1-j^*}$, a letter set $\mathcal U\subseteq\Sigma$ of size $S_0:=|\mathcal U|$, and prefixes $\mathrm{pre}(u)\in\Sigma^{j^*}$ ($u\in\mathcal U$) such that $x(u):=(\mathrm{pre}(u),u,\mathrm{suf})\in E^*$ for all $u\in\mathcal U$. Set $\ell_0:=|(\mathrm{suf},y^*)|=r_A-j^*\in\{1,\dots,r_A\}$ and $m':=m-\ell_0\ge 0$, and write $m'=k_1 T+r_1$ with $k_1\le k_0$ and $0\le r_1\le r_A$. Whenever $0\le r_1\le r_A-1$, fix a deterministic staying sequence $x_{\mathrm{det}}^{(1)},\dots,x_{\mathrm{det}}^{(k_1)}$ carrying $s_1^*$ to some $s_{k_1+1}^*\in C_{\mathrm{thr}}$ (with deterministic replies $y_{\mathrm{det}}^{(1)},\dots,y_{\mathrm{det}}^{(k_1)}$), and pick $v^*\in\Sigma^{r_1}$ maximizing the staying prefix fiber $A_{\mathrm{pref}}:=A_{\mathrm{stay}}(s_{k_1+1}^*)\cap(v^*\times\Sigma^{r_A-r_1})$, which has size $|A_{\mathrm{pref}}|>\frac{1}{2}q^{r_A-r_1}$ by~\eqref{eq:stay-set}. After reaching~$s^*$, Player~$A$ repeats i.i.d.\ renewal cycles starting and ending at~$s^*$:
+\begin{itemize}
+ \item \emph{Round $0$ (planting round):} Draw $u\sim\mathrm{Unif}(\mathcal U)$ and play $X_0=x(u)\in E^*$, deterministically forcing $Y_0=y^*$ and next state $s_1^*$.
+ \item \emph{Rounds $1,\dots,k_1$:} Play $x_{\mathrm{det}}^{(1)},\dots,x_{\mathrm{det}}^{(k_1)}$, arriving at $s_{k_1+1}^*$.
+ \item \emph{Round $k_1+1$:} Draw $X_{k_1+1}\sim\mathrm{Unif}(A_{\mathrm{pref}})$; since $r_A-r_1\ge 1$, the coordinate $X_{k_1+1,r_1}$ immediately following $v^*$ matches any fixed letter with probability $<2/q$.
+ \item \emph{Rounds $k_1+2,\dots,2k_1+2$:} Execute $k_1+1$ staying flush rounds in $C_{\mathrm{thr}}$, arriving at some $u_{\mathrm{end}}\in C_{\mathrm{thr}}$.
+ \item \emph{Final $\ell=\ell(u_{\mathrm{end}},s^*)\le S_B-1$ rounds:} Execute the high-entropy reset from $u_{\mathrm{end}}$ back to~$s^*$.
+\end{itemize}
+
+Each cycle has length $L_{\mathrm{cyc}}=(2k_1+3+\ell)T$ satisfying $(2k_1+3)T\le L_{\mathrm{cyc}}\le L_{\max}:=(2k_0+2+S_B)T$ and produces the fixed length-$m$ word $w^*:=(\mathrm{suf},y^*,x_{\mathrm{det}}^{(1)},y_{\mathrm{det}}^{(1)},\dots,x_{\mathrm{det}}^{(k_1)},y_{\mathrm{det}}^{(k_1)},v^*)$ deterministically inside rounds $0,\dots,k_1+1$ (hence pairwise disjoint across cycles). Conversely, because $m+1=(r_A-j^*)+k_1 T+r_1+1\le(k_1+2)T-1<(2k_1+3)T$, any length-$(m+1)$ window starting at ply $p\in\{0,\dots,L_{\mathrm{cyc}}-1\}$ of one cycle ends strictly before the next cycle finishes. Inspecting every ply~$p$ of a cycle:
+\begin{itemize}
+ \item if $p\le j^*$, the window covers $X_{0,j^*}=u\sim\mathrm{Unif}(\mathcal U)$ (probability $\le 1/S_0$);
+ \item if $p=j^*+1$ (start of $w^*$) or $j^*+1<p<(k_1+2)T$, the window protrudes past~$w^*$ and covers either $X_{k_1+1,r_1}$ ($<2/q$) or $X_{k_1+2,0}$ of the first staying flush round ($<2/q$);
+ \item if $p$ lies in a staying flush round or reset round, three subcases arise. If $p$ is an $A$-coordinate of that round, its letter has probability $<2/q$ or $\le 2S_B q^{-(1-1/r_A)}$ by~\eqref{eq:reset-marginal}. If $p$ is the $B$-reply of a non-final round, the window covers the next round's opening $A$-coordinate with the same bound. If $p$ is the final $B$-reply of the cycle, the window spans all $r_A$ plies of the next cycle's planting round $X'_0$, covering its independent coordinate $u'\sim\mathrm{Unif}(\mathcal U)$ with probability $\le 1/S_0$.
+\end{itemize}
+Since $2/q<2S_B q^{-(1-1/r_A)}$, every ply index $p\in\{0,\dots,L_{\max}-1\}$ and every word $W\in\Sigma^{m+1}$ satisfy
+\[
+ \Prb\bigl(p<L_{\mathrm{cyc}}\text{ and }W\text{ starts at ply }p\bigr)
+ \ \le\ \max\bigl(1/S_0,\;2S_B q^{-(1-1/r_A)}\bigr).
+\]
+Applying the strong law of large numbers to even and odd renewal cycles separately cancels the expected cycle length $\mathbb E[L_{\mathrm{cyc}}]$ between numerator and denominator, yielding
+\begin{equation}\label{eq:renewal-ratio}
+ \alpha^{(r_A:1)}(\sigma_A;\mathcal M_B;\,q,m,m+1)
+ \ \ge\ \frac{1}{(2k_0+2+S_B)T\cdot\max\bigl(1/S_0,\;2S_B q^{-(1-1/r_A)}\bigr)}.
+\end{equation}
+
+We finish by splitting on $r_{\mathrm{rem}}=m\bmod T$:
+
+\emph{Case 1 ($r_{\mathrm{rem}}=r_A$).} For every $j^*\in\{0,\dots,r_A-1\}$, $m'=k_0 T+j^*$ has $r_1=j^*\le r_A-1$ automatically. Since $|E^*|\ge\frac{\rho^*}{S_B}q^{r_A}>\frac{1}{2S_B}q^{r_A-1}$, Lemma~\ref{lem:coord-fiber} extracts an active index $j^*$ with $S_0\ge|E^*|^{1/r_A}\ge(2S_B)^{-1/r_A}q^{1-1/r_A}\ge\frac{1}{2S_B}q^{1-1/r_A}$. Substituting into~\eqref{eq:renewal-ratio} gives $\alpha\ge\frac{1}{2(2k_0+2+S_B)TS_B}q^{1-1/r_A}$.
+
+\emph{Case 2 ($0\le r_{\mathrm{rem}}\le r_A-1$).} We compare two strategies and take the better bound:
+\begin{itemize}
+ \item \emph{Strategy 1 (staying-flush-flanked play):} Choose $s_1^{**}\in C_{\mathrm{thr}}$ maximizing $|A(s^*\to s_1^{**})|\ge\frac{1}{S_B}|A_{\mathrm{stay}}(s^*)|>\frac{1}{2S_B}q^{r_A}$. Repeat i.i.d.\ cycles from $s^*$. Round~$0$ draws $X_0\sim\mathrm{Unif}(A(s^*\to s_1^{**}))$, landing deterministically at $s_1^{**}$, with $\max_y\Prb(Y_0=y)\le\rho^* q^{r_A}/|A(s^*\to s_1^{**})|<2S_B\rho^*$ and every coordinate of~$X_0$ having marginal $<2S_B/q<4S_B\rho^*$. Rounds $1,\dots,k_0$ play a deterministic staying chain from $s_1^{**}$, and Round $k_0+1$ draws from a largest staying prefix fiber of length $r_{\mathrm{rem}}\le r_A-1$. Finally, Rounds $k_0+2,\dots,2k_0+2$ play $k_0+1$ staying flush rounds, followed by a high-entropy reset of $\ell\le S_B-1$ rounds back to~$s^*$. The fixed length-$m$ word formed by Rounds $1,\dots,k_0$ and the length-$r_{\mathrm{rem}}$ prefix occurs once per cycle, while every length-$(m+1)$ window covers $Y_0$, an $A$-coordinate of~$X_0$ (including windows starting at the final $B$-reply of the previous cycle), $X_{k_0+1,r_{\mathrm{rem}}}$, a staying flush coordinate, or a reset coordinate. Renewal cancellation gives
+ \[
+  \alpha_1\ \ge\ \frac{1}{(2k_0+2+S_B)T\cdot\max\bigl(4S_B\rho^*,\;2S_B q^{-(1-1/r_A)}\bigr)}.
+ \]
+ \item \emph{Strategy 2 (bad-coordinate exclusion):} Because $r_1=(r_{\mathrm{rem}}+j^*+1)\bmod T$ equals $r_A$ if and only if $j^*=i^*:=r_A-1-r_{\mathrm{rem}}\in\{0,\dots,r_A-1\}$, choose $x_{i^*}^*\in\Sigma$ maximizing the slice $E^*_{x_{i^*}^*}:=\{x\in E^*:x_{i^*}=x_{i^*}^*\}$, so $|E^*_{x_{i^*}^*}|\ge|E^*|/q\ge\frac{\rho^*}{S_B}q^{r_A-1}$. Apply Lemma~\ref{lem:coord-fiber} to $E^*_{x_{i^*}^*}$ on the remaining $r_A-1$ coordinates in their natural order. This yields an active index $j^*\neq i^*$ (hence $0\le r_1\le r_A-1$) and a set $\mathcal U$ of size $S_0\ge(\rho^*/S_B)^{1/(r_A-1)}q\ge\frac{(\rho^*)^{1/(r_A-1)}}{S_B}q$; because coordinate~$i^*$ is fixed to $x_{i^*}^*$ throughout the slice, every coordinate strictly to the right of~$j^*$ is fixed, forming $\mathrm{suf}\in\Sigma^{r_A-1-j^*}$. Substituting into~\eqref{eq:renewal-ratio} gives
+ \[
+  \alpha_2\ \ge\ \frac{1}{(2k_0+2+S_B)T\cdot\max\bigl(S_B(\rho^*)^{-1/(r_A-1)}q^{-1},\;2S_B q^{-(1-1/r_A)}\bigr)}.
+ \]
+\end{itemize}
+Balancing the two bounds by the weighted geometric mean
+\begin{align*}
+ \max\!\left(\frac{1}{4S_B\rho^*},\;\frac{(\rho^*)^{1/(r_A-1)}q}{S_B}\right)
+ &\ \ge\ \left(\frac{1}{4S_B\rho^*}\right)^{1/r_A}\left(\frac{(\rho^*)^{1/(r_A-1)}q}{S_B}\right)^{(r_A-1)/r_A}\\
+ &\ =\ \frac{4^{-1/r_A}}{S_B}\,q^{1-1/r_A}
+ \ >\ \frac{1}{4S_B}\,q^{1-1/r_A}
+\end{align*}
+gives $\max(\alpha_1,\alpha_2)\ge\frac{1}{4(2k_0+2+S_B)TS_B}q^{1-1/r_A}$. Since the deterministic packed-hash rule of part~(1) is a $1$-state responder enforcing $F_m(S_N)\le\max(2TK_{\mathrm{thin}},2r_A(m+2))q^{1-1/r_A}F_{m+1}(S_N)+TK_{\mathrm{thin}}$ on every prefix, taking the infimum over $|Q_B|\le S_B$ gives $\alpha^{(r_A:1)}_{\le S_B}(q,m,m+1)=\Theta_{r_A,m,S_B}(q^{1-1/r_A})$, completing the proof.
+\end{proof}
+
+\begin{remark}
+The matching $O_{r_A,m}(q^{1-1/r_A})$ upper bound in Theorem~\ref{thm:subthreshold-fs} holds for the worst-case infimum $\alpha^{(r_A:1)}_{\le S_B}(q,m,m+1)$, not for every individual finite-state responder. For example, on $(2:1,3,4)$ against the $1$-state constant-$0$ responder, playing $(u_i,0)$ and $(0,u_i)$ in alternate rounds with $u_i:=i\bmod q$ produces $6$-letter blocks $u_i 000 u_i 0$; this yields $000$ once per block while every length-$4$ word appears at most $6$ times per $q$-block cycle, forcing $\liminf_{N\to\infty}F_3(S_N)/F_4(S_N)\ge q/6\gg\sqrt{q}$.
+\end{remark}
+
+\section{Unrestricted-memory rational spectrum and the layer \texorpdfstring{$m=r_A+1$}{m = rA + 1}}
+\label{sec:unrestricted}
+
+We now realize every positive rational exponent $a/d\in\mathbb Q_{>0}$ two-sided as $\Theta_{a,d}(q^{a/d})$ against arbitrary unrestricted history-dependent opponents, with zero polylogarithmic loss. We also lift Theorem~\ref{thm:subthreshold-fs}(3) from finite-state responders to arbitrary unrestricted history-dependent opponents across the entire first sub-threshold layer $(r_A:1,r_A+1,r_A+2)$, where $m>r_A$ forces every length-$m$ factor to intersect at least one $B$-ply. (In the schedule $T=L=r_A+r_B$, $m=T-(\kappa+1)$ of part~(1) below, $m-r_A=r_B-(\kappa+1)$, so $r_B\ge 2$ at $\kappa=0$ already belongs to the same $m>r_A$ regime.) Both theorems rely on a single scale-free two-stage supermartingale bound.
+
+\begin{lemma}[Two-stage supermartingale bound]\label{lem:two-stage-martingale}
+Let $(\mathcal F_n)_{n\ge 0}$ be a filtration and $\tau\in\{0,\dots,N_{\max}\}$ a bounded $(\mathcal F_n)$-stopping time (with empty sums equal to~$0$).
+\begin{enumerate}
+ \item \emph{(One-stage.)} Let $(Z_n)_{n\ge 1}$ be $(\mathcal F_n)$-adapted with $Z_n\in\{0,1\}$, and put $p_n:=\mathbb E[Z_n\mid\mathcal F_{n-1}]$. If $\sum_{n=1}^{\tau}p_n\le\mu$ holds deterministically, then for every $\eta>0$,
+ \[
+  \Prb\!\left(\sum_{n=1}^{\tau}Z_n\ge 2\mu+\eta\right)\ \le\ 2^{-\eta}.
+ \]
+ \item \emph{(Two-stage.)} Let $(Z_n^{(1)},Z_n^{(2)})_{n\ge 1}$ be $\{0,1\}$-valued with $Z_n^{(2)}\le Z_n^{(1)}$ and intermediate $\sigma$-fields $\mathcal F_{n-1}\subseteq\mathcal G_n\subseteq\mathcal F_n$ ($1\le n\le N_{\max}$) such that $Z_n^{(1)}$ is $\mathcal G_n$-measurable, $Z_n^{(2)}$ is $\mathcal F_n$-measurable, $\sum_{n=1}^{\tau}\mathbb E[Z_n^{(1)}\mid\mathcal F_{n-1}]\le\mu_1$ deterministically, and $\mathbb E[Z_n^{(2)}\mid\mathcal G_n]\le\alpha Z_n^{(1)}$ for a constant $\alpha\in[0,1]$. Then for every $\eta>0$,
+ \[
+  \Prb\!\left(\sum_{n=1}^{\tau}Z_n^{(2)}\ge 4\alpha\mu_1+(2\alpha+1)\eta\right)\ \le\ 2\cdot 2^{-\eta}.
+ \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Since $\mathbb E[2^{Z_n}\mid\mathcal F_{n-1}]=1+p_n\le e^{p_n}$, the process $M_n:=2^{\sum_{j=1}^n Z_j}\exp(-\sum_{j=1}^n p_j)$ is a nonnegative $(\mathcal F_n)$-supermartingale with $M_0=1$. Optional stopping at the bounded stopping time~$\tau$ gives $\mathbb E[M_\tau]\le 1$. Because $\sum_{n=1}^\tau p_n\le\mu$ deterministically and $e/4<1$, Markov's inequality yields
+\[
+ \Prb\!\left(\sum_{n=1}^\tau Z_n\ge 2\mu+\eta\right)
+ \ \le\ 2^{-(2\mu+\eta)}e^{\mu}\,\mathbb E[M_\tau]
+ \ \le\ \left(\frac{e}{4}\right)^{\mu}2^{-\eta}\ \le\ 2^{-\eta}.
+\]
+
+(2) Put $\mathcal E_1:=\{\sum_{n=1}^\tau Z_n^{(1)}\le 2\mu_1+\eta\}$; part~(1) gives $\Prb(\mathcal E_1^c)\le 2^{-\eta}$. Define the shifted filtration $\widetilde{\mathcal F}_n:=\mathcal G_{n+1}$ ($0\le n<N_{\max}$) and $\widetilde{\mathcal F}_{N_{\max}}:=\mathcal F_{N_{\max}}$. Then $\mathcal F_n\subseteq\widetilde{\mathcal F}_n$ for every $0\le n\le N_{\max}$ (so $\tau$ is a bounded $(\widetilde{\mathcal F}_n)$-stopping time and $Z_n^{(2)}$ is $\widetilde{\mathcal F}_n$-measurable) and $\widetilde{\mathcal F}_{n-1}=\mathcal G_n$ for every $1\le n\le N_{\max}$. Set
+\[
+ \widetilde Z_n^{(2)}\ :=\ Z_n^{(2)}\cdot\mathbf 1\!\left\{\sum_{j=1}^n Z_j^{(1)}\le 2\mu_1+\eta\right\}\in\{0,1\}.
+\]
+Since the indicator is $\mathcal G_n=\widetilde{\mathcal F}_{n-1}$-measurable, $\widetilde Z_n^{(2)}$ is $(\widetilde{\mathcal F}_n)$-adapted and satisfies
+\[
+ \mathbb E\bigl[\widetilde Z_n^{(2)}\mid\widetilde{\mathcal F}_{n-1}\bigr]
+ \ \le\ \alpha\,Z_n^{(1)}\mathbf 1\!\left\{\sum_{j=1}^n Z_j^{(1)}\le 2\mu_1+\eta\right\},
+\]
+whose sum over $n=1,\dots,\tau$ is at most $\alpha(2\mu_1+\eta)$ deterministically. Applying part~(1) to $(\widetilde Z_n^{(2)})$ with $(\widetilde{\mathcal F}_n)$ and~$\tau$ yields $\Prb(\sum_{n=1}^\tau \widetilde Z_n^{(2)}\ge 2\alpha(2\mu_1+\eta)+\eta)\le 2^{-\eta}$. Because $\widetilde Z_n^{(2)}=Z_n^{(2)}$ for all $1\le n\le\tau$ on $\mathcal E_1$, a union bound completes the proof.
+\end{proof}
+
+\begin{theorem}[Unrestricted-memory rational spectrum and first sub-threshold layer]\label{thm:unrestricted-biased-frontiers}\leavevmode
+\begin{enumerate}
+ \item \emph{(Complete unrestricted-memory $\mathbb Q_{>0}$ exponent spectrum.)} Fix integers $\kappa\ge 0$, $d\ge 2$, and $1\le r_B\le d$ with $a:=(\kappa+1)d-r_B\ge 1$, and set $r_A:=(\kappa+1)d$, $T=L:=r_A+r_B$, and $m:=T-(\kappa+1)$. For every $q\ge 2$, against arbitrary unrestricted history-dependent opponents,
+ \[
+  \frac{1}{160\,dL}\,q^{a/d}
+  \ \le\ \lo^{(r_A:r_B)}(q,m,L)
+  \ \le\ \hi^{(r_A:r_B)}(q,m,L)
+  \ \le\ C_{a,d}\,q^{a/d},
+ \]
+ where $C_{a,d}>0$ depends only on $(a,d)$: explicitly, for $q\ge 2^d$ with $\Delta:=\lfloor q^{1/d}\rfloor$, stride-packed base-$\Delta$ hashing enforces
+ \[
+  F_m(S_{nT})\ \le\ \Bigl((r_B+\kappa)q^\kappa+(r_A-\kappa)q^\kappa\bigl\lceil q/\Delta^{r_B}\bigr\rceil\Bigr)F_L(S_{nT})+(T-1).
+ \]
+ In particular, every positive rational $a/d\in\mathbb Q_{>0}$ (every non-integer via $1\le r_B\le d-1$, and every integer $k\ge 1$ via $\kappa=k$, $d=2$, $r_B=2$) is realized two-sided as $\Theta_{a,d}(q^{a/d})$ against arbitrary history-dependent opponents with no polylogarithmic loss.
+ \item \emph{(Matching unrestricted-memory bounds on $(r_A:1,r_A+1,r_A+2)$.)} For every integer $r_A\ge 2$ and every $q\ge 2$, against arbitrary unrestricted history-dependent opponents,
+ \begin{align*}
+  \frac{1}{960\,r_A^2}\,q^{1-1/r_A}
+  &\ \le\ \lo^{(r_A:1)}(q,r_A+1,r_A+2)
+  \ \le\ \hi^{(r_A:1)}(q,r_A+1,r_A+2)\\
+  &\ \le\ \max\bigl(4(r_A+1),\,2r_A(r_A+3)\bigr)\,q^{1-1/r_A}.
+ \end{align*}
+ In particular, $\lo^{(2:1)}(q,3,4)$ and $\hi^{(2:1)}(q,3,4)$ both grow as $\Theta(\sqrt{q})$ unconditionally against unrestricted history-dependent opponents.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+In part~(2), the upper bound is Theorem~\ref{thm:subthreshold-fs}(1) with $K_{\mathrm{thin}}=\lceil(r_A+2)/(r_A+1)\rceil=2$. For the upper bound in part~(1) when $q\ge 2^d$ (trivial $(\kappa+1)$-ply extension handles $q<2^d$), put $\Delta:=\lfloor q^{1/d}\rfloor\ge 2$, so $\Delta^d\le q$. Define the $d$ stride-$(\kappa+1)$ slots $j_s:=s(\kappa+1)-1$ ($1\le s\le d$), write $X_{t,j_s}\bmod\Delta^{r_B}=\sum_{\ell=0}^{r_B-1}d_{s,\ell}(X_{t,j_s})\Delta^\ell$ ($d_{s,\ell}\in\{0,\dots,\Delta-1\}$), and let Player~$B$ pack
+\[
+ Y_{t,\ell}\ :=\ \sum_{s=1}^d d_{s,\ell}(X_{t,j_s})\,\Delta^{s-1}\ \in\ \{0,\dots,\Delta^d-1\}\ \subseteq\ \Sigma
+ \qquad(0\le\ell<r_B).
+\]
+Partitioning any maximum disjoint collection of $w\in\Sigma^m$ in $S_{nT}$ by starting phase $\psi\in\{0,\dots,T-1\}$ and extending each copy by $\kappa+1$ plies to a length-$T$ word (pairwise disjoint across distinct rounds, with no boundary loss at $\psi=0$ and at most~$1$ boundary occurrence dropped at each remaining phase):
+\begin{itemize}
+ \item \emph{Phases $0\le\psi\le\kappa$:} Extend leftward by $\psi$ plies and rightward by $\kappa+1-\psi$ plies to obtain the complete round~$t$ interval $[0,T-1]$. Because $\kappa+1-\psi\ge 1$, the right extension includes at least $Y_{t,r_B-1}$, so the unobserved $A$-slots of $X_t$ consist of $\{0,\dots,\psi-1\}$ together with $\max(0,\kappa+1-\psi-r_B)$ trailing $A$-slots, totaling $\max(\psi,\kappa+1-r_B)\le\kappa$ $A$-slots (since $\psi\le\kappa$ and $r_B\ge 1$). Choosing those at most~$\kappa$ $A$-slots uniquely determines all of~$X_t$ and hence all unobserved replies in~$Y_t$, yielding at most $q^\kappa$ extensions per phase.
+ \item \emph{Phases $\kappa+1\le\psi\le r_A$:} Extend leftward by $\kappa+1$ plies into $\{\psi-\kappa-1,\dots,\psi-1\}\subseteq\{0,\dots,r_A-1\}$. Because $\psi+m-1=\psi+T-\kappa-2\ge T-1$, the word~$w$ contains all of $Y_t=(Y_{t,0},\dots,Y_{t,r_B-1})$. Moreover, the $\kappa+1$ consecutive $A$-slots $\{\psi-\kappa-1,\dots,\psi-1\}$ contain a unique stride slot $j_s=s(\kappa+1)-1$, whose residue modulo $\Delta^{r_B}$ is uniquely decoded from $Y_t\subset w$. Choosing the remaining $\kappa$ $A$-slots and the quotient $\lfloor X_{t,j_s}/\Delta^{r_B}\rfloor$ leaves at most $q^\kappa\lceil q/\Delta^{r_B}\rceil$ extensions per phase.
+ \item \emph{Phases $r_A+1\le\psi\le T-1$:} Extend rightward by $\kappa+1$ plies across $[\psi-\kappa-1,\psi-1]$ of round $t+1$. Because $\psi\le T-1$ and $\psi-1\ge r_A$, the extended window contains all of $X_{t+1}$, while the right extension covers at most $\max(0,r_A-(\psi-\kappa-1))\le\kappa$ unobserved $A$-slots of $X_{t+1}$ together with at least one reply ply in $Y_{t+1}$ (uniquely determined once $X_{t+1}$ is fixed). This yields at most $q^\kappa$ extensions per phase.
+\end{itemize}
+Summing the $(\kappa+1)+(r_B-1)=r_B+\kappa$ phases of bound $q^\kappa$ and the $r_A-\kappa$ phases of bound $q^\kappa\lceil q/\Delta^{r_B}\rceil$ yields the stated prefix inequality and $\hi^{(r_A:r_B)}(q,m,L)=O_{a,d}(q^{a/d})$ (since $\Delta\ge\frac{1}{2}q^{1/d}$ gives $q^\kappa\lceil q/\Delta^{r_B}\rceil=O_{a,d}(q^{\kappa+1-r_B/d})=O_{a,d}(q^{a/d})$).
+
+Now we prove both lower bounds. Shifting the initial phase alters scores by $O(1)$, so we assume $\iota=0$. Let $\mathcal H_n$ denote the $\sigma$-field generated by the transcript through round~$n$ ($\mathcal H_0$ trivial). Whenever Lemma~\ref{lem:two-stage-martingale}(2) is applied to consecutive round transitions $(n,n+1)$ ($1\le n\le\tau-1$), we prevent overlap by splitting into disjoint odd and even starts. For odd starts $(2j-1,2j)$, we set $\mathcal F_0^{\mathrm{odd}}:=\mathcal H_0$, $\mathcal G_j^{\mathrm{odd}}:=\mathcal H_{2j-1}$, $\mathcal F_j^{\mathrm{odd}}:=\mathcal H_{2j}$, and $\tau_{\mathrm{odd}}:=\lceil\tau/2\rceil$, with $Z_j^{(2)}$ carrying $\mathbf 1\{\tau\ge 2j\}\in\mathcal H_{2j-1}$. For even starts $(2j,2j+1)$, we set $\mathcal F_0^{\mathrm{even}}:=\mathcal H_1$, $\mathcal G_j^{\mathrm{even}}:=\mathcal H_{2j}$, $\mathcal F_j^{\mathrm{even}}:=\mathcal H_{2j+1}$, and $\tau_{\mathrm{even}}:=\lfloor\tau/2\rfloor$, with $Z_j^{(2)}$ carrying $\mathbf 1\{\tau\ge 2j+1\}\in\mathcal H_{2j}$. Summing odd and even bounds covers every transition $(n,n+1)$ ($1\le n\le\tau-1$) at twice the two-stage upper bound and failure probability at most $4\cdot 2^{-\eta}$.
+
+\medskip
+\noindent\textbf{Part 1 (Lower bound via multi-level echo-harvesting).}
+Put $\theta:=a/d=(\kappa+1)-r_B/d>0$ and set
+\[
+ c_0=c_1=\varepsilon\ :=\ \frac{1}{40\,dL},\qquad c_A\ :=\ \frac{1}{160\,dL}.
+\]
+Take $b$ large enough that $\tilde b_1:=\lfloor c_1 b\rfloor\ge\frac{9}{10}c_1 b\ge 1$, $N_0:=\lfloor c_0 q^{r_A}b\rfloor\ge\frac{9}{10}c_0 q^{r_A}b$, $a_{\mathrm{targ}}:=\lceil c_A q^\theta b\rceil\le\frac{10}{9}c_A q^\theta b-1$, and $\frac{1}{30}c_0 q^{r_A}b>1$. Fix an arbitrary deterministic history-dependent strategy for Player~$B$. Player~$A$ maintains integer counters $H_k(S_k)$ ($1\le k\le d-1$, $S_k\in(\Sigma^{\kappa+1})^k\times\Sigma^{r_B}$), initialized to~$0$, and alternates between \emph{probe rounds} (type~$\mathsf P$) and optional \emph{level-$k$ echo-harvest rounds} (type~$\mathsf H_k$):
+\begin{itemize}
+ \item On a probe round~$\mathsf P$, Player~$A$ plays $d$ independent uniform $(\kappa+1)$-blocks $V=(B_1,\dots,B_d)\sim\mathrm{Unif}((\Sigma^{\kappa+1})^d)$ and Player~$B$ replies $Y=(Y_1,\dots,Y_{r_B})\in\Sigma^{r_B}$. Set $S_0:=Y$ and $S_k:=(B_{d-k+1},\allowbreak\dots,B_d,Y)$ for $1\le k\le d-1$. If some $k\in\{1,\dots,d-1\}$ satisfies $H_k(S_k)<\tilde b_1$, choose the smallest such~$k$, increment $H_k(S_k)$, and play an echo-harvest round~$\mathsf H_k$ on the next round: on the first $(d-k)(\kappa+1)$ $A$-slots play the deterministic $Y$-echo block
+ \[
+  \mathrm{echo}_k(Y)\ :=\ \bigl(Y_1,\dots,Y_{e_k},\,0^{(d-k)(\kappa+1)-e_k}\bigr),\qquad
+  e_k\ :=\ \min\bigl(r_B,\,(d-k)(\kappa+1)\bigr),
+ \]
+ and on the remaining $k(\kappa+1)$ $A$-slots play fresh independent uniform letters $R\sim\mathrm{Unif}(\Sigma^{k(\kappa+1)})$. After $B$'s reply~$Y'$, return to~$\mathsf P$. Otherwise ($H_k(S_k)=\tilde b_1$ for all $1\le k\le d-1$, a \emph{level-$d$ flush}), proceed immediately to the next probe round~$\mathsf P$.
+\end{itemize}
+Define the bounded stopping time $\tau:=\inf\{n\ge 1:F_m(S_{nT})\ge a_{\mathrm{targ}}\text{ or }N_P(n)=N_0\}\le 2N_0$, where $N_P(n)$ counts completed probe rounds.
+
+\emph{Deterministic branching and stopping guarantee.}
+Call $S_k$ \emph{level-$k$ heavy} once $H_k(S_k)=\tilde b_1$ (all $M_0:=q^{r_B}$ tuples $S_0=Y$ are level-$0$ heavy). Each $\mathsf P\to\mathsf H_k$ transition produces a disjoint copy of the length-$m$ word $W_k(S_{k-1}):=(B_{d-k+2},\dots,B_d,Y,\mathrm{echo}_k(Y))$ (separation at least $2T>m$, injective in $S_{k-1}$), and each level-$d$ flush produces a disjoint copy of $W_d(S_{d-1}):=(B_2,\dots,B_d,Y)$ (separation at least $T>m$). Before round~$\tau$, $F_m<a_{\mathrm{targ}}$ implies that each fixed $S_{k-1}$ triggers at most $a_{\mathrm{targ}}-1<\frac{10}{9}c_A q^\theta b$ level-$k$ harvests and therefore acquires at most $\frac{(10/9)c_A}{(9/10)c_1}q^\theta=\frac{25}{81}q^\theta<\frac{1}{3}q^\theta$ level-$k$ heavy extensions~$S_k$. By induction on $1\le k\le d-1$, the heavy counts $M_k$ and total $\mathsf H_k$ counts $H_k^{\mathrm{tot}}$ before~$\tau$ obey
+\[
+ M_k\ \le\ 3^{-k}q^{r_B+k\theta},\qquad
+ H_k^{\mathrm{tot}}\ \le\ \frac{10}{9}c_A 3^{-(k-1)}q^{r_B+k\theta}b.
+\]
+Since $r_B+k\theta\le r_B+(d-1)\theta=r_A-\theta$, summing yields $\sum_{k=1}^{d-1}H_k^{\mathrm{tot}}\le\frac{5}{3}c_A q^{r_A-\theta}b\le\frac{5}{12}c_0 q^{r_A}b$. If $N_P(\tau)=N_0$ while $F_m<a_{\mathrm{targ}}$ through round $\tau-1$, accounting for at most~$1$ uncompleted harvest triggered on round~$\tau$ leaves at least $N_0-1-\sum_{k=1}^{d-1}H_k^{\mathrm{tot}}>(\frac{9}{10}-\frac{5}{12}-\frac{1}{30})c_0 q^{r_A}b=\frac{9}{20}c_0 q^{r_A}b$ level-$d$ flushes. Since these flushes fall among at most $M_{d-1}\le 3^{-(d-1)}q^{r_A-\theta}$ heavy tuples $S_{d-1}$, some $W_d(S_{d-1}^*)$ occurs disjointly at least $\frac{9}{20}\cdot 4\cdot 3^{d-1}c_A q^\theta b\ge\frac{27}{5}c_A q^\theta b>a_{\mathrm{targ}}$ times. Hence $F_m(S_{\tau T})\ge a_{\mathrm{targ}}$ holds deterministically at time~$\tau$.
+
+\emph{Uniform length-$L$ word bound.}
+Fix $Q\in\Sigma^L$ ($L=T$) and set $\eta:=\varepsilon b$. Since $a_{\mathrm{targ}}+1\le\frac{10}{9}c_A q^\theta b$, every deterministic count bound up to $\tau-1$ stays within $\frac{10}{9}c_A q^\theta b$ through round~$\tau$, and any ply-$0$ window on a final round $\tau$ of type $\mathsf H_k$ adds at most~$1$:
+\begin{itemize}
+ \item \emph{$\mathsf P\to\mathsf P$ ($0\le t\le L-1$):} The window spans $u_L:=\max(0,r_A-t)$ uniform letters of the first~$\mathsf P$ and $u_R:=\min(r_A,t)$ fresh uniform letters of the second~$\mathsf P$ ($u_L+u_R=r_A$). Odd and even Lemma~\ref{lem:two-stage-martingale}(2) ($\mu_1\le c_0 q^{u_R}b$, $\alpha=q^{-u_R}$) yield at most $8c_0 b+6\varepsilon b$ per ply (total $\le 8L c_0 b+6L\varepsilon b$).
+ \item \emph{$\mathsf P\to\mathsf H_k$ ($1\le k\le d-1$):} Ply $t=0$ across all probe rounds is bounded once by Lemma~\ref{lem:two-stage-martingale}(1) ($\le 2c_0 b+\varepsilon b$). Plies $1\le t<(d-k)(\kappa+1)$ contain all of~$S_k$, capped deterministically at $\tilde b_1\le c_1 b$ (total $\le\frac{dr_A}{2}c_1 b$). Plies $t=(d-k)(\kappa+1)+s$ ($0\le s\le\kappa$) pin $S_{k-1}$ and all but $q^s$ choices of $B_{d-k+1}$ (each triggering $\le c_1 b$ harvests) and cover~$s$ fresh $R$-letters, giving $\le 2c_1 b+\varepsilon b$ each by Lemma~\ref{lem:two-stage-martingale}(1) (total $\le 2r_A c_1 b+r_A\varepsilon b$). Plies inside $B_{d-k+2+p}$ ($k\ge 2$, $0\le p\le k-2$, $0\le s\le\kappa$) pin $S_{k-2-p}$, leaving $\le q^s(3^{-1}q^\theta)^p$ heavy $S_{k-1}$ extensions, and cover $(p+1)(\kappa+1)+s$ fresh $R$-letters, giving $\mu\le\frac{10}{9}c_A 3^{-p}q^{-(p+1)r_B/d}b\le\frac{10}{9}c_A 3^{-p}b$ and total $\le\frac{10}{3}r_A c_A b+\frac{dr_A}{2}\varepsilon b$. Plies at $Y_j$ ($1\le j\le r_B$) leave $u_{\mathrm{miss}}(k,j):=\max(0,j-1-e_k)$ unseen coordinates of~$Y$ and cover all $k(\kappa+1)$ fresh $R$-letters, giving exponent $u_{\mathrm{miss}}(k,j)-k\frac{r_B}{d}$. This exponent is strictly negative in every case: trivially when $u_{\mathrm{miss}}=0$; at most $-\frac{(d-k)(d-r_B)}{d}-1<-1$ when $u_{\mathrm{miss}}>0$ and $r_B\le d-1$ (since $e_k\ge d-k$); and at most $k-d-1\le-2$ when $u_{\mathrm{miss}}>0$ and $r_B=d$ (since $\kappa\ge 1$ gives $e_k\ge 2(d-k)$). Hence $\mu\le\frac{10}{9}c_A 3^{-(k-1)}b$, contributing at most $\frac{10}{3}r_B c_A b+dr_B\varepsilon b$ in total.
+ \item \emph{$\mathsf H_k\to\mathsf P$ ($1\le k\le d-1$, odd and even Lemma~\ref{lem:two-stage-martingale}(2)):} For $0\le t\le(d-k)(\kappa+1)$, the window sees $\max(0,e_k-t)$ echoed coordinates of~$Y$, all $k(\kappa+1)$ fresh letters~$R$, and~$t$ fresh letters of the next~$\mathsf P$ ($\alpha=q^{-t}$), yielding $\alpha\mu_1\le\frac{10}{9}c_A 3^{-(k-1)}q^{r_B-\max(t,e_k)-kr_B/d}b\le\frac{10}{9}c_A 3^{-(k-1)}b$ (as $r_B-e_k-k\frac{r_B}{d}<0$ for both $r_B\le d-1$ and $r_B=d,\kappa\ge 1$). For $(d-k)(\kappa+1)<t\le L-1$, $u_R+u_V=r_A$ against $H_k^{\mathrm{tot}}$ yields $\alpha\mu_1\le\frac{10}{9}c_A 3^{-(k-1)}q^{r_B+k\theta-r_A}b\le\frac{10}{9}c_A 3^{-(k-1)}b$. Summing over all $L$ plies and $1\le k\le d-1$ contributes $\le\frac{40}{3}L c_A b+6dL\varepsilon b$.
+\end{itemize}
+Using $r_A+1\le L$, $r_B<L$, $d\ge 2$, and $\frac{r_A}{2}+r_B<\frac{3}{4}L$, the total $b$-coefficient for $\nu_Q(S_{\tau T})$ is at most
+\[
+ \frac{8L+2}{40dL}+\frac{\frac{3}{2}dL}{40dL}+\frac{\frac{50}{3}L}{160dL}+\frac{11dL}{40dL}
+ \ \le\ \frac{9}{80}+\frac{3}{80}+\frac{5}{96}+\frac{22}{80}
+ \ =\ \frac{229}{480}\ <\ \frac{1}{2}.
+\]
+By a union bound over all $q^L$ words, $\Prb(F_L(S_{\tau T})\ge b)\le 6dLq^L 2^{-\varepsilon b}\to 0$ as $b\to\infty$. Since $F_m(S_{\tau T})\ge a_{\mathrm{targ}}$ deterministically and $\tau\le 2N_0$, finite-tree determinacy \cite{Kuhn1953} yields $\lo^{(r_A:r_B)}(q,m,L)\ge\frac{1}{160dL}q^{a/d}$.
+
+\medskip
+\noindent\textbf{Part 2 (Lower bound via escape-anchor probing).}
+Put $T=m=r_A+1$, $L=r_A+2$, $\theta:=1-1/r_A$, and $s:=\lfloor q^\theta\rfloor$. Since $q\ge 2$ and $r_A\ge 2$, we have $1<\sqrt{2}\le q^\theta<q$, so $1\le s\le q-1$ and $s>\frac{1}{2}q^\theta$. Fix a subset of \emph{escape anchors} $E\subseteq\Sigma\setminus\{0\}$ of size $|E|=s$, and set
+\[
+ c_0=c_1=c_2\ :=\ \frac{1}{8\,r_A^2},\qquad
+ c_A\ :=\ \frac{1}{960\,r_A^2},\qquad
+ \varepsilon\ :=\ \frac{1}{200\,r_A^2}.
+\]
+Take $b$ large enough that $\tilde b_1:=\lfloor c_1 b\rfloor\ge\frac{9}{10}c_1 b\ge 1$, $\tilde b_2:=\lfloor c_2 q^{r_A-1}b\rfloor\ge\frac{9}{10}c_2 q^{r_A-1}b\ge 1$, $N_0:=\lfloor c_0 q^{r_A}b\rfloor\ge\frac{9}{10}c_0 q^{r_A}b$, $M_0:=\lfloor 8c_A q^{r_A-\theta}b\rfloor\ge 7c_A q^{r_A-\theta}b$, $a_{\mathrm{targ}}:=\lceil c_A q^\theta b\rceil\le\frac{10}{9}c_A q^\theta b-1$, and $\frac{1}{15}c_A q^{r_A-\theta}b>1$.
+
+Fix an arbitrary deterministic history-dependent strategy for Player~$B$. Player~$A$ maintains integer counters $H_k^{\mathrm{main}}(S_k)$, $H_k^{\mathrm{esc}}(S_k^{(e)})$ ($1\le k\le r_A-1$), and $C_{\mathrm{enter}}(y)$ ($y\in\Sigma$), calling $y$ \emph{blocked} once $C_{\mathrm{enter}}(y)=\tilde b_2$. Starting in main probe mode~$\mathsf P$:
+\begin{itemize}
+ \item \emph{Main probe ($\mathsf P$):} Play $(V_1,\dots,V_{r_A-1},0)$ with $V_i\stackrel{\mathrm{i.i.d.}}{\sim}\mathrm{Unif}(\Sigma)$ and observe~$Y$. Set $S_0:=Y$ and $S_k:=(V_{r_A-k},\dots,V_{r_A-1},Y)$. If some $k\in\{1,\dots,r_A-1\}$ satisfies $H_k^{\mathrm{main}}(S_k)<\tilde b_1$, pick the minimal~$k$, increment $H_k^{\mathrm{main}}(S_k)$, and play a \emph{main harvest} round~$\mathsf{MH}_k$: $(0^{r_A-k},R_1,\dots,R_k)$ with $R_i\stackrel{\mathrm{i.i.d.}}{\sim}\mathrm{Unif}(\Sigma)$, observing $Y_{\mathrm{mh}}$. If $C_{\mathrm{enter}}(Y_{\mathrm{mh}})<\tilde b_2$, increment $C_{\mathrm{enter}}(Y_{\mathrm{mh}})$ and go to~$\mathsf P$; otherwise go to~$\mathsf E$. If no such~$k$ exists (\emph{flush}), go directly to~$\mathsf P$ without incrementing $C_{\mathrm{enter}}$.
+ \item \emph{Escape probe ($\mathsf E$):} Play $(V_1,\dots,V_{r_A-1},\xi)$ with $V_i\stackrel{\mathrm{i.i.d.}}{\sim}\mathrm{Unif}(\Sigma)$ and $\xi\sim\mathrm{Unif}(E)$ mutually independent, observing~$Y_e$. If $C_{\mathrm{enter}}(Y_e)<\tilde b_2$ (\emph{exit}), increment $C_{\mathrm{enter}}(Y_e)$ and go to~$\mathsf P$. Otherwise ($Y_e$ blocked), put $S_0^{(e)}:=(\xi,Y_e)$ and $S_k^{(e)}:=(V_{r_A-k},\dots,V_{r_A-1},\xi,Y_e)$. If some $k\in\{1,\dots,r_A-1\}$ satisfies $H_k^{\mathrm{esc}}(S_k^{(e)})<\tilde b_1$ (\emph{stay-light}), pick the minimal~$k$, increment $H_k^{\mathrm{esc}}(S_k^{(e)})$, and play an \emph{escape harvest} round~$\mathsf{EH}_k$: $(\xi^{r_A-k},R_1,\dots,R_k)$ with $R_i\stackrel{\mathrm{i.i.d.}}{\sim}\mathrm{Unif}(\Sigma)$, observing~$Y_{\mathrm{eh}}$; increment $C_{\mathrm{enter}}(Y_{\mathrm{eh}})$ and go to~$\mathsf P$ if $Y_{\mathrm{eh}}$ is unblocked, else return to~$\mathsf E$. Otherwise (\emph{stay-heavy}), return directly to~$\mathsf E$.
+\end{itemize}
+Set $\tau:=\inf\{n\ge 1:F_m(S_{nT})\ge a_{\mathrm{targ}}\text{ or }N_P(n)=N_0\text{ or }N_E(n)=M_0\}\le 2N_0+2M_0$.
+
+\emph{Branching, blocked symbols, and stopping guarantee.}
+Each $\mathsf P\to\mathsf{MH}_k$, flush~$\mathsf P$, and $\mathsf E\to\mathsf{EH}_k$ produces a disjoint length-$m$ target injective in its prefix tuple, with per-level branching factor $\frac{100c_A}{81c_1}=\frac{100}{9720}<\frac{1}{90}$ (as $c_A/c_1=\frac{1}{120}$). Before~$\tau$, inductively $M_k^{\mathrm{main}}\le 90^{-k}q^{1+k\theta}$, $H_k^{\mathrm{main,tot}}\le\frac{10}{9}c_A 90^{-(k-1)}q^{1+k\theta}b$, and $H_{\mathrm{main}}:=\sum_{k=1}^{r_A-1}H_k^{\mathrm{main,tot}}<\frac{5}{4}c_A q^{r_A-\theta}b<\frac{1}{2}N_0$. Since $C_{\mathrm{enter}}$ increments at most once per exit from~$\mathsf P$, $\sum_{y\in\Sigma}C_{\mathrm{enter}}(y)\le H_{\mathrm{main}}$, so at most $K_{\mathrm{blocked}}\le\frac{25c_A}{18c_2}q^{1/r_A}$ symbols are blocked. Hence $M_0^{\mathrm{esc}}=sK_{\mathrm{blocked}}\le\frac{25c_A}{18c_2}q$, yielding $M_k^{\mathrm{esc}}\le\frac{25c_A}{18c_2}90^{-k}q^{1+k\theta}$ and $H_{\mathrm{esc}}:=\sum_{k=1}^{r_A-1}H_k^{\mathrm{esc,tot}}<\frac{1}{60}c_A q^{r_A-\theta}b$. Because $|\Sigma^{r_A-1}\times E|=q^{r_A-1}s>\frac{1}{2}q^{r_A-1+\theta}$ and $1-2\theta=\frac{2}{r_A}-1\le 0$, every escape probe round before~$\tau$ has conditional stay-heavy probability
+\[
+ p_{\mathrm{sh}}\ \le\ \frac{M_{r_A-1}^{\mathrm{esc}}}{\frac{1}{2}q^{r_A-1+\theta}}\ \le\ \frac{25}{9\cdot 120\cdot 90}\ <\ \frac{1}{3000}.
+\]
+If $N_P(\tau)=N_0$ while $F_m<a_{\mathrm{targ}}$ before~$\tau$, at least $N_0-1-H_{\mathrm{main}}>\frac{9}{20}c_0 q^{r_A}b$ flushes fall on at most $M_{r_A-1}^{\mathrm{main}}$ heavy tuples, forcing $F_m(S_{\tau T})\ge 4860\,c_A q^\theta b>a_{\mathrm{targ}}$ deterministically. If $N_E(\tau)=M_0$ while $F_m<a_{\mathrm{targ}}$ before~$\tau$, accounting for at most~$1$ uncompleted harvest on round~$\tau$ leaves at most $H_{\mathrm{main}}+H_{\mathrm{esc}}+1<\frac{4}{3}c_A q^{r_A-\theta}b\le\frac{4}{21}M_0$ exit and stay-light rounds, forcing at least $\frac{17}{21}M_0$ stay-heavy rounds. Since $r_A-\theta\ge\frac{3}{2}$ implies $q^{r_A-\theta}\ge 2^{3/2}>\frac{14}{5}$ for all $q\ge 2$ and $r_A\ge 2$, we have $(\frac{17}{21}-\frac{2}{3000})M_0>\frac{49}{3000r_A^2}b>\frac{15}{3000r_A^2}b=\varepsilon b$, so Lemma~\ref{lem:two-stage-martingale}(1) yields $\Prb(N_E(\tau)=M_0\text{ and }F_m(S_{\tau T})<a_{\mathrm{targ}})\le 2^{-\varepsilon b}$.
+
+\emph{Uniform length-$L$ word bound.}
+Since $L=T+1$, every length-$L$ window in $S_{\tau T}$ spans an exact consecutive pair of rounds $(n,n+1)$ ($1\le n\le\tau-1$) starting at some ply $t\in\{0,\dots,r_A\}$. Fix $Q\in\Sigma^L$ and put $\eta:=\varepsilon b$:
+\begin{itemize}
+ \item \emph{$\mathsf P\to\mathsf P$:} Plies $0\le t\le r_A-2$ span $r_A$ fresh uniform letters across the two rounds (odd and even Lemma~\ref{lem:two-stage-martingale}(2): $\le 8c_0 b+6\varepsilon b$ each); plies $t\in\{r_A-1,r_A\}$ fix~$Y$ on a flush (at most $\frac{10}{9}c_A 90^{-(r_A-1)}q^{r_A-1}b$ times since $r_A\theta=r_A-1$) and cover $r_A-1$ fresh $V'$-letters (Lemma~\ref{lem:two-stage-martingale}(1): $\le\frac{20}{9}c_A b+\varepsilon b$ each).
+ \item \emph{$\mathsf P\to\mathsf{MH}_k$ and $\mathsf E\to\mathsf{EH}_k$ ($1\le k\le r_A-1$):} Plies $0\le t\le r_A-k-1$ contain $S_k$ (respectively $S_k^{(e)}$), capped deterministically at $\le c_1 b$ (total $r_A(r_A-1)c_1 b$); the remaining $k+1$ plies (including $t=r_A$, which fixes $Y$ or $(\xi,Y_e)$ because $r_A-k\ge 1$) each satisfy $\mu\le\frac{10}{9}c_A b$, giving $\le\frac{20}{9}c_A b+\varepsilon b$ each by Lemma~\ref{lem:two-stage-martingale}(1).
+ \item \emph{Shared entry-to-$\mathsf P$ ply $t=r_A$ ($\mathsf{MH}_k,\mathsf E,\mathsf{EH}_k\to\mathsf P$):} Fixes $Y$ on an entry-to-$\mathsf P$ round ($\le\tilde b_2\le c_2 q^{r_A-1}b$ times deterministically across all three sources combined) and covers $r_A-1$ fresh $V$-letters, giving one shared bound $\le 2c_2 b+\varepsilon b$.
+ \item \emph{Shared into-$\mathsf E$ ply $t=r_A$ ($\mathsf{MH}_k,\mathsf E,\mathsf{EH}_k\to\mathsf E$):} Covers $(V_1,\dots,V_{r_A-1},\xi)$ across at most $M_0\le 8c_A q^{r_A-\theta}b$ escape rounds; since $q^{r_A-1}s>\frac{1}{2}q^{r_A-1+\theta}\ge\frac{1}{2}q^{r_A-\theta}$, Lemma~\ref{lem:two-stage-martingale}(1) gives one shared bound $\le 32c_A b+\varepsilon b$.
+ \item \emph{$\mathsf{MH}_k\to\{\mathsf P,\mathsf E\}$ and $\mathsf{EH}_k\to\{\mathsf P,\mathsf E\}$ ($0\le t\le r_A-1$):} Every ply covers $u_R:=\min(k,r_A-t)$ uniform $R$-letters and $u_V:=\min(r_A-1,t+1)$ fresh $V$-letters with $u_R+u_V\ge k+1$. Odd and even Lemma~\ref{lem:two-stage-martingale}(2) yields $\le\frac{80}{9}c_A 90^{-(k-1)}b+6\varepsilon b$ (from $\mathsf{MH}_k$) and $\le 2c_A 90^{-(k-1)}b+6\varepsilon b$ (from $\mathsf{EH}_k$) per $(k,t)$ and destination.
+ \item \emph{$\mathsf E\to\{\mathsf P,\mathsf E\}$ ($0\le t\le r_A-1$):} Covers $r_A-1-t$ uniform $V$-letters, $\xi\sim\mathrm{Unif}(E)$, and $u_V=\min(r_A-1,t+1)$ fresh $V'$-letters (probability product $\le 2q^{-(r_A-1+\theta)}$ across $\le M_0$ rounds, so $\alpha\mu_1\le 16c_A q^{1-2\theta}b\le 16c_A b$). Odd and even Lemma~\ref{lem:two-stage-martingale}(2) gives $\le 128c_A b+6\varepsilon b$ per ply and destination.
+\end{itemize}
+Using $\sum_{k=1}^{r_A-1}(k+1)=\frac{1}{2}(r_A^2+r_A-2)$, the conservative bound $\frac{20}{9}(r_A^2+r_A-2)\le\frac{40}{9}r_A^2$ (valid for all $r_A\ge 2$) for the combined $\mathsf P\to\mathsf{MH}_k$ and $\mathsf E\to\mathsf{EH}_k$ terms, and $\sum_{k=1}^{r_A-1}90^{-(k-1)}<\frac{9}{8}$, summing across all transitions and plies bounds the total $b$-coefficient for $\nu_Q(S_{\tau T})$ by
+\begin{align*}
+ &8(r_A-1)c_0+r_A(r_A-1)c_1+2c_2
+  +\left(\frac{40}{9}r_A^2+282r_A+\frac{328}{9}\right)c_A\\
+ &\qquad +\bigl(25r_A^2-5r_A-4\bigr)\varepsilon
+ \ <\ \frac{1}{4}+\frac{1}{8}+\frac{1}{16}+\frac{5564}{34560}+\frac{1}{8}\ <\ \frac{3}{4}.
+\end{align*}
+Taking a union bound over all $q^L$ words and the escape-termination event shows that the event $\{F_m(S_{\tau T})\ge a_{\mathrm{targ}}\}\cap\{F_L(S_{\tau T})<b\}$ has positive probability for all large~$b$. By finite-tree determinacy \cite{Kuhn1953},
+\[
+ \lo^{(r_A:1)}(q,r_A+1,r_A+2)\ \ge\ \frac{1}{960\,r_A^2}\,q^{1-1/r_A}. \qedhere
+\]
+\end{proof}
+
+\begin{remark}
+Taking $\kappa=0$, $d=r_A\ge 2$, and $r_B=1$ in Theorem~\ref{thm:unrestricted-biased-frontiers}(1) also recovers the diagonal unrestricted-memory bound of Theorem~\ref{thm:subthreshold-fs}(2) on $(r_A:1,r_A,r_A+1)$ with the sharper prefactor $\frac{1}{160r_A(r_A+1)}$.
+\end{remark}
+
+\section{Open problems}
+\label{sec:open}
+
+Three sharp questions remain open for biased-turn and periodic-schedule pattern races.
+
+\begin{problem}\label{prob:biased-frontiers}\leavevmode
+\begin{enumerate}
+ \item \emph{(Unrestricted-memory lower bounds at deeper sub-threshold lengths.)} For all $m\ge r_A$, Theorem~\ref{thm:subthreshold-fs}(3) proves $\alpha^{(r_A:1)}(\mathcal M_B;q,m,m+1)=\Omega_{r_A,m,S_B}(q^{1-1/r_A})$ against every finite-state responder (yielding $\alpha^{(r_A:1)}_{\le S_B}=\Theta_{r_A,m,S_B}(q^{1-1/r_A})$), while Theorem~\ref{thm:unrestricted-biased-frontiers}(2) gives matching unrestricted-memory $\Theta_{r_A}(q^{1-1/r_A})$ bounds at $m=r_A+1$. Does $\lo^{(r_A:1)}(q,m,m+1)=\Theta_{r_A,m}(q^{1-1/r_A})$ hold against unrestricted history-dependent opponents for every $m\ge r_A+2$, starting at $(2:1,4,5)$?
+ \item \emph{(Exact leading constants for fractional power laws.)} Determine the exact large-$q$ limits (if they exist) of $\lo^{(r_A:r_B)}(q,m,L)/q^\theta$ and $\hi^{(r_A:r_B)}(q,m,L)/q^\theta$ on canonical fractional families, beginning with $(2:1,1,2)$ on scale~$\sqrt{q}$ (currently placed in $[\frac{1}{2},2]$ by Theorem~\ref{thm:biased-m1}(1)), $(3:1,2,3)$ on scale $q^{2/3}$, and $(2:1,3,4)$ on scale~$\sqrt{q}$.
+ \item \emph{(Arbitrary periodic schedules and finite quotas.)} Determine whether the half-integral product-measure lower bound $E_{\mathrm{prod}}(\tau,g)$ of Theorem~\ref{thm:biased-m1}(2) is tight for all periodic schedules $\tau\in\{A,B\}^T$ at $m=1$ (or whether non-product strategies can beat it), classify the growth exponent of $\lo^{(\tau)}(q,m,m+g)$ and $\hi^{(\tau)}(q,m,m+g)$ when $m\ge 2$, and determine sharp finite-quota transition values $A_b^\iota$ and $W_b^\iota$ for small~$b$.
+\end{enumerate}
+\end{problem}
+
+\section*{Declarations}
+\noindent\textbf{Funding.} Not applicable.
+
+\smallskip
+\noindent\textbf{Competing interests.} The author declares no competing interests.
+
+\smallskip
+\noindent\textbf{Data availability.} The deterministic pure-standard-library Python verification script \path{verification/verify_biased.py} accompanying this article is provided in the release directory; no empirical datasets were generated or analyzed.
+
+\smallskip
+\noindent\textbf{Declaration of AI.} Generative AI systems (specifically OpenAI Codex, GPT-series models, and Google Antigravity, Gemini-series models) were used extensively throughout this work under the author's direction, including problem formulation, proof discovery and development, finite-case computational checks, literature and citation verification, multi-pass AI adversarial critique, and manuscript drafting and revision. Executed deterministic verification checks in \path{verification/verify_biased.py} are separated from the analytical arguments, which were reviewed under the author's direction and rely only on the cited mathematical results rather than on computational verification; no separate human peer refereeing was conducted prior to public release. The author takes full responsibility for all mathematical arguments, citations, and claims in the manuscript.
+
+\bibliographystyle{plainnat}
+{\setlength{\bibsep}{3pt plus 0.5pt}\raggedright\bibliography{references}}
+\end{document}

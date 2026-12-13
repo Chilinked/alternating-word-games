@@ -1,0 +1,37 @@
+{
+  "name": "cert_lp_n6_p4",
+  "q": 2,
+  "n": 6,
+  "denom": 3,
+  "exact_dual_objective": "7/3",
+  "active_rows": [
+    {
+      "row_hex": "0000050500330537",
+      "weight_num": 1
+    },
+    {
+      "row_hex": "eca0cc00a0a00000",
+      "weight_num": 1
+    },
+    {
+      "row_hex": "003c3e60067c3c00",
+      "weight_num": 1
+    },
+    {
+      "row_hex": "d30900c3c30090cb",
+      "weight_num": 1
+    },
+    {
+      "row_hex": "0ace50dc3b0a7350",
+      "weight_num": 1
+    },
+    {
+      "row_hex": "3dd3e33e7cc7cbbc",
+      "weight_num": 1
+    },
+    {
+      "row_hex": "7777bbbbddddeeee",
+      "weight_num": 1
+    }
+  ]
+}

@@ -1,0 +1,792 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,allcolors=blue!55!black]{hyperref}
+\hypersetup{
+  pdftitle={Uniform length-gap bounds and fourth-quadrant thresholds for alternating pattern races},
+  pdfauthor={Lin Kevin Qi}
+}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{problem}[theorem]{Open Problem}
+\newcommand{\lo}{\underline\gamma}
+\newcommand{\hi}{\overline\gamma}
+\DeclareMathOperator{\Prb}{\mathbb P}
+\title{Uniform length-gap bounds and fourth-quadrant thresholds for alternating pattern races}
+\author{Lin Kevin Qi}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove uniform length-gap bounds between $\frac{1}{4}q^{\lfloor g/2\rfloor}$ and $4q^{\lfloor g/2\rfloor}$ for the alternating pattern race over a $q$-letter alphabet ($q\ge 2$), comparing disjoint occurrences of length-$m$ versus length-$(m+g)$ words ($m,g\ge 1$), and show that an adaptive $s$-symbol budget replaces $q$ by $s$. As $q\to\infty$, the leading constant is~$1$ for each fixed $m\ge 2$ uniformly over even gaps $g=2k\ge 2$, and uniformly in odd $m\ge 3$ and odd $g\ge 3$. For $m=1$, the limit is~$1$ at odd $m+g$ and~$2$ at even $m+g$. For even $m=2r$ and odd $g=2k+1$, constant replies are optimal at~$2$ among memoryless channels, while every oblivious sequence keeps the $\limsup$ threshold strictly above~$1$ (and the $\liminf$ above~$1$ under density convergence). Reactive finite-state strategies achieve $11/6$ uniformly and $7/4$ at $r=1$ for $k=1$, $33{,}997/20{,}000$ for $k\ge 2$, and approach~$1$ as $k\to\infty$.
+\end{abstract}
+
+\smallskip
+\noindent\textbf{Mathematics Subject Classification (2020).} Primary 05A05, 68R15; Secondary 91A46, 60G42.\par
+\smallskip
+\noindent\textbf{Keywords.} alternating word games; pattern races; disjoint pattern occurrences; finite-state strategies; Mealy machines; Moore machines; martingale concentration.
+
+\section{The quota threshold}
+Two players, $A$ and $B$, build a shared word over a $q$-letter alphabet $\Sigma$ ($q\ge 2$) by appending one letter on each turn. Player~$A$ wins when some word of length $m$ has appeared $a$ times in pairwise disjoint intervals. Player~$B$ wins under the same rule with length $L=m+g$ ($g\ge 1$) and quota $b$. Both players may play any letter of $\Sigma$, both observe the entire history, and both goals are tested after every move; simultaneous completion is a draw.
+
+Even a small binary example shows how strongly the reply rule governs the winning quota ratio $a/b$. On the alphabet $\{0,1\}$ with $m=2$ and $L=4$, suppose $B$ copies each letter played by $A$, producing doubled pairs such as $00\,11\,00\,00$. As Proposition~\ref{prop:double} below shows, copying keeps the maximum disjoint count of any length-$2$ word within $4$ times that of the most frequent length-$4$ word plus $3$ on every prefix, so $B$ forces a sole win whenever $a\ge 4b+1$. Across arbitrary alphabet sizes $q$, word lengths $m$, and length gaps $g$, what is the asymptotic growth of the winning quota ratio $a/b$ as $b\to\infty$, and what is its exact leading constant for large~$q$?
+
+For a finite word $S$, let $\nu_w(S)$ denote the maximum number of pairwise disjoint occurrences of $w$ in $S$, and set $F_j(S):=\max_{|w|=j}\nu_w(S)$. Write $A_b^t$ for the largest quota $a$ at which $A$ can force a sole win with starter $t\in\{A,B\}$ (taking $A_b^t=0$ if none exists), and write $W_b^t$ for the smallest quota $a$ at which $B$ can force a sole win. Define the lower and upper asymptotic thresholds
+\[
+ \lo:=\liminf_{b\to\infty}\frac{A_b^t}{b},\qquad
+ \hi:=\limsup_{b\to\infty}\frac{W_b^t}{b}.
+\]
+We suppress $(q,m,L,t)$ when clear from context; every estimate below holds for each starter separately. At fixed $q,m,L$, splitting the word into disjoint length-$L$ blocks shows that $B$ reaches quota $b$ by move $N=L(q^L(b-1)+1)$ if play lasts that long. Every finite-quota assertion therefore reduces to a finite perfect-information game tree.
+
+\begin{theorem}\label{thm:main}
+Put $k=\lfloor g/2\rfloor$. For all $q\ge 2$, $m\ge 1$, and $g\ge 1$,
+\[
+ \tfrac{1}{4}q^k\ \le\ \lo\ \le\ \hi\ \le\ 4q^k.
+\]
+The outer constants sharpen as follows.
+\begin{enumerate}
+\item For each fixed $m\ge 2$ and every even gap $g=2k\ge 2$, both normalized endpoints $\lo/q^k$ and $\hi/q^k$ tend to~$1$ as $q\to\infty$ uniformly over all $k\ge 1$, with relative error $O(q^{-1/8})$ whenever $q\ge 256(m+2)^2$.
+\item For odd $m\ge 3$ and odd $g=2k+1\ge 3$, both $\lo/q^k$ and $\hi/q^k$ tend to~$1$ as $q\to\infty$ uniformly in both $m$ and $k$, with relative error $O(1/q)$.
+\item For $m=1$ and odd $L=2k+1$ ($g=2k$), both $\lo/q^k$ and $\hi/q^k$ tend to~$1$ as $q\to\infty$ uniformly over $k\ge 1$. For $m=1$ and even $L=2s$ ($s\ge 1$, so $g=2s-1$ and $k=s-1$), dividing by $q^{s-1}$ gives the limit~$2$ as $q\to\infty$ uniformly over $s\ge 1$.
+\end{enumerate}
+\end{theorem}
+
+In Theorem~\ref{thm:main}, the quota $b$ tends to infinity first at each fixed choice of $(q,m,L)$; the uniform statements govern the resulting endpoints $\lo$ and $\hi$. On the binary alphabet $q=2$, the upper bound sharpens to $2^{k+1}$ whenever $m\ge 2$ and either $m$ is odd or $g$ is even. For instance, at gap $g=4$ ($k=2$), copying gives $F_m\le 8F_{m+4}+4$ on every prefix for all $m\ge 2$, so $B$ wins solely at every $a\ge 8b-2$ from either start.
+
+Theorem~\ref{thm:main} pins down the exact large-$q$ constant in three of the four parity quadrants for $m\ge 2,g\ge 2$ and at both parities for $m=1$. The sole remaining regime is the \emph{fourth quadrant}, where $m=2r\ge 2$ is even and $g=2k+1\ge 3$ is odd ($L=2r+2k+1$). Table~\ref{tab:quadrants} summarizes the large-$q$ leading constants across all regimes established in this paper.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\caption{Large-$q$ leading constants of $\lo/q^k$ and $\hi/q^k$ ($k=\lfloor g/2\rfloor$) across parity regimes.}
+\label{tab:quadrants}
+\smallskip
+\begin{tabular}{@{}llll@{}}
+\toprule
+Regime & Leading constant & Scope / uniformity & Reference \\
+\midrule
+$m=1$, $L=2k+1$ ($g=2k$) & $1$ (exact) & Uniform in $k\ge 1$ & Cor.~\ref{cor:odd} \\
+$m=1$, $L=2s$ ($k=s-1$) & $2$ (exact) & Uniform in $s\ge 1$ & Prop.~\ref{prop:even} \\
+$m\ge 2$, even $g=2k\ge 2$ & $1$ (exact) & Fixed $m$, unif.\ in $k\ge 1$ & Thm.~\ref{thm:even-allk}, Prop.~\ref{prop:double} \\
+Odd $m\ge 3$, odd $g=2k+1\ge 3$ & $1$ (exact) & Uniform in $m$ and $k$ & Props.~\ref{prop:lower}, \ref{prop:double} \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Fourth quadrant ($m=2r\ge 2$, odd $g=2k+1\ge 3$):}} \\
+\quad Memoryless $B$-channels & $2$ (optimal; const.\ exact) & All $r,k\ge 1$ & Lem.~\ref{lem:clean-pool}, Thm.~\ref{thm:fourth-quadrant-full} \\
+\quad Oblivious $\beta\in\Sigma^\omega$ & $\overline{\alpha}/q^k>1$ ($\ge 4/3$, $r=1$) & $\alpha/q^k>1$ if dens.\ conv. & Thm.~\ref{thm:fourth-quadrant-full}(3) \\
+\quad Unrestricted $B$, $k=1$ & $\in[1,11/6]$ ($7/4$ at $r=1$) & $1$-step floor $11/7$ & Thm.~\ref{thm:four-state-k1-floor} \\
+\quad Unrestricted $B$, $k=2$ & $\in[1,3/2]$ & All $r\ge 1$ & Thm.~\ref{thm:fourth-quadrant-collapse}(2) \\
+\quad Unrestricted $B$, all $k\ge 2$ & $\le 33{,}997/20{,}000$ & Single $61$-state DAG & Thm.~\ref{thm:fourth-quadrant-collapse}(2) \\
+\quad Unrestricted $B$, $k\to\infty$ & $1$ (exact limit in $k$) & Each fixed $r\ge 1$ & Thm.~\ref{thm:fourth-quadrant-collapse}(3) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Related work.}
+Self-overlaps of a word are classically encoded by its correlation polynomial \cite{GuibasOdlyzko1981} and constrained by the Fine--Wilf periodicity theorem \cite{FineWilf1965}. In passive random streams, Penney-ante races \cite{Penney1969,Li1980,GuibasOdlyzko1981} evaluate first-occurrence probabilities for fixed strings chosen upfront, with recent work addressing no-arbitrage odds \cite{Miller2026}, group-action orbits \cite{KhovanovaLi2022}, and consecutive permutation patterns \cite{ElizaldeLin2026}. Active two-player word games have been studied for infinite avoidance in nonrepetitive sequences \cite{GrytczukKozikMicek2013} and subshift games \cite[Proposition~3.4]{SaloTorma2014}, while Gabric, Shallit, and Zhong \cite[Section~3]{gabric2021} bound the maximum word length avoiding two disjoint copies of any length-$m$ factor. Earlier work on the alternating first-completion pattern race \cite{Qi2026LengthGaps} established strict separation for every $g\ge 2$, matched the exponent $\lfloor g/2\rfloor$ up to $(q,m,g)$-dependent factors in the general lower bound, and obtained an even-length single-letter estimate; consecutive lengths $g=1$ and their finite-state strategy barriers are analyzed in \cite{Qi2026ConsecutiveBarriers}. Biased-turn and general periodic-schedule variants of this race, where rational exponents $\Theta(q^{a/d})$ emerge, are developed in a companion preprint \cite{Qi2026BiasedRaces}.
+
+\paragraph{Overview and organization.}
+Section~\ref{sec:lower} develops our lower bounds via greedy interval charging (Lemma~\ref{lem:charge}, Proposition~\ref{prop:lower}) and sliding-window budgeted empirical avoidance (Theorem~\ref{thm:even-allk}), settling Theorem~\ref{thm:main}(1) without any growth restriction on~$k$. Section~\ref{sec:upper} proves deterministic upper bounds from an overlap packing lemma (Lemma~\ref{lem:pack}) under copying and constant replies (Propositions~\ref{prop:double} and~\ref{prop:bracket}). Section~\ref{sec:symbols} resolves the single-letter case $m=1$ (Proposition~\ref{prop:map}, Corollary~\ref{cor:odd}, Proposition~\ref{prop:even}), completes the proof of Theorem~\ref{thm:main}, and notes a first extension to restricted target sets. Section~\ref{sec:palette} treats adaptive $s$-symbol budgets for~$A$, showing that the $(1,2)$ boundary race at quota $2b$ versus $b$ ($b\ge 2$) requires all $q$ symbols (Theorem~\ref{thm:palette}) and that a budget of $s$ symbols replaces $q$ by $s$ in Theorem~\ref{thm:main} (Theorem~\ref{thm:palette-scaling}).
+
+Section~\ref{sec:fourth-quadrant} analyzes the fourth quadrant ($m=2r$, $g=2k+1$) summarized in Table~\ref{tab:quadrants}. Lemma~\ref{lem:clean-pool} and Theorem~\ref{thm:fourth-quadrant-full} separate the roles of memory and reactivity: constant-$0$ replies are optimal at constant~$2$ among all memoryless reply channels (so breaking $2q^k$ among reactive strategies requires memory, with a discontinuous $2\to 3$ jump for i.i.d.\ channels), whereas every oblivious sequence keeps the $\limsup$ threshold $\overline{\alpha}/q^k$ strictly above~$1$ (and the $\liminf$ threshold $\alpha/q^k$ above~$1$ when factor and short-run densities converge, so reaching constant~$1$ at fixed $r,k$ requires reactivity). Section~\ref{sec:fourth-quadrant} then proves the reactive finite-state upper bounds, $1$-step charging floor, and $k=1$ Moore--Mealy separation (Lemma~\ref{lem:one-step-charging}, Theorems~\ref{thm:four-state-k1-floor} and~\ref{thm:fourth-quadrant-collapse}), followed by an $\Omega(q)$ union-synergy jump for target sets (Theorem~\ref{thm:target-set-synergy}). Section~\ref{sec:open} collects the main open problems.
+
+\section{Charging long occurrences to short ones}\label{sec:lower}
+Scanning a word from left to right and accepting an occurrence of $w$ whenever its start lies past the previous accepted endpoint defines the greedy packing of~$w$. Replacing the first interval of an optimal packing by the earliest-ending occurrence and iterating confirms that this greedy packing attains $\nu_w$ on every prefix.
+
+\begin{lemma}\label{lem:charge}
+Suppose that at each $A$-move the conditional probability of any specified letter is at most $1/Q$. Fix $P\in\Sigma^L$ with $L=m+g$, and write $w=P[1..m]$. Let $D$ consist of $0$ together with those shifts $1\le d<m$ for which two occurrences of $w$ at distance $d$ are compatible with $A$'s strategy on a possible play. Put
+\[
+ u=\min\!\left(1,\sum_{d\in D}Q^{-\lfloor(g+d)/2\rfloor}\right),\qquad
+ R=\left\lceil\frac{m-1+g}{m}\right\rceil .
+\]
+Against any fixed opposing strategy, let $E_P$ be the event that $P$ reaches quota $b$ at the first long hit and $A$ has not already won. For $a\ge 2$ and $b>(a-1)u$,
+\[
+ \Prb(E_P)\le
+ \exp\!\left(-\frac{2(b-(a-1)u)^2}{R(a-1)}\right).
+\]
+\end{lemma}
+\begin{proof}
+Continue play through $N+m+g$. For the $i$th greedy copy of $w$, let $s_i$ and $t_i=s_i+m-1$ be its start and end. Take the first $a-1$ such endpoints up to $N$, assigning any missing endpoints a common terminal time $N+m+g$ and trial value $0$. At a genuine endpoint $t_i$, let $J_i$ indicate that a copy of $P$ starts at some $s_i+d$ with $0\le d<m$. At time $t_i$, the overlap is known. A successful shift $d$ prescribes the next $g+d$ letters, at least $\lfloor(g+d)/2\rfloor$ of which are chosen by $A$. Successive conditioning and a union bound give $\mathbb E[J_i\mid\mathcal F_{t_i}]\le u$, which also holds at the dummy time.
+
+In the full greedy scan, every start $s$ of $w$ belongs to a unique accepted interval $[s_i,s_i+m-1]$: it is either accepted there or skipped because it overlaps that accepted copy. On $E_P$, the prefix $w$ of each of the $b$ disjoint copies of $P$ ends strictly before the long hit since $g\ge 1$, so its assigned greedy endpoint is no later. Because these $b$ starts are at least $L$ apart, they charge distinct greedy copies among the first $a-1$. Hence $\sum_{i=1}^{a-1} J_i\ge b$, even when the long and short hits are simultaneous.
+
+Each trial is decided by time $t_i+m-1+g$, with dummy values known at the terminal time. Within each index class modulo $R$, a trial is revealed before the next endpoint in that class because consecutive genuine endpoints are at least $m$ apart; truncating reveal times at the common terminal time handles the last genuine trial. For $\lambda>0$, the conditional bounded-variable exponential inequality \cite{Hoeffding1963,Azuma1967} yields
+$\mathbb E[\exp(\lambda(J_i-u))\mid\mathcal F_{t_i}]\le\exp(\lambda^2/8)$.
+Iterating within each class and applying H\"older's inequality with exponent $R$ across the $R$ classes (setting $\lambda=R\theta$ in each class) gives
+\[
+ \mathbb E\exp\!\left(\theta\sum_{i=1}^{a-1}(J_i-u)\right)
+ \le \exp\!\left(R\theta^2(a-1)/8\right).
+\]
+Optimizing the exponential Markov inequality over $\theta>0$ completes the proof.
+\end{proof}
+
+If a common bound $u$ holds for all $q^L$ long words, then $A$ can force a sole win whenever
+\begin{equation}\label{eq:finite}
+ b>(a-1)u+\sqrt{\tfrac{1}{2}R(a-1)L\log q}.
+\end{equation}
+Indeed, against each deterministic opposing strategy the sum of the failure probabilities $\Prb(E_P)$ is then strictly below~$1$. If $A$ lacked a pure winning strategy, backward induction on the finite game tree \cite{Kuhn1953} would supply $B$ with a pure strategy preventing an $A$-win on every branch, a contradiction. Taking any fixed $a/b<1/u$ and letting $b\to\infty$ gives $\lo\ge 1/u$. Because the proof of Lemma~\ref{lem:charge} uses $A$'s strategy only through the conditional bound $\mathbb E[J_i\mid\mathcal F_{t_i}]\le u$ at every genuine greedy endpoint $t_i$, both \eqref{eq:finite} and $\lo\ge 1/u$ remain valid for any randomized $A$-strategy satisfying this bound uniformly over $P\in\Sigma^L$.
+
+\begin{proposition}\label{prop:lower}
+Plain independent uniform moves by $A$ give
+\[
+ \lo\ \ge\ q^k
+ \begin{cases}(q-1)/(2q),&g=2k,\\ (q-1)/(q+1),&g=2k+1.\end{cases}
+\]
+For $m=1$ they give $\lo\ge q^k$ at either parity. For $m\ge 2$, $q\ge 3$, and $g=2k$, excluding the immediately preceding $B$-letter also yields
+\[
+ \lo\ge (q-1)^k\,\frac{q-2}{q} .
+\]
+\end{proposition}
+\begin{proof}
+Take $Q=q$ and sum the series in Lemma~\ref{lem:charge} over all $d\ge 0$. Factoring out $q^{-k}$ leaves $2+2/(q-1)$ for even $g$ and $1+2/(q-1)$ for odd $g$. For $m=1$, only $d=0$ occurs. For the final estimate, let $A$ sample uniformly from $\Sigma$ after excluding the immediately preceding $B$-letter (sampling from all of $\Sigma$ on an opening move). Every three consecutive positions contain a $B$-move followed by an $A$-move and hence cannot be constant. Two copies of $w$ at shift $d=1$ would create $m+1\ge 3$ identical consecutive letters, which is impossible. Deleting $d=1$ and taking $Q=q-1$ yields $Q^{-k}(1+2/(Q-1))$ for even $g$, proving the claim.
+\end{proof}
+
+Excluding the preceding letter on every move loses a factor $(1-1/q)^k$, which restricts constant-$1$ convergence to $k=o(q)$; meanwhile, plain uniform play against an adaptive opponent targeting $0^{m+1}1^{2k-1}$ cannot exceed $(\frac{1}{2}+O(q^{-1}))q^k$. Sliding-window budgeted empirical avoidance eliminates both obstructions simultaneously, proving Theorem~\ref{thm:main}(1) for each fixed $m\ge 2$ uniformly over all $k\ge 1$ without any growth restriction on~$k$.
+
+\begin{theorem}\label{thm:even-allk}
+Fix $m\ge 2$, and set $r:=\lfloor m/2\rfloor$, $s_{\mathrm{bud}}:=\lfloor q^{1/8}\rfloor$, $\epsilon:=s_{\mathrm{bud}}^{-1}$, $M:=s_{\mathrm{bud}}^2$, $\delta:=s_{\mathrm{bud}}/q$, $B_{\mathrm{cap}}:=s_{\mathrm{bud}}^4$, and $U_{\mathrm{boost}}:=(1-M/q)^{-B_{\mathrm{cap}}}$. Whenever $s_{\mathrm{bud}}\ge\max(2,\lceil(2r+2)^{1/4}\rceil)$ (in particular for all $q\ge 256(m+2)^2$), every $k\ge 1$ and either starter satisfy
+\begin{equation}\label{eq:even-allk}
+ \frac{\lo(q,m,m+2k)}{q^k}
+ \ \ge\ \left(1-\frac{1}{q-M}\right)
+ \left[\left(1+\frac{2}{s_{\mathrm{bud}}}\right)U_{\mathrm{boost}}
+ +\frac{4U_{\mathrm{boost}}^2}{s_{\mathrm{bud}}^3}\right]^{-1}
+ \ =\ 1-O\!\left(q^{-1/8}\right),
+\end{equation}
+with an absolute implied constant independent of $m$, $k$, and $q$. Consequently, for every fixed $m\ge 2$ and every sequence $k=k(q)\ge 1$ without growth restriction, both $\lo(q,m,m+2k)/q^k$ and $\hi(q,m,m+2k)/q^k$ tend to~$1$ as $q\to\infty$.
+\end{theorem}
+\begin{proof}
+Index plies $1$-based with $A$ on odd plies and $B$ on even plies (a single opening $B$-letter shifts counts by at most~$1$), and set $L:=m+2k$. Note that $B_{\mathrm{cap}}\ge 2(r+1)$ and $M/q\le s_{\mathrm{bud}}^{-6}\le 1/64$, so $U_{\mathrm{boost}}\le 1+4/s_{\mathrm{bud}}^2$. We write the proof for even $m=2r$; odd $m=2r+1$ is strictly dual upon swapping the $A$-phase and $B$-phase occurrence counts $N_A,N_B$ (counting occurrences starting on odd versus even plies).
+
+Define the sliding-window budgeted empirical avoidance strategy $\sigma_A^{\mathrm{bud}}$ as follows. At odd plies $t<L+1$, play $\mathrm{Unif}(\Sigma)$ without recording a trigger. At odd plies $t\ge L+1$, let $s':=S[t-L+1..t-1]$ be the trailing $(L-1)$-suffix (starting on an even ply, $B$-phase). If $A$ has already recorded $B_{\mathrm{cap}}$ triggers inside $[t-L+1..t-2]$ (budget-exhausted), play $\mathrm{Unif}(\Sigma)$ without recording a trigger. Otherwise:
+\begin{itemize}
+\item in \emph{Case~1} ($N_B^{(t-1)}(s')=0$ or $N_A^{(t-1)}(s')>\delta N_B^{(t-1)}(s')$), play $\mathrm{Unif}(\Sigma)$ without a trigger;
+\item in \emph{Case~2} ($N_B^{(t-1)}(s')>0$ and $N_A^{(t-1)}(s')\le\delta N_B^{(t-1)}(s')$), form the $\mathcal F_{t-1}$-measurable forbidden set
+\[
+ F_t(s')\ :=\ \left\{x\in\Sigma : N_A^{(t-1)}(s'x)>\frac{\epsilon}{q}N_B^{(t-1)}(s')\right\}.
+\]
+If $F_t(s')=\emptyset$, play $\mathrm{Unif}(\Sigma)$ without a trigger; otherwise sample uniformly from $\Sigma\setminus F_t(s')$ and record a trigger at ply~$t$.
+\end{itemize}
+Because $\sum_{x\in\Sigma} N_A^{(t-1)}(s'x)\le N_A^{(t-1)}(s')\le\delta N_B^{(t-1)}(s')$, every Case-2 forbidden set satisfies $|F_t(s')|<\delta q/\epsilon=M$, so $|F_t(s')|\le M-1$. Moreover, every contiguous length-$L$ interval contains at most $B_{\mathrm{cap}}$ triggered odd plies (otherwise its final trigger would have seen $B_{\mathrm{cap}}$ prior triggers within the preceding $L-1$ plies). Hence any continuation of length at most $L$ prescribing $j$ future $A$-plies matches with conditional probability at most $U_{\mathrm{boost}}q^{-j}$.
+
+Fix a deterministic adaptive strategy for $B$, a large quota $b\ge 1$, and the finite horizon $N_{\mathrm{hor}}:=L(q^L(b-1)+1)$, extending play through $N_{\mathrm{hor}}+L$. Three estimates control every $Q=s'x\in\Sigma^L$ (with $w=Q[1..m]$) up to horizon $N_{\mathrm{hor}}$:
+\begin{enumerate}
+ \item \emph{All-interval overlap exclusion.} Excluding each $\phi$-phase occurrence of $c^m$ ending at $\tau$ whose immediately following $A$-ply $\tau^+$ satisfies $S[\tau^+]=c$ (conditional probability $\le(q-M)^{-1}$) leaves pairwise disjoint copies on every subinterval $I=[t_1+1..t_2]\subseteq[1..N_{\mathrm{hor}}]$. Differencing the associated Doob martingale across $t_1,t_2\le N_{\mathrm{hor}}$ gives $\nu_{c^m}(S[I])\ge(1-(q-M)^{-1})N_\phi(c^m;I)-4b^{3/4}-2$ simultaneously for all~$I$. For nonconstant $w\in\Sigma^m$, shift~$1$ is impossible and shifts $2\le d<m$ add conditional probability at most $2/(q-M-1)$, giving $\nu_w(S[1..n])\ge(1-2/(q-M-1))(N_A^{(n)}(w)+N_B^{(n)}(w))-mb^{3/4}-m$.
+ \item \emph{Deterministic last-trigger charging.} Let $C_1(t)$ indicate an odd ply $t$ with $S[t-L+1..t-1]=s'$ and $N_A^{(t-1)}(s')>\delta N_B^{(t-1)}(s')$. Evaluating $N_B^{(t^*-1)}(s')$ at the last odd ply $t^*\le n$ with $C_1(t^*)=1$ yields $\sum_{t\le n}C_1(t)\le 1+\delta^{-1}N_A^{(n)}(s')$. Likewise, for each $d\in\{1,\dots,k-1\}$, set $v(d,y):=Q[1..L-1-2d]\cdot y$ and let $E_d(t_0)$ be the $\mathcal F_{t_0-1}$-measurable event that odd ply $t_0\ge L+1$ matches $Q[1..L-1-2d]$ and triggers Case~2 with some $y\neq Q[L-2d]$ in $F_{t_0}(s'_{t_0})$. Splitting $M_d(n):=\sum_{t_0\le n}\mathbf 1\{E_d(t_0)\}$ by the $2d$-prefix $u$ of $s'_{t_0}$ and evaluating at the last trigger $t_0^*(u)$ (where $N_B\ge 1$ absorbs any $+1$ term) yields
+ \[
+  M(u,d;n)\ \le\ 2N_B^{(t_0^*-1)}\bigl(u\cdot Q[1..L-1-2d]\bigr)
+  \ <\ \frac{2q}{\epsilon}\sum_{y\neq Q[L-2d]}N_A^{(n)}\bigl(u\cdot v(d,y)\bigr).
+ \]
+ Summing over all $u\in\Sigma^{2d}$ gives
+ \[
+  M_d(n)\ \le\ \frac{2q}{\epsilon}\sum_{y\neq Q[L-2d]}N_A^{(n)}(v(d,y)).
+ \]
+ \item \emph{Prefix-free tree telescoping.} For $w=c^m$ and an $A$-phase occurrence ending at even ply $\tau$, put
+ \[
+  W_\tau\ :=\ \sum_{d=1}^{k-1}\sum_{y\neq Q[L-2d]}q^{k-d}\,\mathbf 1\bigl\{S[\tau-m+1..\tau+2(k-d)]=v(d,y)\bigr\}.
+ \]
+ Because the words $v(d,y)$ ($1\le d\le k-1$, $y\neq Q[L-2d]$) are prefix-free, $0\le W_\tau\le q^{k-1}$. Relabeling $i=k-d\in\{1,\dots,k-1\}$, define for each $j\in\{0,\dots,k-1\}$ the surviving-prefix event $E_{\mathrm{surv},j}:=\{S[\tau-m+1..\tau+2j]=Q[1..m+2j]\}$, the residual payoff
+ \[
+  R_j\ :=\ \sum_{i=j+1}^{k-1}\sum_{y\neq Q[m+2i]}q^i\,\mathbf 1\bigl\{S[\tau-m+1..\tau+2i]=v(k-i,y)\bigr\}
+ \]
+ (so $R_{k-1}=0$ and $R_0=W_\tau$), and the trigger count $b_j\in\{0,\dots,B_{\mathrm{cap}}\}$ of triggered odd plies inside $[\tau+1..\tau+2j-1]$ (with $b_0=0$). Backward induction on $j=k-1,\dots,0$ proves
+ \[
+  \mathbb E[R_j\mid\mathcal F_{\tau+2j}]\ \le\ q^j(1-M/q)^{-(B_{\mathrm{cap}}-b_j)}\,\mathbf 1_{E_{\mathrm{surv},j}}.
+ \]
+ Indeed, at step $j\to j-1$ ($j\ge 1$), let $\chi_j\in\{0,1\}$ be the $\mathcal F_{\tau+2j-2}$-measurable indicator that odd ply $\tau+2j-1$ triggers, so $b_j=b_{j-1}+\chi_j\le B_{\mathrm{cap}}$ and $\Prb(S[\tau+2j-1]=Q[m+2j-1]\mid\mathcal F_{\tau+2j-2})\le q^{-1}(1-M/q)^{-\chi_j}$. On $E_{\mathrm{surv},j-1}\cap\{S[\tau+2j-1]=Q[m+2j-1]\}$, whether $B$'s reply $S[\tau+2j]$ differs from $Q[m+2j]$ (yielding terminal payoff $q^j\le q^j(1-M/q)^{-(B_{\mathrm{cap}}-b_j)}$) or matches $Q[m+2j]$ (entering $E_{\mathrm{surv},j}$ and applying the induction hypothesis), we obtain $\mathbb E[R_{j-1}\mid\mathcal F_{\tau+2j-1}]\le q^j(1-M/q)^{-(B_{\mathrm{cap}}-b_j)}$. Multiplying by $q^{-1}(1-M/q)^{-\chi_j}$ cancels the $\chi_j$ factor identically. Evaluating at $j=0$ yields $\mathbb E[W_\tau\mid\mathcal F_\tau]\le U_{\mathrm{boost}}$.
+\end{enumerate}
+
+For each $d\in\{1,\dots,k-1\}$, let $N_B^{(d)}(Q;n)$ count the $B$-phase occurrences of $Q$ ending at odd plies $t\in[L+1..n]$ whose earlier odd ply $t_0=t-2d$ witnessed $E_d(t_0)$. Since $E_d(t_0)$ is $\mathcal F_{t_0-1}$-measurable and completing $Q$ at $t=t_0+2d$ prescribes the $d+1$ future $A$-plies $t_0,t_0+2,\dots,t_0+2d$ inside a window of length less than $L$, each occurrence of $E_d(t_0)$ completes with conditional probability at most $U_{\mathrm{boost}}q^{-(d+1)}$. Let $\mathcal E_{\mathrm{good}}$ be the intersection of the overlap bounds in~(1) with the Azuma--Hoeffding bounds (deviation $b^{3/4}$ per residue class) for all $U_{\mathrm{boost}}$-Doob projections, the Type-1 sum, the step counts $N_B^{(d)}(Q;n)\le U_{\mathrm{boost}}q^{-(d+1)}M_d(n)+(d+1)b^{3/4}$, and the tree sum
+\[
+ \sum_{d=1}^{k-1}\sum_{y\neq Q[L-2d]}q^{k-d}N_A^{(n)}(v(d,y))
+ \ \le\ U_{\mathrm{boost}}N_A^{(n)}(c^m)+kb^{3/4}.
+\]
+Because all martingale increments lie in $[-q^{k-1},q^{k-1}]$, a union bound yields
+\[
+ \Prb(\mathcal E_{\mathrm{good}}^c)\ \le\ O_{q,m,k}(b)\exp\!\bigl(-\Omega_{q,m,k}(b^{1/2})\bigr)\ \longrightarrow\ 0\qquad(b\to\infty).
+\]
+
+Work on $\mathcal E_{\mathrm{good}}$ and fix $n\le N_{\mathrm{hor}}$ and $Q=s'x$. If $w$ is nonconstant, part~(1) gives $\nu_Q(S[1..n])\le(1-2/(q-M-1))^{-1}U_{\mathrm{boost}}\nu_w(S[1..n])q^{-k}+O(b^{3/4})$; since $s_{\mathrm{bud}}\ge 2$ implies $q-M-3\ge s_{\mathrm{bud}}^8-s_{\mathrm{bud}}^2-3>s_{\mathrm{bud}}$, we have $\frac{1-(q-M)^{-1}}{1-2(q-M-1)^{-1}}=1+\frac{q-M+1}{(q-M)(q-M-3)}<1+\frac{2}{s_{\mathrm{bud}}}$, so this bound fits inside~\eqref{eq:even-allk} whenever $q\ge 256(m+2)^2$.
+
+Now suppose $w=c^m$. Classify every $B$-phase occurrence of $Q$ ending at an odd ply $t\in[L+1..n]$ into four types: \emph{Type~0} ($N_B^{(t-1)}(s')=0$, at most $1$ occurrence); \emph{Type~1} (Case~1, count $\le\frac{1}{\delta q}N_A^{(n)}(s')+O(b^{3/4})\le\frac{U_{\mathrm{boost}}}{s_{\mathrm{bud}}}N_A^{(n)}(c^m)q^{-k}+O(b^{3/4})$); \emph{Type~2} (Case~2, not budget-exhausted, with $x\notin F_t(s')$); and \emph{Type~3} (budget-exhausted). In Type~3, at least $B_{\mathrm{cap}}-(r+1)\ge\frac{1}{2}s_{\mathrm{bud}}^4$ triggers in $[t-L+1..t-2]$ occur at $t_0=t-2d$ ($1\le d\le k-1$), each witnessing $E_d(t_0)$ because $Q[L-2d]$ was allowed while some $y\neq Q[L-2d]$ was forbidden. Summing over $d$ and applying parts~(2)--(3) gives
+\[
+ N_B^{\mathrm{Type\,3}}(Q;n)
+ \ \le\ \frac{2}{s_{\mathrm{bud}}^4}\sum_{d=1}^{k-1}N_B^{(d)}(Q;n)
+ \ \le\ \frac{4U_{\mathrm{boost}}^2}{s_{\mathrm{bud}}^3}N_A^{(n)}(c^m)q^{-k}+O(b^{3/4}).
+\]
+Let $t^{**}\in\{0,\dots,n\}$ be the last odd ply up to $n$ at which a Type-2 occurrence of $Q$ ends, and split $[1..n]$ into $I_1=[1..t^{**}]$ and $I_2=[t^{**}+1..n]$. On $I_1$, the Type-2 bound at $t^{**}$ gives $N_A(Q;I_1)\le\frac{\epsilon}{q}N_B^{(t^{**}-1)}(s')+1\le\frac{U_{\mathrm{boost}}}{s_{\mathrm{bud}}}N_B(c^m;I_1)q^{-k}+O(b^{3/4})$ alongside $N_B(Q;I_1)\le U_{\mathrm{boost}}N_B(c^m;I_1)q^{-k}+O(b^{3/4})$. On $I_2$, no Type-2 occurrence ends and $N_A(Q;I_2)\le U_{\mathrm{boost}}N_A(c^m;I_2)q^{-k}+O(b^{3/4})$. Converting both intervals to disjoint counts via part~(1) and using $\nu_{c^m}(S[I_1])+\nu_{c^m}(S[I_2])\le\nu_{c^m}(S[1..n])$ yields
+\begin{align*}
+ \nu_Q(S[1..n])
+ &\ \le\ \left(1-\frac{1}{q-M}\right)^{-1}
+ \left[\left(1+\frac{2}{s_{\mathrm{bud}}}\right)U_{\mathrm{boost}}
+ +\frac{4U_{\mathrm{boost}}^2}{s_{\mathrm{bud}}^3}\right]\nu_{c^m}(S[1..n])q^{-k}\\
+ &\qquad+\ O_{q,m,k}(b^{3/4}).
+\end{align*}
+Evaluating at $n=\tau_B-1$ immediately before $B$ reaches quota $b$ forces $A$ to attain the corresponding sole-win quota with probability $1-o(1)$ against every deterministic $B$. Kuhn's finite-tree determinacy \cite{Kuhn1953} converts this into a pure winning strategy, proving~\eqref{eq:even-allk}. Combining~\eqref{eq:even-allk} with the upper bound $q^k+G_k+1$ of Proposition~\ref{prop:double} yields the exact limit~$1$.
+\end{proof}
+
+Allowing the trigger budget $B_{\mathrm{cap}}$ to grow super-linearly with $\epsilon^{-1}$ is natural in Theorem~\ref{thm:even-allk}, since a constant window budget would let an adaptive opponent trigger avoidance early on decoy prefixes and exhaust the budget before completing a long word.
+
+\section{Upper bounds from repeated letters}\label{sec:upper}
+Write $G_k:=\sum_{j=0}^{k-1}q^j=(q^k-1)/(q-1)$, with $G_0=0$. We first record a counting lemma for positions in the shorter word formed by recording one letter per round.
+
+\begin{lemma}\label{lem:pack}
+Let selected starts in a word $X\in\Sigma^n$ be at least $r\ge 1$ apart and share a fixed prefix $v$ of length $h\ge r$. Retain the starts at which $H=h+k$ letters are available. Suppose that for each completion $vz$ ($z\in\Sigma^k$), a greedy selection of retained starts of this type spaced at least $H$ apart has at most $M$ members. Then the number of retained starts is at most
+\[
+ \left(q^k+\sum_{d=r}^{H-1}q^{\max(0,d-h)}\right) M .
+\]
+If spacing $H+1$ is required within each type, the sum instead runs up to~$H$.
+\end{lemma}
+\begin{proof}
+There are $q^k$ possible completions $vz$. For one fixed type, charge each discarded start to its preceding greedy start and record their distance~$d$. Each greedy start receives at most one charge at each distance~$d$. For $d<H$, a charge forces $vz$ to have period~$d$, so its first $d$ letters determine the entire word; hence at most $q^{\max(0,d-h)}$ types can receive a charge at lag~$d$. For $d=H$, all $q^k$ types qualify. Summing the greedy starts and all charges proves the lemma.
+\end{proof}
+
+\begin{proposition}\label{prop:double}
+Suppose $m\ge 2$ and either $g$ is even or $m$ is odd. If $B$ copies the immediately preceding $A$-move, then on every prefix
+\[
+ F_m\le(q^k+G_k+1)F_L+k+2 .
+\]
+At $m=1$ and $L=2k+2$, the same strategy gives $\hi\le 2(q^k+G_k)$.
+\end{proposition}
+\begin{proof}
+Delete $B$'s opening letter if present and a final unpaired $A$-letter if present; at most two members of any disjoint packing meet the deleted letters. The remaining word has the doubled form $D(X)=x_1x_1x_2x_2\cdots x_nx_n$. Fix a packed short word $w\in\Sigma^m$ and put $r=\lfloor m/2\rfloor$. Map each start of $w$ to the index $j$ of its containing pair; these indices are spaced at least $r$ apart in~$X$.
+
+If $w$ is nonconstant, an internal letter change fixes the starting phase of every occurrence because changes occur only between pairs, so the pairs met by $w$ spell a single word $v$ of length $h\in\{r,r+1\}$. If $w$ is constant, the first $h=\lceil m/2\rceil$ pairs from $j$ all consist of the same letter regardless of starting phase. Thus a single prefix $v$ serves all starts. For every full $X$-block $vz$ of length $h+k$, the first $L$ letters of $D(vz)$ yield a fixed word of length $L$, since $2h+2k\ge L$ in all listed parities, and disjoint $X$-blocks produce disjoint copies of this long word. At most $k$ starts lack a full tail. Applying Lemma~\ref{lem:pack} with $M=F_L$ and $h-r\le 1$ gives the first estimate. At $m=1$, each symbol appears twice per pair and distinct pair starts have $r=h=1$; applying the same count to pair starts and doubling gives the asymptotic bound at $L=2k+2$.
+\end{proof}
+
+\begin{proposition}\label{prop:bracket}
+If $m=2r\ge 2$ and $g=2k+1$, then $\hi\le 2q^k+G_k$.
+\end{proposition}
+\begin{proof}
+Let $B$ play a fixed letter~$0$ on every turn. Removing at most one unbracketed $A$-letter at each end leaves a word $0x_1 0x_2\cdots 0x_n 0$ whenever the prefix has length at least~$2$. Each packed occurrence of $w\in\Sigma^{2r}$ spans $r$ consecutive $A$-letters whose word $v$ is uniquely fixed: any nonzero symbol in $w$ fixes its phase, and $w=0^{2r}$ forces $v=0^r$ in both phases. Disjoint copies of $w$ map to starts at least $r$ apart on~$X$. Extending $v$ by $k$ further $A$-letters yields a word of length $L=2r+2k+1$ from its preceding $0$ through its following $0$, and two such bracketed occurrences are disjoint whenever their starts on $X$ differ by at least $r+k+1$. At most $k$ starts lack a full tail. Lemma~\ref{lem:pack} with $h=r$ and spacing $H+1$ yields $F_m\le(2q^k+G_k)F_L+k+2$.
+\end{proof}
+
+Any prefix estimate $F_m\le C F_L+D$ implies $W_b^t\le\lfloor C(b-1)+D\rfloor+2$. Indeed, immediately before the first long hit the long score is $b-1$, and the final move raises $F_m$ by at most~$1$. This handles ties and justifies all upper-limit deductions from prefix bounds.
+
+\section{A single letter against a long word}\label{sec:symbols}
+At odd target lengths, the longer-pattern player can map the opponent's last letter into a smaller image alphabet. This produces an overlap count that is uniform in the target length.
+
+\begin{proposition}\label{prop:map}
+Let $m=1$, $L=2k+1$, and $k\ge 1$. Fix a map $f:\Sigma\to C\subseteq\Sigma$ with image size $p=|C|$ and maximum fiber size $h$. Let $B$ reply to $x$ with $f(x)$, opening with any letter in $C$ if $B$ starts. On every prefix,
+\begin{equation}\label{eq:map}
+ F_1\le \bigl[q^k+p q^{k-1}+(h+1)G_k\bigr] F_{2k+1}+2k+1 .
+\end{equation}
+If $q\ge k+1$, there is also a strategy giving $\hi\le q^k+(k+1)q^{k-1}$.
+\end{proposition}
+\begin{proof}
+Index $B$'s moves in order. A window from the $i$th through the $(i+k)$th $B$-move takes the form
+\[
+ c\, z_1 f(z_1)\,z_2 f(z_2)\cdots z_k f(z_k),
+\]
+determined by its type $(c,z)\in C\times\Sigma^k$. Charge each skipped window of a fixed type to the last greedily retained window of that type. A charge at distance $d$ rounds ($1\le d\le k$) forces $z$ to have period~$d$ and $c=f(z_d)$; this constraint on $c$ still holds at $d=k$ because the two windows share their endpoint.
+
+Fix a letter $x\in\Sigma$. For occurrences of $x$ at $B$-moves, restrict to types with $c=x$: at most $q^k$ types contribute a retained window, and at each lag $d$ at most $h q^{d-1}$ types can receive a charge because $z_1,\dots,z_d$ determine $z$ and $z_d\in f^{-1}(x)$. For occurrences of $x$ at $A$-moves, restrict instead to $z_1=x$: at most $p q^{k-1}$ types contribute a retained window, and at lag $d$ at most $q^{d-1}$ types can receive a charge because $z_1$ is fixed and $c=f(z_d)$ is determined. Each type has at most $F_L$ retained windows and at most one charge per retained window per lag. At most $k$ terminal $B$-moves and $k+1$ boundary $A$-moves lack a full window, proving \eqref{eq:map} on every prefix.
+
+For the second bound, let $B$ cycle periodically through $k+1$ distinct letters. The first letter of each window fixes its phase modulo $k+1$, and two windows in the same phase are disjoint even at consecutive visits. Fixing a letter $x$ leaves at most $q^k$ types when $x$ lies at the opening $B$-move and at most $q^{k-1}$ types per phase when $x$ lies at the first $A$-move. The same boundary count completes the proof.
+\end{proof}
+
+\begin{corollary}\label{cor:odd}
+For $m=1$ and odd $L=2k+1$ ($k\ge 1$),
+\[
+  1\le\frac{\lo}{q^k}\le\frac{\hi}{q^k}
+  \le 1+\frac{p}{q}+\frac{\lceil q/p\rceil+1}{q-1}
+  \qquad(1\le p\le q).
+\]
+In particular, the upper bound is $1+O(q^{-1/2})$ uniformly over all $k\ge 1$, and $1+(k+1)/q$ suffices whenever $k+1\le q$.
+\end{corollary}
+\begin{proof}
+Choose $f$ with fibers differing in size by at most~$1$, set $p=\lceil\sqrt q\rceil$ for the uniform estimate, and apply Proposition~\ref{prop:lower} for the lower bound.
+\end{proof}
+
+At even target lengths $L=2s$, both starting phases span the same number of $A$-moves. Counting the first two letters separately yields a direct proof of the factor-$2$ estimate of \cite{Qi2026LengthGaps}.
+
+\begin{proposition}\label{prop:even}
+For $m=1$ and $L=2s$ ($s\ge 1$),
+\[
+ \frac{2q^s}{q+1}\le\lo\le\hi\le 2\,\frac{q^s-1}{q-1}.
+\]
+\end{proposition}
+\begin{proof}
+The upper bound is Proposition~\ref{prop:double} with $k=s-1$. For the lower bound, fix any opposing policy and let $A$ play independently and uniformly through the deterministic horizon~$N$. The following prefix bounds hold simultaneously with probability tending to~$1$ as $b\to\infty$, uniformly over all opposing policies at fixed $q,s$.
+
+First, at every prefix with $n$ completed $A$-then-$B$ rounds, each letter appears $n/q+o(b)$ times on $A$-moves (boundary letters contribute $O(1)$). Second, if a trial is triggered by a fixed prefix of a pattern and its remaining positions prescribe $j$ future $A$-letters, then the number of completions up to any prefix is at most $q^{-j}$ times the trigger count there, plus $o(b)$. To verify the second claim, extend play by $L$ plies and index possible trigger endpoints by physical position; subtracting $q^{-j}$ times the trigger indicator from the completion indicator gives a sequence with nonpositive conditional mean and conditional range at most~$1$ in each residue class modulo $L$. Azuma--Hoeffding bounds the excess probability above $N^{2/3}$ in any fixed class and prefix by $\exp(-c_L N^{1/3})$ ($c_L>0$), and a union bound over $O_{q,L}(N)$ choices of prefix, class, and pattern proves the assertion since $N=O_{q,L}(b)$. The same argument gives the first claim. Both bounds hold uniformly across all prefix times, hence at the first long hit.
+
+Fix a target $P\in\Sigma^{2s}$ with first two letters $u,v$. Put $t=n/q$ and let $B_x$ count the $B$-moves equal to $x$ in the prefix. For an $A$-start of $P$, trigger on the initial pair $u,v$: there are at most $\min(t,B_v)+o(b)$ triggers and $s-1$ remaining $A$-letters. For a $B$-start of $P$, trigger on $u$ at a $B$-move: there are $B_u$ triggers and $s$ remaining $A$-letters. Putting $M=F_1$ at that prefix gives
+\[
+ q^s\nu_P\le q\min(t,B_v)+B_u+o(b)
+ \le q\min(t,M-t)+M-t+o(b),
+\]
+using $B_x\le M-t+o(b)$ for every $x\in\Sigma$ (including $u=v$). On $0\le t\le M$, the piecewise-linear function $q\min(t,M-t)+M-t$ attains its maximum $(q+1)M/2$ at $t=M/2$. At the first long hit, $\nu_P=b$ for some $P$ and the last move increased $M$ by at most~$1$. Every quota ratio strictly below $2q^s/(q+1)$ therefore yields a positive probability of a prior short win against every deterministic opponent for all large~$b$, and backward induction \cite{Kuhn1953} completes the proof.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Proposition~\ref{prop:lower} gives the universal lower bound $\frac{1}{4}q^k$. For the universal upper bound, $G_k\le q^k/(q-1)$. For $m\ge 2$, Propositions~\ref{prop:double} and~\ref{prop:bracket} each give at most $3q^k$ (using $G_k+1\le q^k$ in Proposition~\ref{prop:double}). For $m=1$ and even gap, taking a bijection in~\eqref{eq:map} yields $2q^k+2G_k\le 4q^k$; for $m=1$ and odd gap, Proposition~\ref{prop:double} gives $2(q^k+G_k)\le 4q^k$. At $q=2$, $G_k=2^k-1$ gives the binary refinement $2^{k+1}$.
+
+For $m\ge 2$ and even gap $g=2k\ge 2$, Theorem~\ref{thm:even-allk} and Proposition~\ref{prop:double} bracket $\lo/q^k$ and $\hi/q^k$ between $1-O(q^{-1/8})$ and $1+(1-q^{-k})/(q-1)+q^{-k}$ whenever $q\ge 256(m+2)^2$, uniformly over $k\ge 1$. For odd $m\ge 3$ and odd $g=2k+1\ge 3$, Propositions~\ref{prop:lower} and~\ref{prop:double} bracket both endpoints between $(q-1)/(q+1)$ and $1+(1-q^{-k})/(q-1)+q^{-k}$, uniformly in $m$ and~$k$. For $m=1$, Corollary~\ref{cor:odd} handles odd $L=2k+1$, while dividing Proposition~\ref{prop:even} by $q^{s-1}$ brackets $\lo/q^{s-1}$ and $\hi/q^{s-1}$ between $2q/(q+1)$ and $2q/(q-1)$ uniformly over $s\ge 1$.
+\end{proof}
+
+\paragraph{An extension to restricted target sets.}
+Suppose $A$ still accepts every length-$m$ word, while $B$ accepts only a nonempty target set $\mathcal B\subseteq\Sigma^L$. Here $A_b^t$ denotes the supremum of finite winning quotas (with value $+\infty$ if every finite quota wins). If every word in $\mathcal B$ has an unbordered length-$m$ prefix (no nonempty proper prefix is also a suffix), then Lemma~\ref{lem:charge} retains only $d=0$, so uniform play gives $\lo\ge q^k$ for every gap. If every word in $\mathcal B$ merely has a nonconstant length-$m$ prefix, then $d=1$ is impossible and uniform play yields $\lo\ge q^k(q-1)/(q+1)$ at all even gaps $g=2k\ge 2$. Constant prefixes therefore cause the extra order-$q^{-k}$ term in the unrestricted even-gap bound. For these restricted games, the deterministic horizon $m(q^m(a-1)+1)$ replaces $N$, extending play past it to reveal the final trials. General pairs of restricted target sets $(\mathcal A,\mathcal B)$ are analyzed in Section~\ref{sec:synergy}.
+
+\section{How many symbols must the shorter-pattern player use?}\label{sec:palette}
+Consider the race between $2b$ copies of one symbol and $b$ disjoint copies of one bigram, with the bigram player $B$ moving first. Give $A$ an \emph{adaptive $s$-symbol budget}: on each play, at most $s$ distinct letters of $\Sigma$ may appear on $A$'s own turns, though which letters are used may depend adaptively on the history. Both players' moves still count toward both goals.
+
+\begin{theorem}\label{thm:palette}
+Let $|\Sigma|=q\ge 2$. For every $b\ge 2$, the least adaptive budget with which $A$ can guarantee a win or a draw at $(a,b)=(2b,b)$ is~$q$. At $b=1$, the least budget is~$1$.
+\end{theorem}
+\begin{proof}
+With budget $q$, let $A$ copy every move of $B$. The resulting word consists of doubled pairs, possibly followed by one unpaired final letter. At the first completion of a constant bigram $uu$, the word already contains at least $2b$ copies of $u$. For $u\ne v$, every occurrence of $uv$ straddles a boundary between doubled pairs, so its leading $u$ is the second letter of a distinct $uu$ block; at the $b$th such boundary, $u$ has already appeared at least $2b$ times before the final $v$. Thus $A$ never loses. At $b=1$, copying $B$'s opening move achieves an immediate draw.
+
+Now let $b\ge 2$ and suppose $A$ uses at most $q-1$ distinct symbols on each play. Have $B$ open with a letter $0$. After each subsequent move $x$ of $A$, player $B$ replies with $f(x)$ and remembers the assignment for all future rounds. For each of the first $q-2$ distinct inputs $x$, choose a previously unassigned image in $\Sigma\setminus\{0,x\}$; since at most $q-3$ nonzero images have been assigned, at least two remain available before excluding~$x$. If a $(q-1)$st distinct input arrives, map it to the sole letter $w$ that $A$ has not yet played; the budget bars $A$ from playing $w$ thereafter. For $q=2$, only this final assignment occurs. Every assigned pair $(x,f(x))$ has $x\neq f(x)$.
+
+Inspect any prefix up to and including the first bigram completion (continuing past the symbol quota if necessary). The aligned rounds $(x,f(x))$ after the opening $0$ are disjoint. Write $r_x$ for the number of completed rounds with input $x$. Immediately before the completion, $r_x\le b-1$ for every $x$. At the completion, either $A$ just moved (leaving one pending input and all $r_x\le b-1$) or $B$ just moved (with no pending input, at most one $r_x=b$, and all other $r_x\le b-1$).
+
+Every nonzero letter other than the omitted symbol $w$ (if defined) has at most one preimage under~$f$. Its input and preimage are distinct because $f$ is fixed-point free, so its total count is at most $2b-1$: on $A$'s move there is at most one pending input, and on $B$'s move at most one of its two round counts can reach~$b$. If $w\neq 0$, then $w$ never occurs as an $A$-input and has at most two preimages, giving the same bound $2b-1$. The opening letter $0$ either has no preimage or equals $w$ and has one preimage, giving count at most $1+b\le 2b-1$ in both cases. Thus every single letter has count strictly below $2b$ when $B$ completes $b$ disjoint bigrams, so $B$ wins outright. Completion occurs in finite time because at most $q-1$ inputs can appear in the aligned rounds.
+\end{proof}
+
+Across arbitrary lengths and gaps, an adaptive $s$-symbol budget for $A$ replaces the ambient alphabet size $q$ by $s$ in Theorem~\ref{thm:main}. Write $\lo_{\mathrm{pal}=s}$ and $\hi_{\mathrm{pal}=s}$ for the asymptotic endpoints when $A$ may use at most $s\in\{1,\dots,q\}$ distinct symbols adaptively on $A$'s turns while $B$ retains access to all of $\Sigma$.
+
+\begin{theorem}\label{thm:palette-scaling}
+Put $k=\lfloor g/2\rfloor$. For every $q\ge 2$, $m\ge 1$, $g\ge 1$, and either starter:
+\begin{enumerate}
+\item For every adaptive budget $2\le s\le q$,
+\[
+ \frac{1}{4}s^k\ \le\ \lo_{\mathrm{pal}=s}\ \le\ \hi_{\mathrm{pal}=s}\ \le\ 4s^k,
+\]
+independently of $q$. Moreover, the large-$s$ constant-$1$ refinements of Theorem~\ref{thm:main} hold with $q$ replaced by $s$ across all three constant-$1$ regimes: fixed $m\ge 2$ with even $g\ge 2$ uniformly in $k\ge 1$, odd $m\ge 3$ with odd $g\ge 3$ uniformly in $m$ and $k$, and $m=1$ with odd $L\ge 3$ uniformly in $k\ge 1$.
+\item For $s=1$,
+\[
+ 1\ \le\ \lo_{\mathrm{pal}=1}\ \le\ \hi_{\mathrm{pal}=1}\ \le\ 1+\frac{g}{m},
+\]
+and at $m=1$, $L/2\le\lo_{\mathrm{pal}=1}\le\hi_{\mathrm{pal}=1}\le L$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(1) For the lower bounds, $A$ fixes an $s$-element subset $\Sigma_s\subseteq\Sigma$ and runs the strategies of Proposition~\ref{prop:lower} and Theorem~\ref{thm:even-allk} on $\Sigma_s$. Both Lemma~\ref{lem:charge} and Theorem~\ref{thm:even-allk} depend only on the per-$A$-move conditional probability bound over $\Sigma_s$ against arbitrary opposing letters in $\Sigma$ (any pattern prescribing a letter outside $\Sigma_s$ on an $A$-ply has probability~$0$), giving $\lo_{\mathrm{pal}=s}\ge\frac{1}{4}s^k$ and the large-$s$ constant-$1$ lower bounds in all three constant-$1$ regimes.
+
+For the upper bounds, on any finite prefix let $S_A\subseteq\Sigma$ ($|S_A|\le s$) be the realized set of symbols played by $A$ (not known to $B$ in advance), and put $G_k(s):=\sum_{j=0}^{k-1}s^j=(s^k-1)/(s-1)\le s^k$. Applying Lemma~\ref{lem:pack} to $A$'s move word $X\in S_A^n$ (alphabet size at most $s$) gives four cases:
+\begin{itemize}
+\item If $m\ge 2$ and either $g$ is even or $m$ is odd, copying $A$ (Proposition~\ref{prop:double}) yields $F_m\le(s^k+G_k(s)+1)F_L+k+2\le 3s^k F_L+k+2$.
+\item If $m=2r\ge 2$ and $g=2k+1$, constant-$0$ replies (Proposition~\ref{prop:bracket}) yield $F_m\le(2s^k+G_k(s))F_L+k+2\le 3s^k F_L+k+2$.
+\item If $m=1$ and $L=2k+1$, copying $A$ after discarding at most one opening $B$-letter places all remaining $B$-moves in $S_A$. Proposition~\ref{prop:map} with $f=\mathrm{id}$ on $S_A$ ($p=|S_A|\le s$, $h=1$) then gives $F_1\le(2s^k+2G_k(s))F_{2k+1}+2k+2\le 4s^k F_{2k+1}+2k+2$. For the constant-$1$ limit as $s\to\infty$, player $B$ instead assigns each newly arriving $A$-letter $x\in S_A$ its online arrival rank $\mathrm{idx}(x)\in\{0,\dots,s-1\}$ and replies $f(\mathrm{idx}(x))$, using the map $f:\{0,\dots,s-1\}\to C$ of Corollary~\ref{cor:odd} with $p=\lceil\sqrt s\rceil$. This induces a fixed map $S_A\to C$ independent of $k$, yielding $\hi_{\mathrm{pal}=s}/s^k\le 1+O(s^{-1/2})$ uniformly in $k\ge 1$.
+\item If $m=1$ and $L=2k+2$, copying $A$ (Proposition~\ref{prop:double}) gives $\hi_{\mathrm{pal}=s}\le 2(s^k+G_k(s))\le 4s^k$.
+\end{itemize}
+None of these strategies requires knowing $S_A$ in advance, so $\hi_{\mathrm{pal}=s}\le 4s^k$ holds for all $2\le s\le q$.
+
+(2) Every disjoint copy of $P\in\Sigma^{m+g}$ contains its length-$m$ prefix, so $F_m\ge F_{m+g}$ and $\lo_{\mathrm{pal}=1}\ge 1$. At $m=1$, playing a fixed letter $c$ on every $A$-turn yields at least $\lfloor n/2\rfloor$ copies of $c$ in $n$ plies while $F_L\le\lfloor n/L\rfloor$, giving $\lo_{\mathrm{pal}=1}\ge L/2$. Conversely, if $B$ copies every $A$-move, deleting at most one opening $B$-letter and one final unpaired $A$-letter leaves a monochromatic word $c^{2n}$ with $F_m=\lfloor 2n/m\rfloor$ and $F_L=\lfloor 2n/L\rfloor$, yielding $\hi_{\mathrm{pal}=1}\le L/m=1+g/m$.
+\end{proof}
+
+\section{The fourth quadrant, memoryless channels, and target-set synergy}\label{sec:fourth-quadrant}
+In the fourth quadrant ($m=2r\ge 2$, $g=2k+1\ge 3$, $L=2r+2k+1$), Propositions~\ref{prop:lower} and~\ref{prop:bracket} bracket the large-$q$ threshold between $1\cdot q^k$ and $2q^k+G_k$. We now separate the roles of memory and reactivity across three baseline classes of $B$-strategies. Constant-$0$ replies are optimal at constant~$2$ among all memoryless reply channels (so breaking $2q^k$ among reactive strategies strictly requires memory), whereas every deterministic oblivious sequence stays strictly above~$1$ in $\limsup$ ratio $\overline{\alpha}/q^k$ (and in $\liminf$ ratio $\alpha/q^k$ when factor and short-run densities converge, so lowering the constant to~$1$ at fixed $r,k$ requires reactivity; whether nonconstant oblivious sequences can beat $2q^k$ remains open). Conversely, reactive finite-state strategies break $2q^k$ for every $r,k\ge 1$ and collapse the constant to~$1$ as $k\to\infty$, while partitioning $\Sigma^{2r}$ reveals an $\Omega(q)$ union-synergy jump.
+
+Fix any strategy $\sigma_B$ for $B$, such as a deterministic oblivious sequence $\beta\in\Sigma^\omega$, a finite-state machine, or a \emph{memoryless $B$-channel} $P=(P_{x,y})_{x,y\in\Sigma}\in\Delta(\Sigma)^q$ (where after each $A$-move $x$, player $B$ responds independently from $P_{x,\cdot}$). Define $\alpha(\sigma_B;q,m,L)$ as the supremum over $A$-strategies $\sigma_A$ of all reals $\alpha$ satisfying $\liminf_{n\to\infty}F_m(S_n)/F_L(S_n)\ge\alpha$ almost surely from either starter (an opening move of $B$ changes counts by $O(1)$). Similarly, write $\overline{\alpha}(\sigma_B;q,m,L)$ for the analogous supremum with $\limsup_{n\to\infty}F_m(S_n)/F_L(S_n)\ge\alpha$ almost surely.
+
+Because $F_L(S_n)\ge\lfloor n/(Lq^L)\rfloor\to\infty$ on every infinite play, any deterministic strategy $\sigma_B$ satisfies $\liminf_{b\to\infty}W_b(\sigma_B)/b\ge\alpha(\sigma_B;q,m,L)$, where $W_b(\sigma_B)$ is the least quota $a$ at which $\sigma_B$ prevents an $A$-win at quota~$b$. Likewise, $\limsup_{b\to\infty}W_b(\beta)/b\ge\overline{\alpha}(\beta;q,m,L)$ whenever the $\limsup$ is achieved along a deterministic subsequence $n_j\to\infty$. In particular, no strategy $\sigma_B$ can lower the asymptotic upper threshold below $\alpha(\sigma_B;q,m,L)$.
+
+\begin{lemma}[Clean-pool block-repeat bounds]\label{lem:clean-pool}
+Fix $r\ge 1$ and $k\ge 1$, and put $m=2r$, $g=2k+1$, and $L=2r+2k+1$.
+\begin{enumerate}
+ \item For any memoryless $B$-channel $P\in\Delta(\Sigma)^q$, define the light-column set $L(P):=\{x\in\Sigma:\sum_{y\in\Sigma}P_{y,x}<q^{1/4}\}$ and $p_L(P):=\max_{x\in L(P),\,y\in\Sigma}P_{x,y}$. For every $q\ge 25$ and every even $M\ge 2$, setting $N_{\mathrm{cl}}:=\lceil q-2q^{3/4}-2\rceil\ge 1$,
+ \begin{equation}\label{eq:clean-pool}
+  \alpha(P;q,2r,2r+2k+1)\ \ge\ \frac{p_L(P)^{-k}}{\dfrac{1}{1+p_L(P)^{r+k}}+q^{-1/4}+\dfrac{2}{M}}\,N_{\mathrm{cl}}^k,
+ \end{equation}
+ whence $\alpha(P;q,2r,2r+2k+1)/q^k\ge(p_L(P)^{-k}+p_L(P)^r)(1-O_k(q^{-1/4}))$. In particular, constant-$0$ replies ($p_L=1$) attain the exact limit $\lim_{q\to\infty}\alpha(\mathrm{const}\text{-}0;q,2r,2r+2k+1)/q^k=2$.
+ \item For any i.i.d.\ $B$-channel $\mu\in\Delta(\Sigma)$ with $p_{\max}:=\max_x\mu_x$, the zero-anchor block-repeat policy on $Y_{\mathrm{clean}}^{\mathrm{iid}}:=\{y\in\Sigma\setminus\{0\}:\mu_y<q^{-1/2}\}$ enforces
+ \[
+  \frac{\alpha(\mathrm{iid}(\mu);q,2r,2r+2k+1)}{q^k}\ \ge\ \frac{(2-p_{\max})(1+p_{\max}^{r+k})}{p_{\max}^k}\bigl(1-O_k(q^{-1/4})\bigr).
+ \]
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(1) Since $\sum_{x,y\in\Sigma}P_{y,x}=q$, at most $q^{3/4}$ letters lie outside $L(P)$. Choose $(c_0,c_1)\in L(P)\times\Sigma$ with $P_{c_0,c_1}=p_L:=p_L(P)>0$. Because $c_0\in L(P)$, Markov's inequality yields $|\{y\in\Sigma:P_{y,c_0}\ge q^{-1/2}\}|<q^{3/4}$, so $Y_{\mathrm{clean}}:=\{y\in L(P)\setminus\{c_0,c_1\}:P_{y,c_0}<q^{-1/2}\}$ has size $|Y_{\mathrm{clean}}|\ge N_{\mathrm{cl}}\ge 1$ for $q\ge 25$. Every $x\in\{c_0\}\cup Y_{\mathrm{clean}}$ satisfies $\max_y P_{x,y}\le p_L$, and every $y\in Y_{\mathrm{clean}}$ satisfies $P_{y,c_0}<q^{-1/2}$.
+
+Fix an even $M\ge 2$. In each super-block $B_j$ of $M(r+k)$ rounds, $A$ draws an independent tuple $y^{(j)}\sim\mathrm{Unif}(Y_{\mathrm{clean}}^k)$ and repeats $(c_0^r,y^{(j)}_1,\dots,y^{(j)}_k)$ exactly $M$ times. The first $r$ rounds of each period occupy disjoint length-$2r$ intervals and independently produce $w^*=(c_0c_1)^r$ with probability $p_L^r$, giving $\mathbb E[\nu_{w^*}(B_j)]\ge M p_L^r$.
+
+Fix $Q=(q_0,\dots,q_{L-1})\in\Sigma^L$ ($L=P_{\mathrm{per}}+1$, $P_{\mathrm{per}}=2(r+k)$), and let $C_j(Q)$ be the maximum number of disjoint occurrences of $Q$ starting in $B_j$. Because $c_0\notin Y_{\mathrm{clean}}$, the periodic indicator $\mathbf 1_{\text{$A$-ply}=c_0}$ on $A$-plies has minimal period $r+k$, so at most one even phase $\phi_{\mathrm{even}}$ and at most one odd phase $\phi_{\mathrm{odd}}$ in $\{0,\dots,P_{\mathrm{per}}-1\}$ can match $Q$:
+\begin{itemize}
+\item At a valid even phase $\phi_{\mathrm{even}}$ (starting and ending on an $A$-ply), interior matches ($0\le t\le M-2$) require $q_0=q_{L-1}$ and pin $y^{(j)}=y^*\in Y_{\mathrm{clean}}^k$ (probability $|Y_{\mathrm{clean}}|^{-k}$). Given $y^{(j)}=y^*$, the indicators $I_0,\dots,I_{M-2}$ of matching the $r+k$ interior $B$-plies in period $t$ are i.i.d.\ $\mathrm{Bern}(\beta)$ with $\beta=\beta_{\phi_{\mathrm{even}}}(Q)\le p_L^{r+k}$. Since adjacent periods share their endpoint $A$-ply, the greedy disjoint indicators $G_t=I_t(1-G_{t-1})$ ($G_{-1}=0$) have expectations $g_t:=\mathbb E[G_t]=\frac{\beta}{1+\beta}(1+\beta(-\beta)^t)$. For even $M$, summing gives $\sum_{t=0}^{M-2}g_t=\frac{M\beta}{1+\beta}-\frac{\beta(1-\beta^M)}{(1+\beta)^2}\le M\frac{\beta}{1+\beta}$. The boundary-crossing start $t=M-1$ reads $k$ independent draws from $y^{(j)},y^{(j+1)}$ and $r+k$ $B$-plies preceded by $L(P)$, contributing at most $p_L^{r+k}|Y_{\mathrm{clean}}|^{-k}$.
+\item At a valid odd phase $\phi_{\mathrm{odd}}$ (starting and ending on a $B$-ply), interior matches pin $y^{(j)}=y^*$. Given $y^{(j)}=y^*$, let $x\in\{c_0\}\cup Y_{\mathrm{clean}}\subseteq L(P)$ precede the boundary $B$-slot and let $\alpha_\phi\le p_L^{r+k-1}$ be the match probability of the $r+k-1$ interior $B$-plies. If $q_0=q_{L-1}$, put $q_{\mathrm{bnd}}:=P_{x,q_0}\le p_L$ and $\rho:=\alpha_\phi q_{\mathrm{bnd}}\le p_L^{r+k}$; tracking the unused-boundary indicator $U_t$ ($u_{t+1}=q_{\mathrm{bnd}}-\rho u_t$, $u_0=q_{\mathrm{bnd}}$) yields $\Prb(H_t=1)=\rho u_t=\frac{\rho q_{\mathrm{bnd}}}{1+\rho}(1+\rho(-\rho)^t)$. For even $M$,
+\[
+ \sum_{t=0}^{M-2}\Prb(H_t=1)
+ \ =\ \frac{\rho q_{\mathrm{bnd}}}{1+\rho}\left(M-\frac{1-\rho^M}{1+\rho}\right)
+ \ \le\ M\min\!\left(\frac{p_L^{r+k}}{1+p_L^{r+k}},\;\alpha_\phi P_{x,q_0}P_{x,q_{L-1}}\right).
+\]
+If $q_0\neq q_{L-1}$, periods do not overlap, and $P_{x,q_0}P_{x,q_{L-1}}\le\min(p_L^2,\frac{1}{4})\le p_L/(1+p_L^{r+k})$ gives the same bound. The boundary-crossing start $t=M-1$ contributes at most $p_L^{r+k+1}|Y_{\mathrm{clean}}|^{-k}\le p_L^{r+k}|Y_{\mathrm{clean}}|^{-k}$.
+\end{itemize}
+If both $\phi_{\mathrm{even}}$ and $\phi_{\mathrm{odd}}$ match $Q$, put $\delta:=(\phi_{\mathrm{odd}}-\phi_{\mathrm{even}})\bmod 2(r+k)$ (odd). Inside one period, let $A_{c_0}=\{0,2,\dots,2r-2\}$ and $B_y=\{2r+1,\dots,2r+2k-1\}$. If $p_L\le q^{-1/4}$, then the odd interior sum is at most $M p_L^{r+k+1}\le M q^{-1/4}p_L^{r+k}$. If $p_L>q^{-1/4}$ and $\delta\neq 2(r+k)-1$, then some $c_0$-slot of $\phi_{\mathrm{odd}}$ lands on a $B_y$-slot of $\phi_{\mathrm{even}}$, forcing $\beta_{\phi_{\mathrm{even}}}\le p_L^{r+k-1}q^{-1/2}<q^{-1/4}p_L^{r+k}$. If $p_L>q^{-1/4}$ and $\delta=2(r+k)-1$, then slot $0\in A_{c_0}$ of $\phi_{\mathrm{even}}$ lands on slot $2(r+k)-1\in B_y$ of $\phi_{\mathrm{odd}}$, forcing $\alpha_\phi P_{x,q_0}P_{x,q_{L-1}}\le p_L^{r+k}q^{-1/2}<q^{-1/4}p_L^{r+k}$. Summing interior and boundary terms gives
+\[
+ \mathbb E[C_1(Q)]\ \le\ \left(\frac{1}{1+p_L^{r+k}}+q^{-1/4}+\frac{2}{M}\right)M p_L^{r+k}|Y_{\mathrm{clean}}|^{-k},
+\]
+and the $1$-dependent strong law of large numbers proves~\eqref{eq:clean-pool}. Letting $M\to\infty$ gives $(p_L^{-k}+p_L^r)(1-O_k(q^{-1/4}))$, matching Proposition~\ref{prop:bracket}'s upper bound $2q^k+G_k$ at $p_L=1$.
+
+(2) Relabel $\Sigma$ so $\mu_0=p_{\max}$, set $Y_{\mathrm{clean}}^{\mathrm{iid}}:=\{y\in\Sigma\setminus\{0\}:\mu_y<q^{-1/2}\}$ (size at least $q-\lfloor q^{1/2}\rfloor-1$), and run the block-repeat policy with anchor $c_0=0$ and $y^{(j)}\sim\mathrm{Unif}((Y_{\mathrm{clean}}^{\mathrm{iid}})^k)$. In each period $t\ge 1$, the $(2r+1)$-ply block from $Y_{t-1,r+k}$ through $Y_{t,r}$ is disjoint from adjacent periods and contains $0^{2r}$ iff either its first $r$ or its last $r$ $B$-moves equal~$0$, with exact probability $2p_{\max}^r-p_{\max}^{r+1}=p_{\max}^r(2-p_{\max})$. For any $Q\in\Sigma^L$, same-parity phases are unique ($0\notin Y_{\mathrm{clean}}^{\mathrm{iid}}$), and on an opposite-parity collision either $p_{\max}\le q^{-1/4}$ or all $k$ clean $A$-positions of one phase land on $B$-plies of the other, multiplying both phases by $(q^{-1/2}/p_{\max})^k<q^{-1/4}$. Hence $\mathbb E[C_1(Q)]\le(\frac{1}{1+p_{\max}^{r+k}}+q^{-1/4}+\frac{2}{M})M p_{\max}^{r+k}|Y_{\mathrm{clean}}^{\mathrm{iid}}|^{-k}$; dividing and letting $M\to\infty$ yields part~(2).
+\end{proof}
+
+Combining Lemma~\ref{lem:clean-pool} with renewal wait-and-burst policies establishes three separate lower bounds across all $r,k\ge 1$: constant-$2$ optimality with a discontinuous $2\to 3$ jump for i.i.d.\ channels, constant-$2$ optimality for arbitrary memoryless channels, and a uniform $>1$ floor on $\overline{\alpha}/q^k$ (and on $\alpha/q^k$ under density convergence) against deterministic oblivious sequences.
+
+\begin{theorem}\label{thm:fourth-quadrant-full}
+Fix $r\ge 1$ and $k\ge 1$ ($m=2r$, $g=2k+1$, $L=2r+2k+1$).
+\begin{enumerate}
+\item \emph{(I.i.d.\ constant-$2$ optimality and $2\to 3$ jump.)} For every $p\in(0,1)$, set
+\begin{align*}
+ \Phi_{r,k}(p)\ &:=\ \min\!\Biggl(\frac{2+k(1-p)+k(1-p)^2}{(1+k(1-p))\,p^k}
+   +p^r\!\left(1+\frac{k(1-p)^2}{1+k(1-p)}\right),\\
+ &\qquad\qquad\quad\;\;
+   \frac{2-p}{(1-p)\,p^{k-1}}+\frac{1-p}{(1+k(1-p))\,p^k}\Biggr).
+\end{align*}
+Then $\Phi_{r,k}(p)\ge\min\bigl(2+k(1-p)+k(1-p)^2+p^r,\,2+\frac{p}{1-p}\bigr)>2$ for all $p\in(0,1)$. For every sequence $\mu^{(q)}\in\Delta(\Sigma)$ with $p_{\max}(\mu^{(q)})\le 1-q^{-1/8}$ (in particular every fixed $p\in(0,1)$ as $q\to\infty$),
+\[
+ \frac{\alpha(\mathrm{iid}(\mu^{(q)});q,2r,2r+2k+1)}{q^k}\ \ge\ \Phi_{r,k}\bigl(p_{\max}(\mu^{(q)})\bigr)\bigl(1-O_{r,k}(q^{-1/4})\bigr).
+\]
+In particular, $\lim_{p\to 1^-}\liminf_{q\to\infty,\,p_{\max}(\mu^{(q)})=p}\alpha(\mathrm{iid}(\mu^{(q)}))/q^k\ge\lim_{p\to 1^-}\Phi_{r,k}(p)=3$, whereas constant channels ($p=1$) attain exact limit~$2$. Uniformly over all sequences $\mu^{(q)}\in\Delta(\Sigma)$, $\liminf_{q\to\infty}\alpha(\mathrm{iid}(\mu^{(q)});q,2r,2r+2k+1)/q^k\ge 2$.
+\item \emph{(Arbitrary memoryless constant-$2$ optimality.)} Uniformly over all sequences $P^{(q)}\in\Delta(\Sigma)^q$ (with $p_L:=p_L(P^{(q)})$ and $N_{\mathrm{cl}}=q(1-O(q^{-1/4}))$ as in Lemma~\ref{lem:clean-pool}), whenever $N_{\mathrm{cl}}\ge 1$,
+\[
+ \frac{\alpha(P^{(q)})}{q^k}\ \ge\ \begin{cases}
+  \bigl(p_L+\tfrac{2(r+k+1)}{N_{\mathrm{cl}}}\bigr)^{-1}p_L^{-k}(N_{\mathrm{cl}}/q)^k, & p_L<\tfrac{1}{2},\\[6pt]
+  \bigl(p_L^{k+1}-\tfrac{1}{2}(2p_L-1)^{k+1}+O_{r,k}(q^{-1/2})\bigr)^{-1}(N_{\mathrm{cl}}/q)^k, & \tfrac{1}{2}\le p_L<1-q^{-1/2},\\[6pt]
+  \bigl(p_L^{-k}+p_L^r\bigr)\bigl(1-O_{r,k}(q^{-1/4})\bigr), & p_L\ge 1-q^{-1/2},
+ \end{cases}
+\]
+which is at least $4(1-O_{r,k}(q^{-1/4}))$ for $p_L<\frac{1}{2}$ and at least $2(1-O_{r,k}(q^{-1/4}))$ in both remaining regimes, yielding $\liminf_{q\to\infty}\alpha(P^{(q)};q,2r,2r+2k+1)/q^k\ge 2$ for every $r,k\ge 1$. Thus breaking $2q^k$ among reactive strategies in the fourth quadrant strictly requires memory (at least one state) for every $r,k\ge 1$.
+\item \emph{(Uniform oblivious lower bound $>1$.)} Uniformly over all deterministic oblivious sequences $\beta\in\Sigma^\omega$,
+\[
+ \liminf_{q\to\infty}\inf_{\beta\in\Sigma^\omega}\frac{\overline{\alpha}(\beta;q,2r,2r+2k+1)}{q^k}\ \ge\ 1+\min\!\left(\frac{1}{3},\;\frac{k+1}{3(r+k)-1}\right)\ >\ 1,
+\]
+which is at least $4/3$ for $r=1$. Moreover, for every oblivious sequence $\beta\in\Sigma^\omega$ whose overlapping factor densities up to length $L$ and maximal-run densities up to length $4(r+k)-1$ converge as $n\to\infty$ (in particular every periodic or uniquely ergodic sequence), the same lower bound holds for the $\liminf$ threshold $\alpha(\beta;q,2r,2r+2k+1)/q^k$. Consequently, any strategy for $B$ lowering the fourth-quadrant asymptotic constant to~$1$ at fixed $r,k$ must be reactive (while whether nonconstant oblivious sequences can beat $2q^k$ remains open).
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+\textbf{(1) I.i.d.\ reply channels.}
+Relabel so $\mu_0=p:=p_{\max}(\mu)$ and set $Y_{\mathrm{clean}}^{\mathrm{iid}}:=\{y\in\Sigma\setminus\{0\}:\mu_y<q^{-1/2}\}$ ($N_{\mathrm{cl}}:=|Y_{\mathrm{clean}}^{\mathrm{iid}}|\ge q-\lfloor q^{1/2}\rfloor-1$). If $p<q^{-1/4}$, Policy~1 (the zero-anchor block-repeat policy of Lemma~\ref{lem:clean-pool}(2)) alone gives at least $(2-p)(1+p^{r+k})p^{-k}(1-O_k(q^{-1/4}))$. For $q\ge 81$ (so $p<1/3$), the second branch of $\Phi_{r,k}(p)$ satisfies
+\[
+ \Phi_{r,k}(p)\ \le\ \left(\frac{p(2-p)}{1-p}+\frac{1-p}{1+k(1-p)}\right)p^{-k}
+ \ \le\ \left(\frac{1}{k+1}+O(q^{-1/4})\right)p^{-k}\ <\ (2-p)p^{-k},
+\]
+so Policy~1 strictly exceeds both $\Phi_{r,k}(p)(1-O_k(q^{-1/4}))$ and $q^{k/4}(1-o(1))>2$. If $p>1-q^{-1/8}$, then $(2-p)p^{-k}\ge 1$ and Bernoulli's inequality $p^{r+k}\ge 1-(r+k)(1-p)$ give $(2-p)(1+p^{r+k})p^{-k}\ge 1+p^{r+k}\ge 2-(r+k)q^{-1/8}$, so Policy~1 alone yields at least $(2-(r+k)q^{-1/8})(1-O_k(q^{-1/4}))\ge 2-(r+k)q^{-1/8}-O_k(q^{-1/4})$.
+
+In the closed main regime $q^{-1/4}\le p\le 1-q^{-1/8}$, alternate in large meta-blocks between Policy~1 (weight $w_1$) and Policy~2 (weight $w_2$ cycles), both targeting $0^{2r}$. In each cycle of Policy~2, $A$ plays fresh independent draws from $Y_{\mathrm{clean}}^{\mathrm{iid}}$ until $B$ first emits a nonzero symbol $y^*$ ($\tau\sim\mathrm{Geom}(1-p)$, $\Prb(y^*=y\mid\tau)=\mu_y/(1-p)$), then plays $0^r$ followed by $k+1$ fresh clean draws $z_1,\dots,z_{k+1}\sim\mathrm{Unif}(Y_{\mathrm{clean}}^{\mathrm{iid}})$. Because $y^*\neq 0$ and $z_1\neq 0$, each cycle yields $0^{2r}$ with exact disjoint rate $p^r$. Every even-phase $L$-window and every odd-phase $L$-window not covering all $r$ zeros of the burst spans at least $k+1$ fresh clean draws independent of $B$'s i.i.d.\ stream. Summing expected matches of $Q$'s $B$-subword across both parities over wait-phase starts ($\le 2(\frac{p^{r+k}}{1-p}+(r+k)p^{r+k-1})$) and burst/tail starts ($\le 2(r+k+1)p^{r+k}$) bounds all non-burst starts by $2(\frac{1}{1-p}+\frac{r+k}{p}+r+k+1)p^{r+k}N_{\mathrm{cl}}^{-(k+1)}$.
+
+The only $N_{\mathrm{cl}}^{-k}$-scale windows in Policy~2 are the $k+1$ odd-phase windows starting $t\in\{1,\dots,k+1\}$ $B$-plies before $0^r$ (uniquely pinned by the $r$-block of zeros), where the $B$-ply immediately preceding $0^r$ is $y^*\neq 0$. Thus all-$0$-$B$ words have zero burst rate. For $y:=q_{2(t-1)}\neq 0$, summing $\tau=s\in\{1,\dots,t-1\}$ ($\le\mu_y p^{r+k}N_{\mathrm{cl}}^{-k}$ each) and $\tau\ge t$ ($\le\frac{\mu_y}{1-p}p^{r+k}N_{\mathrm{cl}}^{-k}$) gives at most
+\[
+ \frac{\mu_y}{1-p}\bigl(1+(t-1)(1-p)\bigr)p^{r+k}N_{\mathrm{cl}}^{-k}
+ \ \le\ \frac{\mu_y}{1-p}\bigl(1+k(1-p)\bigr)p^{r+k}N_{\mathrm{cl}}^{-k}.
+\]
+Any opposite-parity collision between Policy~1 (even) and Policy~2 (odd) lands all $k$ clean $A$-symbols of Policy~1 onto $B$-plies of Policy~2, damping Policy~2 by at most $\max(q^{-1/2}/p,\allowbreak q^{-1/2}/(1-p))\le\max(q^{-1/4},q^{-3/8})=q^{-1/4}$ across the entire closed interval $[q^{-1/4},1-q^{-1/8}]$.
+
+Now choose the meta-block weights
+\[
+ w_1\ :=\ \min\!\left(\frac{1+p^{r+k}}{p^{r+k}},\;\frac{1}{(1-p)\,p^{r+k-1}}\right),\qquad
+ w_2\ :=\ \frac{1-w_1(1-p)p^{r+k}}{(1+k(1-p))\,p^{r+k}}\ >\ 0.
+\]
+These weights satisfy $w_1\frac{p^{r+k}}{1+p^{r+k}}\le 1$ (all-$0$-$B$), $w_1(1-p)p^{r+k-1}\le 1$ (non-$0$ even), and $w_1\mu_y p^{r+k}+w_2\frac{\mu_y}{1-p}(1+k(1-p))p^{r+k}=\frac{\mu_y}{1-p}\le 1$ (non-$0$ odd). Because $w_2\le p^{-(r+k)}$, multiplying the non-burst error by $w_2$ cancels $p^{r+k}$ and leaves at most $2(\frac{1}{1-p}+\frac{r+k}{p}+r+k+1)N_{\mathrm{cl}}^{-1}N_{\mathrm{cl}}^{-k}=O_{r,k}(q^{-3/4})N_{\mathrm{cl}}^{-k}$ throughout $[q^{-1/4},1-q^{-1/8}]$. Evaluating $w_1 p^r(2-p)+w_2 p^r$ yields $\Phi_{r,k}(p)$. Putting $x:=1-p\in(0,1)$, Bernoulli's inequality $(1+kx)(1-x)^k\le(1+kx)/(1+x)^k\le 1$ shows that the first branch of $\Phi_{r,k}(p)$ is at least $2+kx+kx^2+p^r>2$ (tending to~$3$ as $p\to 1^-$), and the second branch exceeds $(2-p)/(1-p)=2+p/(1-p)>2$. Applying the strong law of large numbers and combining all three regimes completes part~(1).
+
+\medskip\noindent\textbf{(2) General memoryless channels.}
+Adopt $c_0,c_1,Y_{\mathrm{clean}},N_{\mathrm{cl}}$ from Lemma~\ref{lem:clean-pool}(1), targeting $w^*=(c_0c_1)^r$.
+\begin{itemize}
+\item If $p_L<\frac{1}{2}$, playing independent fresh-$(k+1)$ clean blocks $(c_0^r,z_1,\dots,z_{k+1})$ ($z_i\sim\mathrm{Unif}(Y_{\mathrm{clean}})$) yields $w^*$-rate $p_L^r$ against a unique $c_0^r$-covering odd $L$-rate $\le p_L^{r+k+1}N_{\mathrm{cl}}^{-k}$ plus $\le 2(r+k+1)p_L^{r+k}N_{\mathrm{cl}}^{-(k+1)}$ across remaining phases, giving $\alpha(P^{(q)})/q^k\ge 2^{k+1}(1-O_{r,k}(q^{-1/4}))\ge 4(1-O_{r,k}(q^{-1/4}))$.
+\item If $p_L\ge 1-q^{-1/2}$, the clean-pool block-repeat policy of Lemma~\ref{lem:clean-pool}(1) yields $\alpha(P^{(q)})/q^k\ge(p_L^{-k}+p_L^r)(1-O_{r,k}(q^{-1/4}))\ge(1+(1-q^{-1/2})^r)(1-O_{r,k}(q^{-1/4}))=2-O_{r,k}(q^{-1/4})$.
+\item In the main regime $\frac{1}{2}\le p_L<1-q^{-1/2}$, set $\eta:=1-p_L\in(q^{-1/2},\frac{1}{2}]$ and run the \emph{uniform-stop split wait-and-burst policy}. In each independent cycle, during the wait phase ($s=1,2,\dots$), $A$ draws $z_s\stackrel{\mathrm{i.i.d.}}{\sim}\mathrm{Unif}(Y_{\mathrm{clean}})$, observes $y_s\sim P_{z_s,\cdot}$, and stops after step $s$ with probability
+\[
+ \theta(z_s,y_s)\ :=\ \frac{2\eta\min(P_{z_s,y_s},\eta)}{P_{z_s,y_s}\,S(z_s)}
+\]
+(or $0$ if $P_{z_s,y_s}=0$), where $S(z):=\sum_{y\in\Sigma}\min(P_{z,y},\eta)$. Immediately upon stopping at $\tau=s$, player $A$ executes the burst $(c_0^r,z'_1,\dots,z'_k)$ with $z'_j\stackrel{\mathrm{i.i.d.}}{\sim}\mathrm{Unif}(Y_{\mathrm{clean}})$.
+
+For every $z\in L(P)$, $\max_y P_{z,y}\le 1-\eta$ and $\eta\le\frac{1}{2}$ force $S(z)\ge 2\eta$ (immediate if two entries exceed $\eta$, and $S(z)=1\ge 2\eta$ or $S(z)=\eta+(1-P_{z,y^*})\ge 2\eta$ otherwise), so $\theta(z,y)\in[0,1]$. Consequently, for every $z\in Y_{\mathrm{clean}}$:
+(i)~$\Prb(\text{stop at }s\mid z_s=z)=\frac{2\eta}{S(z)}\sum_y\min(P_{z,y},\eta)=2\eta$ identically, so $\tau\sim\mathrm{Geom}(2\eta)$ is independent of all clean draws $(z_s,z'_j)$ with $\mathbb E[\tau]=\frac{1}{2\eta}<\frac{1}{2}q^{1/2}$;
+(ii)~$\Prb(\text{stop},\,y_s=y\mid z_s=z)\le\min(P_{z,y},\eta)\le\eta$; and
+(iii)~$\Prb(\text{continue},\,y_s=y\mid z_s=z)=P_{z,y}-\frac{2\eta\min(P_{z,y},\eta)}{S(z)}\le 2p_L-1=1-2\eta$ (immediate if $P_{z,y}\le\eta$ since $S(z)\le 1$, and for $x=P_{z,y}\in(\eta,1-\eta]$ putting $u=1-\eta-x\ge 0$ gives $S(z)\le u+2\eta$ and $(1-2\eta)-(x-\frac{2\eta^2}{S(z)})\ge\frac{u(u+\eta)}{u+2\eta}\ge 0$).
+
+Each cycle spans $2(\tau+r+k)\ge L+1$ plies ($1$-dependent across cycles) and produces $w^*=(c_0c_1)^r$ with exact disjoint rate $p_L^r$. Every even-start $L$-window and every odd-start $L$-window not covering all $r$ copies of $c_0$ spans at least $k+1$ independent clean $A$-draws, contributing at most $(1/\eta+4(r+k))p_L^{r+k}N_{\mathrm{cl}}^{-(k+1)}=O_{r,k}(q^{-1/2})N_{\mathrm{cl}}^{-k}$. The remaining $k+1$ burst-covering odd $L$-windows $I_t$ ($1\le t\le k+1$, starting $t$ $B$-plies before $c_0^r$) have mutually exclusive $Q$-matches since $c_0\notin Y_{\mathrm{clean}}$. Summing $\tau=s\in\{1,\dots,t-1\}$ ($\le(1-p_L)(2p_L-1)^{s-1}p_L^{r+k+1-s}N_{\mathrm{cl}}^{-k}$) and $\tau\ge t$ (where $\sum_{s\ge t}(1-2\eta)^{s-t}\eta=\frac{1}{2}$ gives $\le\frac{1}{2}(2p_L-1)^{t-1}p_L^{r+k+1-t}N_{\mathrm{cl}}^{-k}$) yields rate at most $S_t(p_L)\,p_L^{r+k+1-t}N_{\mathrm{cl}}^{-k}$, where $S_t(p):=\frac{1}{2}(2p-1)^{t-1}+(1-p)\sum_{s=1}^{t-1}(2p-1)^{s-1}p^{t-s}=p^t-\frac{1}{2}(2p-1)^t$ by telescoping $1-p=p-(2p-1)$. Since $2p_L-1\le p_L$ on $[\frac{1}{2},1]$ and $p\mapsto p^{k+1}-\frac{1}{2}(2p-1)^{k+1}$ is nondecreasing with value $\frac{1}{2}$ at $p=1$,
+\[
+ S_t(p_L)\,p_L^{r+k+1-t}
+ \ =\ p_L^r\Bigl(p_L^{k+1}-\tfrac{1}{2}(2p_L-1)^t p_L^{k+1-t}\Bigr)
+ \ \le\ p_L^r\Bigl(p_L^{k+1}-\tfrac{1}{2}(2p_L-1)^{k+1}\Bigr)
+ \ \le\ \frac{1}{2}p_L^r.
+\]
+Dividing $p_L^r$ by $(\frac{1}{2}p_L^r+O_{r,k}(q^{-1/2}))N_{\mathrm{cl}}^{-k}$ and applying the $1$-dependent strong law of large numbers completes part~(2).
+\end{itemize}
+
+\medskip\noindent\textbf{(3) Deterministic oblivious sequences.}
+Fix any deterministic oblivious sequence $\beta\in\Sigma^\omega$. By compactness, pass to a deterministic subsequence $n_j\to\infty$ along which the overlapping factor densities $f_{\mathrm{ov}}(u):=\lim_{j\to\infty}\allowbreak N_{\mathrm{ov}}(u;\beta[1..n_j])/n_j$ converge for all $|u|\le L$, together with the maximal-run densities $d_\ell$ of $c^\ell$ in $\beta[1..n_j]$ for all $c\in\Sigma$ and $r+k+1\le\ell<4(r+k)$. (When $\beta$ is density-convergent, no subsequence extraction is needed and the resulting almost-sure bound holds for the full limit $\liminf_{n\to\infty}$.)
+
+Set $M_A:=\max_{|u|=r+k}f_{\mathrm{ov}}(u)$ and $M_B:=\max_{|u|=r+k+1}f_{\mathrm{ov}}(u)=f_{\mathrm{ov}}(u_B^*)>0$. For any two distinct length-$r$ words $v_1=x_1\cdots x_r$ and $v_2=y_1\cdots y_r$ in $\Sigma^r$, define their interleaved length-$2r$ word
+\[
+ w(v_1,v_2)\ :=\ x_1y_1x_2y_2\cdots x_ry_r\ \in\ \Sigma^{2r}.
+\]
+Because $v_1\neq v_2$, the word $w(v_1,v_2)$ is nonconstant, so self-overlap at shift $d=1$ is impossible. Under plain i.i.d.\ uniform $A$-play, splitting $L$-words by starting parity bounds the per-round rate along $n_j$ by $\nu_P(S_{2n_j})/n_j\le M_B q^{-(r+k)}+M_A q^{-(r+k+1)}+o(1)$ almost surely for every $P\in\Sigma^L$. Meanwhile, $w(v_1,v_2)$ occurs on $B$-starts matching $v_1$ in $\beta$ and on $A$-starts matching $v_2$ in $\beta$. Discarding copies followed by an overlap at shifts $2\le d\le 2r-1$ (conditional probability $\le(2r-2)/q$) yields almost-sure disjoint rate at least $(f_{\mathrm{ov}}(v_1)+f_{\mathrm{ov}}(v_2))q^{-r}(1-(2r-2)/q)-o(1)$.
+
+We now split into four cases:
+\begin{itemize}
+\item If $M_A>q^{1/2}M_B$, pick a length-$r$ factor $v_1$ of a maximizer of $M_A$ and any $v_2\neq v_1$; plain uniform play targeting $w(v_1,v_2)$ gives ratio $\Omega(q^{k+1/2})$ along $n_j$.
+\item If $M_A\le q^{1/2}M_B$ and $u_B^*$ is nonconstant, then $u_B^*$ contains two distinct length-$r$ factors $v_1\neq v_2$, each of density at least $M_B$; plain uniform play targeting $w(v_1,v_2)$ gives ratio at least $2q^k(1-O_r(q^{-1/2}))$ along $n_j$.
+\item Otherwise $M_A\le q^{1/2}M_B$ and $u_B^*=c^{r+k+1}$ is constant. Let $W_{\mathrm{long}}:=M_B-\sum_{\ell=r+k+1}^{4(r+k)-1}(\ell-r-k)d_\ell$ be the limiting contribution to $M_B$ from maximal runs $c^\ell$ of length $\ell\ge 4(r+k)$. If $W_{\mathrm{long}}<q^{-1/2}M_B$, then every shorter run with $r+k+1\le\ell<4(r+k)$ satisfies $\ell-r+1\ge(1+\frac{k+1}{3(r+k)-1})(\ell-r-k)$, so $f_{\mathrm{ov}}(c^r)\ge\bigl(1+\frac{k+1}{3(r+k)-1}(1-q^{-1/2})\bigr)M_B$. Plain uniform play targeting $w(c^r,v_2)$ (for any $v_2\neq c^r$) then achieves ratio at least $\bigl(1+\frac{k+1}{3(r+k)-1}(1-q^{-1/2})\bigr)(1-O_r(q^{-1/2}))q^k$ along $n_j$.
+\item Finally, if $W_{\mathrm{long}}\ge q^{-1/2}M_B$, fix $c_0\neq c$. Partition the prefix of each finite long run $c^\ell$ ($\ell\ge 4(r+k)$) of length $2\lfloor\ell/(2(r+k))\rfloor(r+k)$ into consecutive sub-blocks $B_i$ of $M_i(r+k)$ rounds with $M_i\in\{4,6\}$ (every even integer $\ge 4$ is a sum of $4$s and $6$s); an infinite trailing run $c^\infty$ is tiled indefinitely by $4(r+k)$-round sub-blocks ($M_i=4$). On each sub-block $B_i$, player $A$ draws a fresh independent tuple $y^{(i)}\sim\mathrm{Unif}((\Sigma\setminus\{c_0,c\})^k)$ and repeats $(c_0^r,y^{(i)}_1,\dots,y^{(i)}_k)$ exactly $M_i$ times (periods $p=0,\dots,M_i-1$). On all exterior rounds outside sub-blocks, $A$ plays fresh independent draws from $\mathrm{Unif}(\Sigma\setminus\{c_0,c\})$. Each sub-block $B_i$ deterministically creates $M_i$ disjoint copies of the signal word ($(c_0c)^r$ on an $A$-start and $(cc_0)^r$ on a $B$-start), giving total per-round signal $S_{\mathrm{sig}}\ge\frac{4}{5(r+k)}W_{\mathrm{long}}\ge\frac{4}{5(r+k)}q^{-1/2}M_B$.
+
+To bound every $Q\in\Sigma^L$ ($L=2(r+k)+1=P_{\mathrm{per}}+1$), we partition all occurrences of $Q$ exhaustively. Purely exterior occurrences (disjoint from every sub-block) contribute expected per-round rate at most $M_B(q-2)^{-(r+k)}+M_A(q-2)^{-(r+k+1)}=O_{r,k}(q^{-1/2})S_{\mathrm{sig}}(q-2)^{-k}$. Among occurrences intersecting at least one sub-block, any occurrence that reads at least $k+1$ independent draws from $\Sigma\setminus\{c_0,c\}$ has probability at most $(q-2)^{-(k+1)}$. This covers all occurrences with fewer than $r$ copies of $c_0$ in their $A$-projection $A(Q)$ and all mismatched boundary crossings; since there are $O_{r,k}(1)$ such offsets per sub-block, they contribute at most $O_{r,k}(S_{\mathrm{sig}}(q-2)^{-(k+1)})$.
+
+Every remaining realizable occurrence intersecting a sub-block has at least $r$ copies of $c_0$ in $A(Q)$. Because every $A$-move lies in $\Sigma\setminus\{c\}$, every $B$-move inside a sub-block equals~$c$, and maximal $c_0$-runs in $A$'s stream have length~$r$ separated by gaps of length~$k$ inside a $c$-run (and separated by a non-$c$ $B$-move across distinct $c$-runs), such a word $Q$ falls into one of three exhaustive classes:
+\begin{itemize}
+\item[(i)] \emph{$Q$ has a non-$c$ letter in its $B$-positions.} Then $Q$ has zero occurrences inside any $c$-run and can appear only across a run boundary ($\text{ext}\mid B_1$ or $B_s\mid\text{ext}$). Covering at least $r$ copies of $c_0$ forces $Q$ to contain the adjacent $c_0^r$-block, uniquely pinning parity and offset at that boundary with probability at most $(q-2)^{-k}$. Each sub-block $B_i$ therefore receives at most $2(q-2)^{-k}\le\frac{M_i}{2}(q-2)^{-k}$ expected copies (since $M_i\ge 4$).
+\item[(ii)] \emph{$Q$ has all-$c$ $B$-positions, non-$c$ $A$-positions, and an unsplit block $c_0^r$ in $A(Q)=u_1 c_0^r u_2$ ($u_1,u_2\in(\Sigma\setminus\{c_0,c\})^*$).} This uniquely pins parity and phase inside any $c$-run; attribute each occurrence to the unique sub-block $B_i$ containing its $c_0^r$-block (candidate periods $p=0,\dots,M_i-1$). Period $p=0$ reads $k$ independent draws on an odd start (probability $(q-2)^{-k}$) or $k+1$ independent draws on an even start with $|u_1|,|u_2|\ge 1$ (probability $(q-2)^{-(k+1)}$), contributing at most $(q-2)^{-k}$. Periods $p=1,\dots,M_i-1$ all depend solely on $y^{(i)}$ (probability $(q-2)^{-k}$); because consecutive periods share their endpoint ply ($L=P_{\mathrm{per}}+1$), any disjoint packing among these $M_i-1$ starts has size at most $\lceil(M_i-1)/2\rceil=\frac{M_i}{2}$. Thus $B_i$ receives at most $(\frac{M_i}{2}+1)(q-2)^{-k}$ expected disjoint copies.
+\item[(iii)] \emph{$Q$ has all-$c$ $B$-positions, non-$c$ $A$-positions, and a split $c_0$-block $A(Q)=c_0^a u c_0^b$ ($a,b\ge 1$, $u\in(\Sigma\setminus\{c_0,c\})^k$, with $a+b=r$ on an odd start or $a+b=r+1$ on an even start).} Because $A(Q)$ begins and ends with $c_0$, $Q$ can neither begin nor end in the exterior. Attribute each occurrence to the sub-block $B_i$ containing its starting ply (candidate periods $p=0,\dots,M_i-1$). Every $p\in\{0,\dots,M_i-1\}$ depends solely on $y^{(i)}$ (probability $(q-2)^{-k}$); this includes $p=M_i-1$ crossing into an adjacent sub-block $B_{i+1}$, since $b\le r$ lands wholly inside $B_{i+1}$'s leading $c_0^r$-block without reading $y^{(i+1)}$ (and has probability~$0$ if $B_i$ ends a $c$-run). Because consecutive starts share their endpoint ply, any disjoint packing among all $M_i$ starts has size at most $\frac{M_i}{2}$, giving at most $\frac{M_i}{2}(q-2)^{-k}$ expected disjoint copies per sub-block.
+\end{itemize}
+Combining all classes, each sub-block $B_i$ contributes at most $(\frac{M_i}{2}+1)(q-2)^{-k}+O_{r,k}((q-2)^{-(k+1)})$ expected disjoint copies of~$Q$. Since sub-block lengths are bounded by $6(r+k)$ and each sub-block's attributed count depends only on adjacent sub-blocks and nearby exterior draws, the $2$-dependent strong law of large numbers across sub-blocks (together with the $(r+k)$-dependent strong law across exterior rounds) yields ratio at least $\min_{M_i\in\{4,6\}}\frac{2M_i}{M_i+2}(q-2)^k(1-O_{r,k}(q^{-1/2}))=\frac{4}{3}q^k(1-O_{r,k}(q^{-1/2}))$ along $n_j$ almost surely.
+\end{itemize}
+Because all $O_{r,k}(q^{-1/2})$ terms depend only on $r,k$, taking the infimum over $\beta\in\Sigma^\omega$ and letting $q\to\infty$ proves part~(3).
+\end{proof}
+
+\subsection{Reactive collapse across the fourth quadrant}
+
+We first record the $1$-step left/right charging bound for deterministic state-revealing Mealy machines ($Y_t=\tau(S_t,X_t)$, $S_{t+1}=Y_t$).
+
+\begin{lemma}[$1$-step state-revealing charging]\label{lem:one-step-charging}
+Let $K\ge 2$ and $\mathcal S=\{0,\dots,K-1\}\subseteq\Sigma$, and let $B$ play a deterministic state-revealing Mealy reply $\tau:\mathcal S\times\Sigma\to\mathcal S$ with $\tau(e,x)=e$ for all $e,x\in\mathcal S$ and column fractions $p_{e,u}:=|\{x\in\Sigma\setminus\mathcal S:\tau(e,x)=u\}|/q$ ($c_u:=\sum_{e\in\mathcal S}p_{e,u}$). Put $W_{u,e}:=\min(1,c_u)+p_{e,u}$. For any $r\ge 1$, $L=2r+3$, prefix $S$ from either starter, and maximum disjoint packing of a short word $w\in\Sigma^{2r}$, extend each interior copy starting on $A$ one ply left and each starting on $B$ one ply right to a length-$(L-2)$ word $h$ from $B$-letter $u$ to $B$-letter $e$. Grouping copies by starting parity and $(u,e)$ (fixing $h$ in each group), every group has size at most
+\[
+ \bigl(qW_{u,e}+O_K(1)\bigr)F_L(S),
+\]
+with error constants depending only on $K$ (independent of $q$ and $r$). Moreover, if $w=u^{2r}$ is constant, both parities share $h=u^{2r+1}$ and merge into a single group of size at most $(qW_{u,u}+O_K(1))F_L(S)$.
+\end{lemma}
+\begin{proof}
+Discard at most $O(1)$ copies within three plies of either boundary (and any opening $B$-letter). Fix one group with fixed $h$ from $u$ to $e$. Count its copies either via right extensions $hy\tau(e,y)$ ($q$ choices of $y$) or via left extensions $vyh$ with $\tau(v,y)=u$ ($qc_u+O_K(1)$ choices of $(v,y)$). All mapped starts have $B$-parity and are spaced at least $2r$ apart (also after merging both parities for $w=u^{2r}$, where mapped starts are at least $2r-1$ apart with equal parity, hence at least $2r$ apart). Overlapping copies of the same length-$L$ word therefore differ by $L-3$ or $L-1$. Shift $L-3$ forces positions $2$ and $L-1$ to match, allowing at most $O_K(1)$ exceptional long words (each contributing at most $3F_L(S)$ since $L=2r+3$). Every remaining long word contributes at most $F_L(S)$, or at most $2F_L(S)$ when its endpoints agree ($qp_{e,u}+O_K(1)$ choices on either side). Taking the smaller of the left and right counts gives $(qW_{u,e}+O_K(1))F_L(S)$.
+\end{proof}
+
+Four-state hub-and-satellite couplings immediately break constant~$2$ at $k=1$ down to $11/6$ uniformly in $r\ge 1$ and $7/4$ at $r=1$, while a universal quadratic inequality shows that $1$-step state-revealing charging cannot drop below $11/7$ for any state count~$K$ and rises above both $7/4$ and $11/6$ once $K\ge 9$.
+
+\begin{theorem}[Four-state $k=1$ bounds and universal $1$-step charging floor]\label{thm:four-state-k1-floor}\leavevmode
+\begin{enumerate}
+\item \emph{(All $r\ge 1$: $4$-state $12$-block bound $11/6$.)} For every $q\ge 4$ and $r\ge 1$, a deterministic $4$-state, $12$-block state-revealing Mealy reply for $B$ enforces
+\[
+ F_{2r}(S)\ \le\ \left(\frac{11}{6}\,q+O(1)\right)F_{2r+3}(S)+O(1)
+\]
+at every prefix $S$ from either starter, with absolute error constants independent of $q$ and $r$. Consequently, $\limsup_{q\to\infty}\sup_{r\ge 1}\hi(q,2r,2r+3)/q\le 11/6$.
+\item \emph{($r=1$: $4$-state $4$-block bound $7/4$.)} For every $q\ge 4$, a deterministic $4$-state, $4$-block state-revealing Mealy reply for $B$ enforces
+\[
+ F_2(S)\ \le\ \left(\frac{7}{4}\,q+O(1)\right)F_5(S)+O(1)
+\]
+at every prefix $S$ from either starter with absolute error constants, so $\limsup_{q\to\infty}\hi(q,2,5)/q\le 7/4$.
+\item \emph{(Universal $1$-step $W_{u,e}$ charging floor.)} Fix $r\ge 1$, $K\ge 2$, and $\mathcal S=\{0,\dots,K-1\}$. Let $\{x_f\}_{f:\mathcal S\to\mathcal S}$ be any probability distribution over column maps inducing $p_{e,u}:=\sum_{f:f(e)=u}x_f$, $c_u:=\sum_{e\in\mathcal S}p_{e,u}$, and $W_{u,e}:=\min(1,c_u)+p_{e,u}$, and let $\tau_{\mathrm{ov}}:\mathcal S\times\mathcal S\to\mathcal S$ be any override rule on $\mathcal S$. Suppose $t$ upper-bounds all three $1$-step charging classes: single-group weights $W_{u,e}\le t$ ($u,e\in\mathcal S$); column-preimage sums $\sum_{v\in f^{-1}(u)}W_{v,e}\le t$ for every active column ($x_f>0$), $u\in\mathrm{Im}(f)$, and $e\in\mathcal S$ (or merely $e=u$ at $r=1$); and non-merging two-parity override sums $W_{u_B,e_B}+W_{u_A,e_A}\le t$ over all $w\in\mathcal S^{2r}$ occurring in both start parities with distinct length-$(2r+1)$ extensions $h_A\neq h_B$. Then:
+\begin{itemize}
+\item $t\ge\frac{11}{7}$ for every $K\ge 2$, and $t\ge\frac{13}{8}$ whenever $p_{0,0}=0$ at the unique state with $c_0\ge 1$;
+\item for every $K\ge 6$,
+\[
+ t\ \ge\ \frac{3+\sqrt{1-\frac{4}{K-1}}}{2},
+\]
+which strictly exceeds $7/4$ for all $K\ge 7$, strictly exceeds $11/6$ for all $K\ge 9$, and tends monotonically to~$2$ as $K\to\infty$.
+\end{itemize}
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(1) Take $\mathcal S=\{0,1,2,3\}\subseteq\Sigma$ with $\tau(e,x)=e$ on $\mathcal S$, partition the $q-4$ non-override symbols $\Sigma\setminus\mathcal S$ evenly into $12$ blocks (sizes differing by at most~$1$), and assign six column maps $f=(f(0),f(1),f(2),f(3))$ with multiplicities summing to~$12$:
+\[
+\begin{array}{c|rrrrrr}
+ f&2010&2030&2301&3001&3002&3210\\
+ \text{multiplicity}&2&3&1&2&3&1
+\end{array}
+\]
+With uniform block weights summing to~$1$, the limiting matrices $P^\infty=(p_{e,u}^\infty)$, $c_u^\infty=\sum_e p_{e,u}^\infty$, and $W_{u,e}^\infty=\min(1,c_u^\infty)+p_{e,u}^\infty$ are
+\[
+ 12P^\infty=\begin{pmatrix}
+  0&0&6&6\\
+  10&0&1&1\\
+  6&3&0&3\\
+  6&3&3&0
+ \end{pmatrix},
+ \quad c^\infty=\left(\frac{11}{6},\frac{1}{2},\frac{5}{6},\frac{5}{6}\right),
+ \quad 12W^\infty=\begin{pmatrix}
+  12&22&18&18\\
+  6&6&9&9\\
+  16&11&10&13\\
+  16&11&13&10
+ \end{pmatrix}.
+\]
+Because $|\Sigma\setminus\mathcal S|=q-4$, each finite-$q$ non-override row sum equals $(q-4)/q=1-4/q$, and even block partitioning gives $|p_{e,u}-p_{e,u}^\infty|=O(1/q)$ for all $e,u\in\mathcal S$. By $1$-Lipschitzness of $x\mapsto\min(1,x)$, this shifts $qW_{u,e}=qW_{u,e}^\infty+O(1)$, which is absorbed into the $+O(1)$ coefficient of $F_L(S)$ in Lemma~\ref{lem:one-step-charging} (here $K=4$ is fixed, so all error constants are absolute). Applying Lemma~\ref{lem:one-step-charging}, every single group has $W_{u,e}^\infty\le 22/12=11/6$. If $w_0\notin\mathcal S$ ($A$-start only), $w_0$ selects a column $f$ and $w_1=u\in\mathcal S$: every $u\in\{1,2,3\}$ has $|f^{-1}(u)|\le 1$, while $f^{-1}(0)$ is a singleton or $\{1,2\}$ or $\{1,3\}$, with $12(W_{1,e}^\infty+W_{2,e}^\infty)=(22,17,19,22)\le 22$ and $12(W_{1,e}^\infty+W_{3,e}^\infty)=(22,17,22,19)\le 22$ for all $e\in\mathcal S$. If $w_0\in\mathcal S$ occurs in one parity, there is one group ($\le 11/6$). If $w_0,w_1\in\mathcal S$ occurs in both parities, $\tau(e,s)=e$ forces $w=(s,t)^r$: equal letters merge ($W_{s,s}^\infty\le 1$), and $s\neq t$ gives $W_{s,s}^\infty+W_{t,t}^\infty\le\frac{12+10}{12}=\frac{11}{6}$.
+
+(2) Keep $\mathcal S=\{0,1,2,3\}$ and $\tau(e,s)=e$, partitioning the $q-4$ symbols of $\Sigma\setminus\mathcal S$ evenly into $4$ blocks (sizes differing by at most~$1$) assigned $2001,3001,3002,3210$ (multiplicity~$1$ each). The limiting matrices are
+\[
+ 4P^\infty=\begin{pmatrix}
+  0&0&1&3\\
+  3&0&1&0\\
+  3&1&0&0\\
+  1&2&1&0
+ \end{pmatrix},
+ \quad c^\infty=\left(\frac{7}{4},\frac{3}{4},\frac{3}{4},\frac{3}{4}\right),
+ \quad 4W^\infty=\begin{pmatrix}
+  4&7&7&5\\
+  3&3&4&5\\
+  4&4&3&4\\
+  6&3&3&3
+ \end{pmatrix},
+\]
+and as in~(1), $|p_{e,u}-p_{e,u}^\infty|=O(1/q)$ shifts $qW_{u,e}=qW_{u,e}^\infty+O(1)$ with absolute constants. At $r=1$, $\max_{u,e}4W_{u,e}^\infty=7$. If $w_0\notin\mathcal S$ ($A$-start only), $w_1=u=e\in\mathcal S$: for $u\neq 0$, $|f^{-1}(u)|\le 1$; for $u=0$, $f^{-1}(0)\in\{\{1,2\},\{3\}\}$ with $4(W_{1,0}^\infty+W_{2,0}^\infty)=3+4=7$ and $4W_{3,0}^\infty=6\le 7$. If $w_0\in\mathcal S$, single-parity words have weight $\le 7/4$, equal letters merge ($4W_{s,s}^\infty\le 4$), and distinct $(s,t)$ give $4(W_{s,s}^\infty+W_{t,t}^\infty)\le 4+3=7$.
+
+(3) Assume $t<2$ and put $K_0:=K-1\ge 1$. Since $\sum_{u\in\mathcal S}c_u=K$, some $u_0\in\mathcal S$ has $c_{u_0}\ge 1$ and some $e_0$ has $p_{e_0,u_0}\ge 1/K>0$, forcing $\delta:=t-1\in(0,1)$. For any distinct $u,v\in\mathcal S$, defining $w\in\mathcal S^{2r}$ inductively by $w_0:=u$, $w_1:=\tau_{\mathrm{ov}}(v,w_0)$, and $w_j:=\tau_{\mathrm{ov}}(w_{j-2},w_{j-1})$ ($2\le j\le 2r-1$) produces both a $B$-start from $u$ ($h_B[0]=u$) and an $A$-start from $v$ ($h_A[0]=v\neq u$), so $\min(1,c_u)+\min(1,c_v)\le W_{u,e_B}+W_{v,e_A}\le t<2$. Hence at most one state satisfies $c_u\ge 1$. Relabel so $c_0\ge 1$ and $x_v:=c_v\in[0,\delta]$ for $1\le v\le K_0$, while $W_{0,e}\le t$ gives $y_e:=p_{e,0}\in[0,\delta]$ ($0\le e\le K_0$) with $y_0+\sum_{v=1}^{K_0}(x_v+y_v)=\sum_u c_u=K_0+1$. Averaging the column-preimage bound $\mathbf 1_{f(0)=0}+\sum_{v=1}^{K_0} x_v\mathbf 1_{f(v)=0}\le\sum_{v\in f^{-1}(0)}W_{v,0}\le 1+\delta$ over $f\sim\{x_f\}$ gives $y_0+\sum_{v=1}^{K_0} x_v y_v\le 1+\delta$. Because $x_v,y_v\in[0,\delta]$ implies $x_v y_v\ge\delta(x_v+y_v-\delta)$, summing over $v=1,\dots,K_0$ yields $1+\delta\ge\delta+(y_0+K_0\delta)(1-\delta)$, so $(y_0+K_0\delta)(1-\delta)\le 1$, while $y_0\ge K_0+1-2K_0\delta$ and $y_0\le\delta$ force $\delta\ge\frac{K_0+1}{2K_0+1}>\frac{1}{2}$. For $K_0\in\{1,2,3\}$ this gives $\delta\ge\frac{4}{7}$ ($t\ge\frac{11}{7}$); for $K_0=4$, $\delta<\frac{5}{8}$ yields $(5-4\delta)(1-\delta)\le 1$ and $\delta\ge\frac{9-\sqrt{17}}{8}>\frac{4}{7}$; for $K_0\ge 5$, $K_0\delta(1-\delta)\le 1$ with $\delta>\frac{1}{2}$ yields $t\ge\frac{3+\sqrt{1-4/(K-1)}}{2}$; and if $y_0=0$, then $K_0+1\le 2K_0\delta$ forces $\delta\ge\frac{5}{8}$ ($t\ge\frac{13}{8}$) for $K_0\le 4$ (and already holds for $K_0\ge 5$).
+\end{proof}
+
+We now complete the fourth-quadrant reactive landscape across all $r,k\ge 1$. At $k=1$, non-bijective state-revealing Mealy replies separate sharply from bijective-output Mealy machines and from injective Moore machines across all non-self-loop-peak regimes. For $k\ge 2$, a single $61$-state Mealy DAG breaks $2q^k$ uniformly across all $r\ge 1$ and $k\ge 2$, while $K$-state Moore chains drive the fourth-quadrant constant all the way down to~$1$ as $k\to\infty$.
+
+\begin{theorem}\label{thm:fourth-quadrant-collapse}
+Fix any integer $r\ge 1$.
+\begin{enumerate}
+ \item \emph{($k=1$ Moore--Mealy and output-collapse separation.)} Let $K\ge 1$, and consider a family of deterministic injective $K$-state Moore machines $\mathcal M_{\mathrm{Moore}}^{(q)}$ with state set $\mathcal S=\{0,\dots,K-1\}\subseteq\Sigma$, output $Y_t=S_t$ and update $S_{t+1}=\tau^{(q)}(S_t,X_t)$, arbitrary transitions on $O(1)$ override symbols $S_{\mathrm{ov}}$, and clean transition fractions $P_q(u\to v)\to P(u\to v)$ with $P_q(u\to v)=0$ whenever $P(u\to v)=0$. Let $\mathcal C_1,\dots,\mathcal C_{s_{\mathrm{scc}}}\subseteq\mathcal S$ be the closed sink strongly connected components (SCCs) of the clean transition graph $P$ reachable from $S_0$ in $\tau^{(q)}$, with stationary distributions $\pi_{\mathcal C_j}$, peaks $\pi^*(\mathcal C_j):=\max_{s\in\mathcal C_j}\pi_{\mathcal C_j}(s)$, and edge peaks $M_L(\mathcal C_j):=\max_{u,v\in\mathcal C_j}\pi_{\mathcal C_j}(u)P(u\to v)$. Suppose either:
+ \begin{itemize}
+  \item[(I)] some reachable $\mathcal C_j$ satisfies $|\mathcal C_j|=1$ or $M_L(\mathcal C_j)\le\frac{1}{2}\pi^*(\mathcal C_j)$; or
+  \item[(II)] every reachable $\mathcal C_j$ has $|\mathcal C_j|\ge 2$, $M_L(\mathcal C_j)>\frac{1}{2}\pi^*(\mathcal C_j)$, and at least one of: a non-unique stationary peak $|\arg\max\pi_{\mathcal C_j}|\ge 2$, a maximizer $(u,v)$ of $M_L(\mathcal C_j)$ with $u\notin\arg\max\pi_{\mathcal C_j}$, or a maximizer $(s^*,v)$ of $M_L(\mathcal C_j)$ with $v\neq s^*$.
+ \end{itemize}
+ Then
+ \[
+  \liminf_{q\to\infty}\frac{\alpha(\mathcal M_{\mathrm{Moore}}^{(q)};\,q,2r,2r+3)}{q}\ \ge\ 2.
+ \]
+ Likewise, against any deterministic $K$-state Mealy machine $\mathcal M$ ($q\ge K$) whose state output maps $\phi_s:=\mathrm{out}(s,\cdot)\in\mathrm{Sym}(\Sigma)$ are all bijective,
+ \[
+  \alpha(\mathcal M;q,2r,2r+3)\ \ge\ \frac{q^2}{2K^2(r+K+1)}\ =\ \Omega_r\!\left(\frac{q^2}{K^3}\right).
+ \]
+ By contrast, non-bijective state-revealing Mealy replies break $2q$ down to $11/6$ (all $r\ge 1$) and $7/4$ ($r=1$) in Theorem~\ref{thm:four-state-k1-floor}.
+ \item \emph{(Universal $k\ge 2$ reactive collapse.)} A single $61$-state deterministic state-revealing Mealy machine $\mathcal M_{\mathrm{DAG}}^{(q)}(\frac{99}{100},10,20)$ enforces, simultaneously for every $r\ge 1$ and every $k\ge 2$,
+ \[
+  \limsup_{q\to\infty}\frac{\hi(q,2r,2r+2k+1)}{q^k}\ \le\ \frac{33{,}997}{20{,}000}\ =\ 1.69985\ <\ 2,
+ \]
+ improving to at most $3{,}207{,}699/2{,}000{,}000\approx 1.60385$ for all $k\ge 3$. At $k=2$, sending the branch count $\ell\to\infty$ in the same family gives $\limsup_{q\to\infty}\hi(q,2r,2r+5)/q^2\le 3/2$ for every $r\ge 1$.
+ \item \emph{(Exact collapse to constant~$1$ as $k\to\infty$.)} For every $K\ge 2$, rational $\rho\in(0,\frac{1}{2})$, and $k\ge K$, the $K$-state deterministic injective Moore chain $\mathcal M_{\mathrm{chain}}(K,1-\rho)$ enforces
+ \[
+  \limsup_{q\to\infty}\frac{\hi(q,2r,2r+2k+1)}{q^k}
+  \ \le\ \begin{cases}
+   1+W(k-1)(1-\rho)+6\rho,& k\ge K,\\
+   1+W(k-1)(1-\rho)+4\rho+6\rho^2,& k\ge 2K,
+  \end{cases}
+ \]
+ where $u_0=1$, $u_n=(1-\rho)u_{n-1}+\rho u_{n-K}$ ($u_n=0$ for $n<0$), and $W(n):=\max_{n-K+1\le j\le n}u_j$. Consequently, for every fixed $r\ge 1$,
+ \[
+  \lim_{k\to\infty}\liminf_{q\to\infty}\frac{\lo(q,2r,2r+2k+1)}{q^k}
+  \ =\ \lim_{k\to\infty}\limsup_{q\to\infty}\frac{\hi(q,2r,2r+2k+1)}{q^k}\ =\ 1.
+ \]
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(1) \emph{Bijective-output Mealy lower bound.} For each pair of states $s,s'$, let $A(s\to s'):=\{x\in\Sigma:\delta(s,x)=s'\}$ be the set of inputs transitioning $s\to s'$, and form the heavy transition subdigraph $H_{q/K}$ keeping all edges with $|A(s\to s')|\ge q/K$. Every state has out-degree at least~$1$ in $H_{q/K}$ because $\sum_{s'}|A(s\to s')|=q$. Starting from $s_0$, follow edges in $H_{q/K}$ until visiting a state twice, reaching a directed cycle of length $c\in\{1,\dots,K\}$ within $K$ moves. Unwinding this cycle $\lceil(r+2)/c\rceil$ times produces a closed directed walk $v_0\to v_1\to\cdots\to v_p=v_0$ in $H_{q/K}$ of length $r+2\le p\le r+K+1$.
+
+After reaching $v_0$, player $A$ repeats i.i.d.\ $p$-round periods: on rounds $0\le i\le r-1$, play one fixed deterministic input $x_i^*\in A(v_i\to v_{i+1})$ (producing fixed reply $y_i^*=\phi_{v_i}(x_i^*)$); on the remaining $p-r\ge 2$ rounds $r\le i\le p-1$, draw $X_i$ independently and uniformly from $A(v_i\to v_{i+1})$. Each period begins with the fixed length-$2r$ word $w^*=x_0^*y_0^*\cdots x_{r-1}^*y_{r-1}^*$, so $T$ periods yield at least $T$ disjoint copies of $w^*$. Meanwhile, fix any $Q\in\Sigma^{2r+3}$ and any of the $2p$ physical starting positions inside one period. A length-$(2r+3)$ window covers $r+2$ consecutive rounds (either $X_i,Y_i,\dots,X_{i+r+1}$ or $Y_i,X_{i+1},\dots,Y_{i+r+1}$). Since $p\ge r+2$, these $r+2$ rounds are distinct modulo~$p$, so at least $(r+2)-r=2$ of them fall in the random set $\{r,\dots,p-1\}$. Whenever a window reads $X_j$ for a random round $j$, matching the prescribed letter has probability at most $|A(v_j\to v_{j+1})|^{-1}\le K/q$. Even if the window begins on $Y_i=\phi_{v_i}(X_i)$ for a random round $i$ without reading $X_i$, bijectivity of $\phi_{v_i}$ uniquely determines $X_i=\phi_{v_i}^{-1}(q_0)$, again giving probability at most $K/q$. Independence across the $\ge 2$ random rounds bounds every starting position by $K^2/q^2$, so the expected number of occurrences of $Q$ starting in one period is at most $2pK^2/q^2\le 2K^2(r+K+1)/q^2$. Since $2r+3<2p$, successive periods are $1$-dependent, and the strong law of large numbers gives $F_{2r}(S_n)/F_{2r+3}(S_n)\ge\frac{q^2}{2K^2(r+K+1)}$ almost surely as $n\to\infty$.
+
+\emph{Injective Moore machine lower bound.} Write $q_{\mathrm{cl}}:=|\Sigma\setminus S_{\mathrm{ov}}|=q-O(1)$. Under Moore timing, round $t$ appends $X_t$ and $Y_t=S_t$, then sets $S_{t+1}=\tau^{(q)}(S_t,X_t)$.
+\begin{itemize}
+ \item \emph{Regime~(I):} If some reachable $\mathcal C_j$ is a singleton $\{s_0\}$, player $A$ steers into $s_0$ and plays solely inside $\Sigma\setminus S_{\mathrm{ov}}$; because $P_q(u\to v)=0$ whenever $P(u\to v)=0$, the machine stays at $s_0$ and emits constant~$s_0$, so Lemma~\ref{lem:clean-pool}(1) on $\Sigma\setminus S_{\mathrm{ov}}$ yields $\liminf_{q\to\infty}\alpha/q\ge 2$. If instead some reachable $\mathcal C_j$ has $|\mathcal C_j|\ge 2$ and $M_L(\mathcal C_j)\le\frac{1}{2}\pi^*(\mathcal C_j)$, player $A$ steers into $\mathcal C_j$ and plays i.i.d.\ $X_t\sim\mathrm{Unif}(\Sigma\setminus S_{\mathrm{ov}})$ forever. The chain stays in $\mathcal C_j$ with stationary distribution $\pi_q\to\pi_{\mathcal C_j}$. For any $Q\in\Sigma^{2r+3}$, an $A$-start fixes $Y_t$ and $r+2$ independent clean inputs (per-round rate $\le q_{\mathrm{cl}}^{-(r+2)}$), while a $B$-start fixes $(Y_t,Y_{t+1})=(q_0,q_2)$ and $r+1$ independent clean inputs $X_{t+1},\dots,X_{t+r+1}$ (rate $\le M_L^{(q)}(\mathcal C_j)q_{\mathrm{cl}}^{-(r+1)}$). Choosing $s^*\in\arg\max\pi_{\mathcal C_j}$, picking $x_0\in\Sigma\setminus(S_{\mathrm{ov}}\cup\{s^*\})$ and arbitrary clean $x_1,\dots,x_{r-1}$, and setting $w=x_0s^*x_1s_1\cdots x_{r-1}s_{r-1}$ with $s_{i+1}=\tau^{(q)}(s_i,x_i)$ ($s_0=s^*$) produces a nonconstant word ($x_0\neq s^*$, so shift~$1$ vanishes) whose $A$-starts occur at exact stationary rate $\pi_q(s^*)q_{\mathrm{cl}}^{-r}$. Shifts $2\le d\le 2r-1$ prescribe at least one fresh clean $A$-move beyond $X_{t+r-1}$ (conditional probability $\le(2r-2)/q_{\mathrm{cl}}$), so the ergodic theorem yields $\alpha/q\ge\pi^*(\mathcal C_j)/M_L(\mathcal C_j)-o(1)\ge 2-o(1)$.
+ \item \emph{Regime~(II):} For each $q$, player $A$ steers into a closed sink SCC $\mathcal U_q$ of the full transition graph $\tau^{(q)}$ and plays i.i.d.\ $X_t\sim\mathrm{Unif}(\Sigma)$ forever, inducing stationary law $\pi_q^{\mathrm{full}}$ on $\mathcal U_q$. Pass to any subsequence of $q\to\infty$ realizing $\liminf_{q\to\infty}\alpha/q$, and refine it so $\mathcal U_q=\mathcal U$ is fixed and $\pi_q^{\mathrm{full}}\to\pi$. Since $|S_{\mathrm{ov}}|=O(1)$, $P_q^{\mathrm{full}}\to P$, so $\pi P=\pi$ is supported on the reachable clean sink SCCs $\mathcal C_j\subseteq\mathcal U$: $\pi=\sum_{\mathcal C_j\subseteq\mathcal U}\eta_j\pi_{\mathcal C_j}$ with $\eta_j\ge 0$, $\sum_j\eta_j=1$. Every $Q\in\Sigma^{2r+3}$ has per-round rate at most $M_L^{(q)}q^{-(r+1)}+q^{-(r+2)}$, where $M_L^{(q)}:=\max_{u,v\in\mathcal U}\pi_q^{\mathrm{full}}(u)P_q^{\mathrm{full}}(u\to v)\to M_L:=\max_{u,v\in\mathcal U}\pi(u)P(u\to v)=\eta_{j^*}M_L(\mathcal C_{j^*})>0$ for some $\mathcal C_{j^*}\subseteq\mathcal U$ with $\eta_{j^*}>0$ and maximizer $(u,v)\in\mathcal C_{j^*}^2$.
+
+ At $r=1$, every word $w=(w_0,w_1)$ with $w_0\neq w_1$ is nonconstant (so all copies are disjoint) and has exact $A$-plus-$B$ rate $(\pi_q^{\mathrm{full}}(w_0)+\pi_q^{\mathrm{full}}(w_1))q^{-1}$. Taking $(w_0,w_1)$ to be two distinct peaks of $\pi_{\mathcal C_{j^*}}$, or $(u,s^*)$ with $s^*\in\arg\max\pi_{\mathcal C_{j^*}}$ when $u\notin\arg\max\pi_{\mathcal C_{j^*}}$, or $(s^*,v)$ when $u=s^*\neq v$ (where stationary balance gives $\pi_{\mathcal C_{j^*}}(v)\ge\pi_{\mathcal C_{j^*}}(s^*)P(s^*\to v)=M_L(\mathcal C_{j^*})$), yields $\pi(w_0)+\pi(w_1)\ge 2M_L$ in all three subcases of~(II).
+
+ At $r\ge 2$, choose $s_A\in\arg\max\pi_{\mathcal C_{j^*}}$ with $s_A\neq u$ whenever $|\arg\max\pi_{\mathcal C_{j^*}}|\ge 2$ or $u\notin\arg\max\pi_{\mathcal C_{j^*}}$, and $s_A=s^*$ when $(u,v)=(s^*,v)$ with $v\neq s^*$. Set $(w_0,w_1,w_2):=(u,s_A,v)$ and extend inductively by $w_j:=\tau^{(q)}(w_{j-2},w_{j-3})$ for $3\le j\le 2r-1$. Then $w$ is nonconstant ($w_0\neq w_1$ or $w_1\neq w_2$), its $A$-start rate is exactly $\pi_q^{\mathrm{full}}(s_A)q^{-r}$, its $B$-start rate is exactly $\pi_q^{\mathrm{full}}(u)P_q^{\mathrm{full}}(u\to v)q^{-r}$, and every overlap shift $2\le d\le 2r-1$ covers at least one fresh uniform $A$-move (probability $\le(2r-2)/q$). Hence the disjoint rate of $w$ is at least $(\pi(s_A)+M_L-o(1))q^{-r}\ge(2M_L-o(1))q^{-r}$, yielding $\liminf_{q\to\infty}\alpha/q\ge 2$.
+\end{itemize}
+
+(2) Fix a branch count $\ell\ge 2$, an integer $0\le c_1\le\ell$, and a rational $\rho\in(\frac{1}{2},1)$. For large $q$, set $B_{\mathrm{unit}}:=\lceil\rho q/\ell\rceil$ and $M_B:=\ell B_{\mathrm{unit}}$, and partition $\Sigma=A_0\sqcup B_{0,1}\sqcup\cdots\sqcup B_{0,\ell}$ with $|B_{0,j}|=B_{\mathrm{unit}}$, $0\in A_0$, and $B_0:=\bigsqcup_{j=1}^\ell B_{0,j}$. On the $1+3\ell$ states $\mathcal S=\{0\}\cup\{d_j:1\le d\le 3,\,1\le j\le\ell\}$ (with $0\in A_0$ and all $d_j$ assigned distinct labels in $B_0$), define the state-revealing Mealy DAG $\mathcal M_{\mathrm{DAG}}^{(q)}(\rho,c_1,\ell)$ ($Y_t=\tau(S_t,X_t)$, $S_{t+1}=Y_t$) layer by layer. From state $0$, map $A_0\to 0$ and $B_{0,j}\to 1_j$. From $1_j$, return to $0$ on the cyclic block $R_{1,j}\subseteq B_0$ of length $c_1B_{\mathrm{unit}}$ starting at $(j-1)c_1B_{\mathrm{unit}}\bmod M_B$ and advance to $2_j$ otherwise; thus every $x\in A_0$ lies in $0$ sets $R_{1,j}$, and every $x\in B_0$ lies in exactly $c_1$ sets $R_{1,j}$. From $2_j$, return to $0$ on $B_0$ and advance to $3_j$ on $A_0$. Finally, from $3_j$, return to $0$ on all $x\in\Sigma$. Lumping states by depth $d\in\{0,1,2,3\}$ yields the $4\times 4$ transition matrix $P$ with $p_1=\frac{c_1}{\ell}\rho$, $P(0,0)=1-\rho$, $P(0,1)=\rho$, $P(1,0)=p_1$, $P(1,2)=1-p_1$, $P(2,0)=\rho$, $P(2,3)=1-\rho$, and $P(3,0)=1$.
+
+Fix $w\in\Sigma^{2r}$ and classify interior occurrences starting at round $t$ into four tags: an $A$-start is \emph{$A$-good} if $S_t=Y_{t-1}=0$ and \emph{$A$-bad} if $S_t=d_j\neq 0$; a $B$-start (beginning at $Y_{t-1}=w_0$) is \emph{$B$-good} if $w_0=0$ and \emph{$B$-bad} if $w_0=d_j\neq 0$. Let $s\in\{0,1,2,3\}$ denote the depth layer of the $B$-state immediately following $w$'s prefix (namely $w_{2r-1}$ for an $A$-start and $\tau(w_{2r-2},w_{2r-1})$ for a $B$-start). Extending any single good family forward by $k$ free $A$-moves from $Y_{t-1}=0$ gives at most $(1+P^k(s,0)+O(q^{-1}))q^kF_L(S)$ copies (factor $1$ for non-overlapping copies plus $P^k(s,0)$ for shift-$(L-1)$ overlaps returning to state~$0$, while small even shifts add $O(q^{k-1})F_L(S)$). Auditing the cases of $(w_0,w_1)$ decouples good and bad tags:
+\begin{itemize}
+\item \emph{Case~1 ($w_0\in A_0$, $w_1=0$).} Since $w_0\in A_0$ belongs to no $R_{1,j}$ and no $B_0$, no depth-$1$ or depth-$2$ state can transition to~$0$ on $w_0$. If $w=0^{2r}$, the $A$-good and $B$-good families share $0^{2r+1}$ and merge into one good family; if $w\neq 0^{2r}$, the parity of the first nonzero letter makes $A$-good and $B$-good mutually exclusive. The only remaining tags are the $\ell$ depth-$3$ $A$-bad leaves $\{3_j\}$. Each $3_j$ deterministically follows $Y_{t-4}=0$, $X_{t-3}\in B_{0,j}$, $X_{t-2}\notin R_{1,j}$, and $X_{t-1}\in A_0$. For $k\ge 3$, aligning a $B$-start $L$-window at $Y_{t-4}=0$ sums over all $\ell$ branches to $\rho(1-p_1)(1-\rho)(1+P^{k-3}(s,0))q^k$, giving total coefficient
+\[
+ C_A(k;s)\ :=\ 1+P^k(s,0)+\rho(1-p_1)(1-\rho)\bigl(1+P^{k-3}(s,0)\bigr).
+\]
+For $k=2$, aligning two rounds back at $Y_{t-3}=1_j$ yields $(1-p_1)(1-\rho)q^2$ tuples per branch $j$, with shift-$(L-1)$ overlap only when the ending state equals $1_j$ (at most one branch, only if $s=1$), giving
+\[
+ C_A(2;s)\ :=\ 1+P^2(s,0)+(\ell+\mathbf 1_{s=1})(1-p_1)(1-\rho).
+\]
+\item \emph{Case~2 ($w_0\in B_0$, $w_1=0$).} Because $w_0\in B_0$, neither $A$-good ($\tau(0,w_0)\in\{1_j\}$) nor $B$-good ($w_0=0\in A_0$) can occur. Among $A$-bad tags, $w_0$ lies in exactly $c_1$ sets $R_{1,j}$ (tracing back $1$ step to $Y_{t-2}=0$ gives $p_1(1+P^{k-1}(s,0))q^k$), all $\ell$ depth-$2$ states (tracing back $2$ steps to $Y_{t-3}=0$ gives $\rho(1-p_1)(1+P^{k-2}(s,0))q^k$), and all $\ell$ depth-$3$ leaves (bounded as in Case~1). At most one $B$-bad tag occurs (when $w_0=d_{j^*}$ for a single state $d_{j^*}$): tracing back to $Y_{t-1-d}=0$ pins $X_{t-d}\in B_{0,j^*}$ and gives at most $\frac{2\rho}{\ell}q^k$ (for $k=2$ and $w_0=3_{j^*}$, tracing two steps back to $Y_{t-3}=1_{j^*}$ gives at most $2(1-p_1)(1-\rho)q^2\le\frac{2\rho}{\ell}q^2$ whenever $\ell(1-p_1)(1-\rho)\le\rho$). Summing gives, for $k\ge 3$,
+\[
+ C_B(k;s)\ :=\ p_1\bigl(1+P^{k-1}(s,0)\bigr)+\rho(1-p_1)\bigl(1+P^{k-2}(s,0)\bigr)+\rho(1-p_1)(1-\rho)\bigl(1+P^{k-3}(s,0)\bigr)+\frac{2\rho}{\ell},
+\]
+and at $k=2$, $C_B(2;s):=p_1(1+P(s,0))+\rho(1-p_1)(1+P^0(s,0))+(\ell+\mathbf 1_{s=1})(1-p_1)(1-\rho)+\frac{2\rho}{\ell}$.
+\item \emph{Case~3 ($w_1\neq 0$).} Since $w_1=d_{j^*}$ uniquely fixes the state $Y_t$, an $A$-start has either the unique $A$-good tag ($d=1$, requiring $w_0\in B_0$) or a single non-depth-$3$ $A$-bad tag ($d\in\{2,3\}$, tracing back to $0$ via $B_{0,j^*}$ for weight $\le\frac{2\rho}{\ell}$). A $B$-start has either $B$-good ($w_0=0\in A_0$, disjoint from $A$-good) or one $B$-bad tag ($\le\frac{2\rho}{\ell}$). Thus either at most one good tag and one bad tag survive, giving $C_C(k;s):=1+P^k(s,0)+\frac{2\rho}{\ell}$, or else $w_0\in B_0$ and $w_1=d_{j^*}$ ($d\in\{2,3\}$) leave zero good tags and at most two bad tags ($A$-bad and $B$-bad), whose combined weight $\frac{4\rho}{\ell}$ satisfies $\frac{4\rho}{\ell}<1+\frac{2\rho}{\ell}\le C_C(k;s)$ for all $\ell\ge 2$ and $\rho<1$. Hence $C_C(k;s)$ bounds Case~3 for all $k\ge 2$.
+\end{itemize}
+
+At $(\rho,c_1,\ell)=(\frac{99}{100},10,20)$ ($61$ states, satisfying $\ell(1-p_1)(1-\rho)=101/1000<99/100=\rho$), evaluating $\max_s\max(C_A,C_B,C_C)$ gives $33{,}997/20{,}000=1.69985$ at $k=2$, $3{,}207{,}699/2{,}000{,}000\approx 1.60385$ at $k=3$, and at most $641{,}501/400{,}000=1.6037525$ for $4\le k\le 7$. Because $P$ is row-stochastic, $M_n:=\max_s P^n(s,0)$ is nonincreasing in $n$, with $M_5=19{,}702{,}235{,}623/\allowbreak 40{,}000{,}000{,}000\approx 0.49256$. Using the identity $p_1+\rho(1-p_1)+\rho(1-p_1)(1-\rho)=1-(1-\rho)^2(1-p_1)<1$, every $k\ge 8$ satisfies
+\[
+ \max_s\max(C_A,C_B,C_C)\ \le\ 1+M_5+\frac{99}{1000}\ =\ \frac{63{,}662{,}235{,}623}{40{,}000{,}000{,}000}\ \approx\ 1.59156\ <\ 1.5916.
+\]
+At $k=2$, setting $c_1=\lfloor\ell/2\rfloor$ and $\rho=1-\ell^{-2}$ as $\ell\to\infty$ sends $p_1\to\frac{1}{2}$, $\ell(1-\rho)\to 0$, and $P^2(\cdot,0)\to(\frac{1}{2},\frac{1}{2},0,0)^\top$, driving $\max_s\max(C_A,C_B,C_C)\to 3/2$.
+
+(3) Define the $K$-state deterministic injective Moore chain $\mathcal M_{\mathrm{chain}}(K,1-\rho)$ on $\mathcal S=\{0,\dots,K-1\}$ ($Y_t=S_t$, $S_{t+1}=\tau(S_t,X_t)$) with $|B_0|=\lceil\rho q\rceil$, $A_0=\Sigma\setminus B_0\supseteq\mathcal S$, $\tau(0,x)=0$ on $A_0$, $\tau(0,x)=1$ on $B_0$, and $\tau(s,x)=(s+1)\bmod K$ for $1\le s\le K-1$. Under $\mathrm{Unif}(\Sigma)$, $P(0,0)=p_0:=1-\rho_q$ and $P(0,1)=\rho_q:=|B_0|/q$. The return probabilities $u_n:=P^n(0,0)$ satisfy $u_n=p_0u_{n-1}+\rho_q u_{n-K}$ ($u_0=1$, $u_n=0$ for $n<0$), $P^n(s,0)=u_{n-(K-s)}$ for $1\le s\le K-1$, and $W(n)=\max_{n-K+1\le j\le n}u_j$ is nonincreasing for $n\ge K-1$. Moreover, $P^K(s,0)\ge\theta:=(1-\rho_q)^{K-1}$ for every $s\in\mathcal S$, so Doeblin minorization yields $|u_n-\pi(0)|\le(1-\theta)^{\lfloor n/K\rfloor}$, where $\pi(0)=(1+(K-1)\rho_q)^{-1}$.
+
+Fix a transcript $S_N$ against $\mathcal M_{\mathrm{chain}}(K,1-\rho)$ and any $w\in\Sigma^{2r}$. Decompose interior occurrences of $w$ into good and bad families:
+\begin{itemize}
+\item An $A$-start at round $t$ ($X_t=w_0$, $Y_t=w_1$) belongs to the \emph{good $A$-family} $\mathrm{A}_0^{\mathrm{good}}$ if $w_1=0$ and $Y_{t-1}=0$; otherwise it has a unique \emph{bad $A$-tag}, namely $Y_{t-1}=K-1$ (if $w_1=0$) or $Y_t=w_1\in\{1,\dots,K-1\}$.
+\item A $B$-start at round $t$ ($Y_t=w_0$, $X_{t+1}=w_1$) belongs to the \emph{good $B$-family} $\mathrm{B}_{0,0}$ if $w_0=0$ and $Y_{t+1}=0$; otherwise it has a unique \emph{bad $B$-tag}, namely $Y_t=0,Y_{t+1}=1$ (if $w_0=0$) or $Y_t=w_0\in\{1,\dots,K-1\}$.
+\end{itemize}
+If $w$ has occurrences in both $\mathrm{A}_0^{\mathrm{good}}$ and $\mathrm{B}_{0,0}$, then every letter of $w$ appears as a $B$-output in one of the two phases and therefore lies in $\mathcal S\subseteq A_0$; induction from $Y_t=0$ (and $Y_{t+1}=0$) then forces $w=0^{2r}$. Thus $\mathrm{A}_0^{\mathrm{good}}$ and $\mathrm{B}_{0,0}$ are mutually exclusive for $w\neq 0^{2r}$, while for $w=0^{2r}$ extending $A$-starts one ply left to $Y_{t-1}=0$ and $B$-starts one ply right to $Y_{t+r}=0$ merges them into a single $B$-start family beginning with $0^{2r+1}$. Extending the surviving good family by $k$ free $A$-moves $y_1,\dots,y_k\in\Sigma$ forms $q^k$ length-$L$ words beginning with $Y=0$ followed by $Y=0$ on the next round. Excluding $O(q^{k-1})$ periodic words with small even overlaps, a shift-$(L-1)$ overlap requires the ending state after $y_1,\dots,y_{k-1}$ to hit~$0$ (fraction $P^{k-1}(s,0)\le W(k-1)$) and $y_k\in A_0$ (fraction $p_0$), bounding the good family by $(1+W(k-1)p_0+O(q^{-1}))q^k F_L(S_N)$.
+
+Each of the at most two bad phase tags traces deterministically back at most $K$ rounds to a round $t_0$ strictly before the $A$-moves of $w$ where $Y_{t_0}=S_{t_0}=0$ and $X_{t_0}\in B_0$ (forcing $Y_{t_0+1}=1$), with preceding state $Y_{t_0-1}\in\{0,K-1\}$. For $k\ge K$, aligning a $B$-start $L$-window at $Y_{t_0-1}$ covers $X_{t_0}\in B_0$, all $r$ fixed $A$-moves of $w$, and $k-1$ free $A$-moves, yielding $\rho_q q^k$ tuples of $A$-moves. For any fixed $A$-move tuple, $Y_{t_0}=0$ fixes the ending $B$-letter $Y_{\mathrm{end}}$ identically for both choices of $Y_{t_0-1}\in\{0,K-1\}$; since $0\neq K-1$, at most one choice satisfies $Y_{t_0-1}=Y_{\mathrm{end}}$ and can suffer a shift-$(L-1)$ overlap (multiplier $\le 2+1=3$), bounding each bad tag by $(3\rho_q+O(q^{-1}))q^k F_L(S_N)$. For $k\ge 2K$, splitting $Y_{t_0-1}=0$ (multiplier $\le 2$, count $\le 2\rho_q q^k$) from $Y_{t_0-1}=K-1$ and tracing back $K$ further rounds to $X_{t_0-K}\in B_0$ (two distinct $B_0$-moves, $\rho_q^2 q^k$ tuples with the same multiplier $\le 3$) tightens each bad tag to $(2\rho_q+3\rho_q^2+O(q^{-1}))q^k F_L(S_N)$. Summing one good family and at most two bad tags proves the upper bounds.
+
+Finally, Proposition~\ref{prop:lower} directly gives $\liminf_{q\to\infty}\lo(q,2r,2r+2k+1)/q^k\ge 1$ for every $k\ge 1$. Conversely, given any rational $\varepsilon\in(0,1)$, setting $\rho=\varepsilon/18$, $K=\lceil 54/\varepsilon^2\rceil+1$, and $k\ge K(\lceil\ln(3/\varepsilon)/(1-\rho)^{K-1}\rceil+2)$ yields $\pi(0)<\varepsilon/3$, $(1-\theta)^{\lfloor(k-K)/K\rfloor}<\varepsilon/3$, and hence $1+W(k-1)(1-\rho)+6\rho<1+\varepsilon$. Letting $\varepsilon\to 0$ proves the limit~$1$.
+\end{proof}
+
+\subsection{Target-set synergy}\label{sec:synergy}
+
+We lift the length-gap lower bounds to arbitrary pairs of finite nonempty target sets $(\mathcal A,\mathcal B)\subset\Sigma^+$ (with scores $F_{\mathcal A}(S)=\max_{w\in\mathcal A}\nu_w(S)$, $F_{\mathcal B}(S)=\max_{P\in\mathcal B}\nu_P(S)$, and thresholds $\lo(\mathcal A,\mathcal B)\le\hi(\mathcal A,\mathcal B)$) and exhibit an unbounded $\Omega(q)$ super-additivity jump under target-set union that explains the fourth-quadrant coupling. Call $\mathcal A$ \emph{game-unavoidable} if $B$ has no infinite strategy keeping $F_{\mathcal A}(S_n)\equiv 0$. By finite safety-game determinacy on the Aho--Corasick prefix trie of $\mathcal A$, this holds independently of starter and implies that from every non-accepting state in the trie set $U$, player $A$ has a move decreasing the distance to a hit within at most $D:=|U|$ rounds.
+
+\begin{theorem}\label{thm:target-set-synergy}\leavevmode
+\begin{enumerate}
+\item Let $\mathcal A,\mathcal B\subset\Sigma^+$ be finite nonempty target sets such that $\mathcal A$ is game-unavoidable and every $P\in\mathcal B$ has a prefix $u_P\in\mathcal A$ with $|P|-|u_P|\ge g$. For odd $g=2k+1\ge 3$ and any $q\ge 2$ (arbitrary mixed-length $\mathcal A,\mathcal B$), plain uniform play gives
+\[
+ \lo(\mathcal A,\mathcal B)\ \ge\ \frac{q-1}{q+1}\,q^k.
+\]
+For even $g=2k\ge 2$, $q\ge 3$, and homogeneous $\mathcal A\subseteq\Sigma^m$ ($m\ge 1$, arbitrary mixed-length $\mathcal B$), the $m$-capped repeat-avoiding policy (forbidding $c$ whenever the trailing run is $c^z$ with $z\ge m$) gives
+\[
+ \lo(\mathcal A,\mathcal B)\ \ge\ \frac{q-2}{q}\,(q-1)^k.
+\]
+\item For any $q\ge 2$ and $r\ge 1$ ($m=2r$), partition $\Sigma^{2r}=\mathcal A_{\mathrm{dbl}}\sqcup\mathcal A_{\mathrm{nd}}$, where $\mathcal A_{\mathrm{dbl}}:=\{x_1x_1\cdots x_rx_r:x\in\Sigma^r\}$ and $\mathcal A_{\mathrm{nd}}:=\Sigma^{2r}\setminus\mathcal A_{\mathrm{dbl}}$. Both $\mathcal A_{\mathrm{dbl}}$ and $\mathcal A_{\mathrm{nd}}$ are game-unavoidable within $2r+1$ plies, yet:
+\begin{itemize}
+\item at every even gap $g=2k\ge 2$, copying $A$ enforces $F_{\mathcal A_{\mathrm{nd}}}\le(q^{k-1}+G_{k-1}+1)F_{2r+2k}+k+2$ and shifting by $+1\pmod q$ enforces $F_{\mathcal A_{\mathrm{dbl}}}\le(q^{k-1}+G_{k-1}+1)F_{2r+2k}+k+2$. Consequently, unconditionally for every $r\ge 1$ and $k\ge 1$,
+\[
+ \frac{\lo(\mathcal A_{\mathrm{dbl}}\cup\mathcal A_{\mathrm{nd}},\Sigma^{2r+2k})}{\hi(\mathcal A_{\mathrm{dbl}},\Sigma^{2r+2k})+\hi(\mathcal A_{\mathrm{nd}},\Sigma^{2r+2k})}\ =\ \Omega(q)\ \longrightarrow\ \infty\qquad(q\to\infty).
+\]
+Moreover, for $q\ge 3$ and $k\ge 2$, the $(2r-1)$-run-cap policy $p_A^{\mathrm{cap-}(2r-1)}$ gives
+\[
+ \lo(\mathcal A_{\mathrm{nd}},\Sigma^{2r+2k})\ \ge\ q^{k-1}\!\left(1-\frac{1}{q}\right)^{\lceil(k-1)/r\rceil}\!\left(1+\frac{2}{q-2}\right)^{-1},
+\]
+matching the upper bound $q^{k-1}+G_{k-1}+1$ to exact limit~$1\cdot q^{k-1}$ whenever $k=o(rq)$;
+\item at every odd gap $g=2k+1\ge 3$, copying $A$ caps $\hi(\mathcal A_{\mathrm{nd}},\Sigma^{2r+2k+1})$ and shifting by $+1\pmod q$ caps $\hi(\mathcal A_{\mathrm{dbl}},\Sigma^{2r+2k+1})$ at $q^k+G_k+1$, matching $p_A^{\mathrm{cap-}(2r-1)}$'s lower bound $q^k(1-1/q)^{\lceil k/r\rceil}(1+\frac{2}{q-2})^{-1}$ to exact limit $1\cdot q^k$ on $\mathcal A_{\mathrm{nd}}$ whenever $k=o(rq)$.
+\end{itemize}
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(1) Set $\tau:=\inf\{n\ge 0:F_{\mathcal A}(S_n)=a\}$. Under uniform play against any deterministic strategy of $B$, every $D$-round epoch follows $A$'s rank-decreasing winning moves on $U$ with probability at least $q^{-D}>0$, so $\tau<\infty$ almost surely. Under the $m$-capped repeat-avoiding policy ($q\ge 3$, $\mathcal A\subseteq\Sigma^m$), if $m=1$, picking $c_0\in\mathcal A$ hits whenever the trailing letter differs from $c_0$ with probability $1/(q-1)$ (and has already hit if equal to $c_0$). For $m\ge 2$, if a trailing run $c^z$ ($z\ge m$) spills past the previous hit, it is severed on $A$'s first turn. Any subsequent run $c^z$ ($z\ge m$) before the next hit forces $c^m\notin\mathcal A$, so playing $c$ allows $B$ to reply $c$ without advancing rank; hence every rank-decreasing move differs from $c$ and receives probability $1/(q-1)>1/q$, yielding $\tau<\infty$ almost surely.
+
+For each $P\in\mathcal B$ with prefix $u_P\in\mathcal A$ of length $m_P$ and gap $g_P=|P|-m_P\ge g$, let $t_1<t_2<\cdots$ be the online greedy endpoints of $u_P$ ($t_i=\infty$ if fewer than $i$ copies occur), and let $J_i^{(P)}$ indicate that $t_i<\infty$ and $P$ starts at some $t_i-m_P+1+d$ ($0\le d<m_P$). For odd $g=2k+1$, every $g_P\ge 2k+1$ gives $\lfloor(g_P+d)/2\rfloor\ge k+\lfloor(d+1)/2\rfloor$, so $\mathbb E[J_i^{(P)}\mid\mathcal F_{t_i}]<\frac{q+1}{q-1}q^{-k}=:u$. For even $g=2k$ and $m_P=m$, under the $m$-capped repeat-avoiding policy ($q\ge 3$), shift $d=1$ vanishes whenever $u_P$ is nonconstant. If instead $u_P=c^m$, then $c$ is forbidden at $t_i+1$ when $t_i+1$ is an $A$-move; when $t_i+1$ is a $B$-move, either $P[m+1]\neq c$ (making $d=0$ and $d=1$ mutually exclusive given $S[t_i+1]$) or $P[m+1]=c$ (so $d=1$ requires $S[t_i+2]=c$ after $c^{m+1}$, which is forbidden). Summing $d=0$ and $d\ge 2$ gives $\mathbb E[J_i^{(P)}\mid\mathcal F_{t_i}]<\frac{q}{q-2}(q-1)^{-k}=:u$. Partitioning the first $a$ anchors of $u_P$ into $R_P=\lceil(m_P-1+g_P)/m_P\rceil$ residue classes (extending play to a finite horizon with dummy value~$0$ for missing endpoints as in Lemma~\ref{lem:charge}) yields stopped martingale differences with conditional mean $\le 0$ and range~$1$. Azuma--Hoeffding \cite{Azuma1967,Hoeffding1963} union-bounded over $P\in\mathcal B$, residue classes, and partial sums up to $a$ forces failure probability $<1$ whenever $b>ua+O_{\mathcal A,\mathcal B}(\sqrt{a\log a})$, and open determinacy \cite{GaleStewart1953} yields a deterministic winning strategy for $A$ from both starters with $\lo(\mathcal A,\mathcal B)\ge 1/u$.
+
+(2) Copying $B$ forces a word in $\mathcal A_{\mathrm{dbl}}$ within $2r+1$ plies, and playing $(y+1)\bmod q$ after $B$'s move $y$ forces a word in $\mathcal A_{\mathrm{nd}}$ within $2r+1$ plies. For the upper bounds, drop at most one opening $B$-letter and one final unpaired $A$-letter (touching at most $2$ packed occurrences of any $w$), leaving aligned rounds $(X_1,Y_1)\cdots(X_n,Y_n)$:
+\begin{itemize}
+\item Under copying ($Y_t=X_t$), any realizable $w\in\mathcal A_{\mathrm{nd}}$ is nonconstant and cannot have both its first and last maximal runs of even length, while all interior runs must be even; since $|w|=2r$ is even, both its first and last runs are odd. Every occurrence of $w$ therefore starts on the second letter of pair $t-1$ and ends on the first letter of pair $t+r-1$, uniquely fixing $h=r+1$ consecutive letters of $X$ with disjoint spacing at least~$r$.
+\item Under shifting ($Y_t=(X_t+1)\bmod q$), since $X_t\neq Y_t$ on every round, no equal pair $c_jc_j$ of $w=c_1c_1\cdots c_rc_r\in\mathcal A_{\mathrm{dbl}}$ lies inside a round. Every occurrence must start on $Y_{t-1}$ and end on $X_{t+r-1}$, forcing $c_j\equiv c_1+j-1\pmod q$ for every $1\le j\le r$ (all other words in $\mathcal A_{\mathrm{dbl}}$ never occur) and uniquely fixing $h=r+1$ consecutive letters $v=(c_1-1,c_1,\dots,c_1+r-1)\bmod q$ of $X$ with disjoint spacing at least~$r$.
+\end{itemize}
+Applying Lemma~\ref{lem:pack} to $X$ with $h=r+1$, spacing $r$, and completion length $k'=k-1$ for even $g=2k$ ($H=r+k$ rounds $=2r+2k=L$ letters) or $k'=k$ for odd $g=2k+1$ ($H=r+k+1$ rounds $=L+1$ letters, taking the first $L$ letters) gives coefficient $q^{k'}+\sum_{d=r}^{r+k'}q^{\max(0,d-(r+1))}=q^{k'}+G_{k'}+1$ and boundary error at most $k'+2\le k+2$. Because $\mathcal A_{\mathrm{dbl}}\cup\mathcal A_{\mathrm{nd}}=\Sigma^{2r}$, Theorem~\ref{thm:main} gives $\lo(\mathcal A_{\mathrm{dbl}}\cup\mathcal A_{\mathrm{nd}},\Sigma^{2r+2k})\ge\frac{1}{4}q^k$, while $\hi(\mathcal A_{\mathrm{dbl}},\Sigma^{2r+2k})+\hi(\mathcal A_{\mathrm{nd}},\Sigma^{2r+2k})\le 2(q^{k-1}+G_{k-1}+1)\le 6q^{k-1}$ for every $q\ge 2,r\ge 1,k\ge 1$, proving the unconditional $\Omega(q)$ union jump.
+
+For the lower bounds on $\mathcal A_{\mathrm{nd}}$, under $p_A^{\mathrm{cap-}(2r-1)}$ ($q\ge 3$) no play contains $c^{2r+1}$ (one of positions $2r,2r+1$ is an $A$-move preceded by at least $2r-1$ copies of $c$), and each $r$-round block hits $\mathcal A_{\mathrm{nd}}$ with probability at least $q^{-r}>0$ (avoiding $Y_{t-1}$ on the first move). Any $P\in\Sigma^{2r+g}$ with both $P[1..2r]\in\mathcal A_{\mathrm{dbl}}$ and $P[2..2r+1]\in\mathcal A_{\mathrm{dbl}}$ begins with $c^{2r+1}$ and cannot occur. Every realizable $P$ thus contains a nonconstant anchor $w_P\in\mathcal A_{\mathrm{nd}}$ starting at index $1$ or $2$, leaving a future suffix of length at least $g-1$ (at least $k-1$ $A$-moves for $g=2k$, and at least $k$ for $g=2k+1$). Since $w_P$ is nonconstant, shift $d=1$ is impossible; boosted $A$-moves under $p_A^{\mathrm{cap-}(2r-1)}$ are separated by at least $2r$ physical positions ($r$ $A$-moves); and shifts $d\ge 2$ add at most $2/(q-2)$ relative to $d=0$. Stopped Azuma--Hoeffding and open determinacy complete the proof.
+\end{proof}
+
+\section{Open problems}\label{sec:open}
+We conclude with three open problems left by the results of Sections~\ref{sec:lower}--\ref{sec:fourth-quadrant}.
+
+\begin{problem}[Sharp fourth-quadrant constants at small~$k$]
+For each fixed $r\ge 1$ and finite $k\ge 1$ (especially $k\in\{1,2\}$), determine the exact large-$q$ leading constants of $\lo(q,2r,2r+2k+1)/q^k$ and $\hi(q,2r,2r+2k+1)/q^k$ against unrestricted~$B$. Theorems~\ref{thm:four-state-k1-floor} and~\ref{thm:fourth-quadrant-collapse} place $k=1$ in $[1,11/6]$ for all $r\ge 1$ and $[1,7/4]$ at $r=1$ (with a universal $1$-step $W_{u,e}$ charging floor of $11/7$, rising above $7/4$ for $K\ge 7$ and above $11/6$ for $K\ge 9$), and place $k=2$ in $[1,3/2]$, while $\lim_{k\to\infty}\limsup_{q\to\infty}\hi(q,2r,2r+2k+1)/q^k=1$. Breaking $11/7$ at $k=1$ requires multi-step charging beyond $1$-step state-revealing weights. In particular, does $\liminf_{q\to\infty}\lo(q,2r,2r+3)/q$ drop to~$1$ or remain strictly above~$1$?
+\end{problem}
+
+\begin{problem}[Unique-peak self-loop $K$-state Moore machines at $k=1$]
+Theorem~\ref{thm:fourth-quadrant-collapse}(1) proves $\liminf_{q\to\infty}\alpha(\mathcal M_{\mathrm{Moore}}^{(q)};q,2r,2r+3)/q\ge 2$ for every deterministic injective $K$-state Moore machine satisfying Regime~(I) or Regime~(II). The remaining subcase has $|\mathcal C_j|\ge 2$ and $M_L(\mathcal C_j)>\frac{1}{2}\pi^*(\mathcal C_j)$ on every reachable clean sink SCC $\mathcal C_j$, with at least one SCC having a unique stationary peak $s^*$ whose self-loop $(s^*,s^*)$ satisfies $P(s^*\to s^*)>\frac{1}{2}$ and uniquely maximizes $M_L(\mathcal C_j)$. Does $\liminf_{q\to\infty}\alpha(\mathcal M_{\mathrm{Moore}}^{(q)};q,2r,2r+3)/q\ge 2$ still hold universally in this subcase, or can some such injective Moore machine break constant~$2$ at $k=1$?
+\end{problem}
+
+\begin{problem}[Consecutive lengths and fixed-alphabet thresholds]
+For consecutive lengths $g=1$ ($L=m+1$, $m\ge 2$), Theorem~\ref{thm:main} places $\lo$ and $\hi$ in $[\frac{1}{4},4]$ uniformly in $q$ and $m$, leaving open the exact fixed-alphabet values of $\lo(q,m,m+1)$ and $\hi(q,m,m+1)$ and whether $A$ retains a strict asymptotic advantage ($\lo>1$) at arbitrary consecutive lengths. For biased-turn and general periodic-schedule pattern races, corresponding open sub-threshold lifting questions are formulated in~\cite{Qi2026BiasedRaces}.
+\end{problem}
+
+\section*{Declarations}
+\noindent\textbf{Funding.} Not applicable.\\
+\noindent\textbf{Competing interests.} The author declares no competing interests.\\
+\noindent\textbf{Data availability.} The deterministic pure-Python verification script \texttt{verification/verify.py} accompanying this article reproduces all finite-case and exact-rational checks reported here; no empirical datasets were generated or analyzed.\\
+\noindent\textbf{Declaration of AI.} Generative AI systems (specifically OpenAI Codex, GPT-series models, and Google Antigravity, Gemini-series models) were used extensively throughout this work under the author's direction, including problem formulation, proof discovery and development, finite-case computational checks, literature and citation verification, and manuscript drafting and revision. All analytical arguments underwent author-directed review and multi-pass adversarial AI critique, and all finite-case and exact-rational checks were executed deterministically by \texttt{verification/verify.py}; no separate human peer refereeing was conducted prior to public release. The mathematical proofs rely only on the cited results and do not depend on computational verification. The author takes full responsibility for all mathematical arguments, citations, and claims in the manuscript.
+
+\bibliographystyle{plainnat}
+{\setlength{\bibsep}{3pt plus 0.5pt}\raggedright\bibliography{references}}
+\end{document}
